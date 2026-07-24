@@ -1,14 +1,16 @@
 import type { FlightBranch, FlightSegment } from '../../types'
 import { SegmentCard } from './SegmentCard'
+import { TimelineDot } from './TimelineDot'
 import { Button } from './Button'
 
 interface SegmentsSectionProps {
   branch: FlightBranch
   tas: number
   onChange: (branch: FlightBranch) => void
+  connectToAlternate?: boolean
 }
 
-export function SegmentsSection({ branch, tas, onChange }: SegmentsSectionProps) {
+export function SegmentsSection({ branch, tas, onChange, connectToAlternate = false }: SegmentsSectionProps) {
   const enrouteSegments = branch.segments.filter(s => s.role === 'ENROUTE')
 
   const addSegment = () => {
@@ -52,12 +54,7 @@ export function SegmentsSection({ branch, tas, onChange }: SegmentsSectionProps)
       </div>
       {enrouteSegments.map((seg, idx) => (
         <div key={seg.id} className="flex gap-2.5">
-          <div className="flex flex-col items-center pt-2" aria-hidden="true">
-            <span data-testid="segment-timeline-dot" className="w-2 h-2 rounded-full bg-[var(--amber)] flex-shrink-0" />
-            {idx < enrouteSegments.length - 1 && (
-              <span className="w-px flex-1 bg-[var(--border)] my-0.5" />
-            )}
-          </div>
+          <TimelineDot color="var(--route)" connected={idx < enrouteSegments.length - 1 || connectToAlternate} />
           <div className="flex-1 mb-2.5">
             <SegmentCard
               segment={seg} tas={tas}

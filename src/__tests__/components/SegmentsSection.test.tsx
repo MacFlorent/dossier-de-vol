@@ -75,4 +75,14 @@ describe('SegmentsSection', () => {
     render(<SegmentsSection branch={makeBranch(segments)} tas={120} onChange={vi.fn()} />)
     expect(screen.getAllByTestId('segment-timeline-dot')).toHaveLength(2)
   })
+
+  it('does not render a connecting line under the last dot by default', () => {
+    render(<SegmentsSection branch={makeBranch([makeSegment()])} tas={120} onChange={vi.fn()} />)
+    expect(screen.queryByTestId('segment-timeline-line')).not.toBeInTheDocument()
+  })
+
+  it('renders a connecting line under the last dot when connectToAlternate is true', () => {
+    render(<SegmentsSection branch={makeBranch([makeSegment()])} tas={120} onChange={vi.fn()} connectToAlternate />)
+    expect(screen.getByTestId('segment-timeline-line')).toBeInTheDocument()
+  })
 })
