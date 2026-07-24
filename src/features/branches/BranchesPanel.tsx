@@ -29,8 +29,8 @@ const makeIcon = (color: string, size: number) => new L.Icon({
 })
 
 const ROLE_ICONS: Record<AeroRole, L.Icon> = {
-  DEP: makeIcon('#4d8df0', 24), ARR: makeIcon('#46c98a', 24),
-  ALTERNATE: makeIcon('#f0a93b', 20), OVERFLY: makeIcon('#888888', 16),
+  DEP: makeIcon('#23588a', 24), ARR: makeIcon('#137738', 24),
+  ALTERNATE: makeIcon('#c1652f', 20), OVERFLY: makeIcon('#888888', 16),
 }
 
 function syncAlternateSegment(branch: FlightBranch): FlightBranch {
