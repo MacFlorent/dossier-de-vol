@@ -103,6 +103,12 @@ describe('AppChrome — synthèse dossier', () => {
     expect(screen.getByText('Vols')).toBeInTheDocument()
     expect(screen.getByText('Perf')).toBeInTheDocument()
   })
+
+  it('does not render the bottom tab bar on desktop', () => {
+    // No matchMedia mock — setup.ts defaults to desktop.
+    render(<AppChrome screen="dossier" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
+    expect(screen.queryByTestId('mobile-tab-bar')).not.toBeInTheDocument()
+  })
 })
 
 describe('AppChrome — impression', () => {
@@ -130,6 +136,8 @@ describe('AppChrome — mobile nav', () => {
     expect(screen.getByTestId('mobile-tab-bar')).toBeInTheDocument()
     expect(screen.getByTestId('mobile-tab-bar')).toHaveTextContent('Vols')
     expect(screen.getByTestId('mobile-tab-bar')).toHaveTextContent('Perf')
+    // The desktop TabBar must not also be rendered — only the mobile bar's "Vols" should exist.
+    expect(screen.getAllByText('Vols')).toHaveLength(1)
   })
 
   it('does not render the bottom tab bar on the home screen', () => {
