@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { AppChrome } from '../../components/AppChrome'
 import type { FlightDossier } from '../../types'
@@ -122,6 +122,10 @@ describe('AppChrome — impression', () => {
 })
 
 describe('AppChrome — mobile nav', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   const mockMobile = () => {
     vi.spyOn(window, 'matchMedia').mockReturnValue({
       matches: false, media: '(min-width: 768px)', onchange: null,
