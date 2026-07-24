@@ -34,6 +34,7 @@ const ROLE_ICONS: Record<AeroRole, L.Icon> = {
   ALTERNATE: makeIcon('#c1652f', 20), OVERFLY: makeIcon('#888888', 16),
 }
 
+// Hex equivalent of --route (index.css) — CSS vars don't resolve inside these base64 SVG data-URI icons/Leaflet paths.
 const ROUTE_COLOR_HEX = '#D946EF'
 
 function syncAlternateSegment(branch: FlightBranch): FlightBranch {
