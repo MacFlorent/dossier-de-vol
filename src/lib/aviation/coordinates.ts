@@ -1,3 +1,5 @@
+import type { Wind } from '../../types'
+
 const R_NM = 3440.065  // rayon terrestre en milles nautiques
 
 function toRad(deg: number): number { return (deg * Math.PI) / 180 }
@@ -25,21 +27,13 @@ export function trueCourse(lat1: number, lng1: number, lat2: number, lng2: numbe
 export function normAngle(deg: number): number { return ((deg % 360) + 360) % 360 }
 
 /** Composante de vent face à une piste (kt). Positif = vent de face, négatif = vent de dos. */
-export function headwindKt(
-  windDirMag: number,
-  windSpeedKt: number,
-  runwayHeadingMag: number,
-): number {
-  const angle = ((windDirMag - runwayHeadingMag) + 360) % 360
-  return Math.round(windSpeedKt * Math.cos(angle * Math.PI / 180))
+export function headwindKt(wind: Wind, runwayHeadingMag: number): number {
+  const angle = ((wind.directionDeg - runwayHeadingMag) + 360) % 360
+  return Math.round(wind.speedKt * Math.cos(angle * Math.PI / 180))
 }
 
 /** Composante de vent traversier par rapport à une piste (kt). Positif = vent de droite, négatif = vent de gauche. */
-export function crosswindKt(
-  windDirMag: number,
-  windSpeedKt: number,
-  runwayHeadingMag: number,
-): number {
-  const angle = ((windDirMag - runwayHeadingMag) + 360) % 360
-  return Math.round(windSpeedKt * Math.sin(angle * Math.PI / 180))
+export function crosswindKt(wind: Wind, runwayHeadingMag: number): number {
+  const angle = ((wind.directionDeg - runwayHeadingMag) + 360) % 360
+  return Math.round(wind.speedKt * Math.sin(angle * Math.PI / 180))
 }

@@ -93,6 +93,11 @@ export interface FlightAerodrome {
   role: 'DEP' | 'ARR' | 'ALTERNATE' | 'OVERFLY'
 }
 
+export interface Wind {
+  directionDeg: number  // °M, direction d'où vient le vent
+  speedKt: number
+}
+
 export type FlightSegmentRole = 'ENROUTE' | 'ALTERNATE'
 
 export interface FlightSegment {
@@ -101,7 +106,7 @@ export interface FlightSegment {
   name: string
   distanceNm: number
   headingMag: number             // Cap magnétique (°M)
-  wind: { directionDeg: number; speedKt: number } | null  // Direction °M
+  wind: Wind | null              // Direction °M
 }
 
 export interface FlightBranch {
