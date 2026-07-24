@@ -6,9 +6,9 @@ import type { Wind } from '../../types'
  */
 export function pointToWind(dx: number, dy: number, radiusPx: number, maxSpeedKt: number): Wind {
   const distance = Math.min(Math.sqrt(dx * dx + dy * dy), radiusPx)
-  const angle = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360
+  const directionDeg = Math.round(Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360
   const speedKt = Math.round((distance / radiusPx) * maxSpeedKt)
-  return { directionDeg: Math.round(angle), speedKt }
+  return { directionDeg, speedKt }
 }
 
 /** Inverse de pointToWind : position (x, y) relative au centre du cadran pour un Wind donné. */

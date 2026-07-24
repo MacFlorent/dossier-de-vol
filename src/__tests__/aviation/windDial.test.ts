@@ -29,6 +29,10 @@ describe('pointToWind', () => {
   it('returns speedKt 0 at the exact center regardless of direction', () => {
     expect(pointToWind(0, 0, 80, 30).speedKt).toBe(0)
   })
+
+  it('wraps a point just west of due north to 0°, not 360°', () => {
+    expect(pointToWind(-0.5236, -100, 100, 30).directionDeg).toBe(0)
+  })
 })
 
 describe('windToPoint', () => {
