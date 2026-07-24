@@ -1,7 +1,8 @@
-import type { RunwayInfo, TerrainPerfInputs } from '../../types'
+import type { RunwayInfo, TerrainPerfInputs, Wind } from '../../types'
 import { headwindKt } from '../../lib/aviation/coordinates'
 import { Card } from '../../components/ui/Card'
 import { Input } from '../../components/ui/Input'
+import { WindInput } from '../../components/ui/WindInput'
 
 interface Props {
   runways: RunwayInfo[]
@@ -13,29 +14,27 @@ interface Props {
   onUpdate: (changes: Partial<TerrainPerfInputs>) => void
 }
 
-function bestRunway(runways: RunwayInfo[], windDir: number, windSpeed: number): RunwayInfo {
+function bestRunway(runways: RunwayInfo[], wind: Wind): RunwayInfo {
   return runways.reduce((best, r) =>
-    headwindKt(windDir, windSpeed, r.headingMag) > headwindKt(windDir, windSpeed, best.headingMag) ? r : best
+    headwindKt(wind, r.headingMag) > headwindKt(wind, best.headingMag) ? r : best
   )
 }
 
 export function AerodromeWeatherCard({ runways, inputs, qnh, temp, pa, da, onUpdate }: Props) {
-  const updateWind = (changes: { windDirDeg?: number; windSpeedKt?: number }) => {
-    const nextDir = 'windDirDeg' in changes ? changes.windDirDeg : inputs.windDirDeg
-    const nextSpeed = 'windSpeedKt' in changes ? changes.windSpeedKt : inputs.windSpeedKt
-    if (!inputs.selectedRunway && runways.length > 0 && nextDir !== undefined && nextSpeed !== undefined) {
-      const rwy = bestRunway(runways, nextDir, nextSpeed)
+  const updateWind = (wind: Wind | null) => {
+    if (wind && !inputs.selectedRunway && runways.length > 0) {
+      const rwy = bestRunway(runways, wind)
       onUpdate({
-        ...changes,
+        wind,
         selectedRunway: rwy.ident,
-        windKt: headwindKt(nextDir, nextSpeed, rwy.headingMag),
+        windKt: headwindKt(wind, rwy.headingMag),
         surface: rwy.surface,
         toda: rwy.toda,
         lda: rwy.lda,
       })
       return
     }
-    onUpdate(changes)
+    onUpdate({ wind })
   }
 
   return (
@@ -59,12 +58,7 @@ export function AerodromeWeatherCard({ runways, inputs, qnh, temp, pa, da, onUpd
 
         <div className="space-y-3">
           <p className="text-xs text-[var(--text-dim)] uppercase tracking-wider">Vent réel</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Input label="Vent dir. (°M)" type="number" value={inputs.windDirDeg ?? ''} placeholder="—"
-              onChange={e => updateWind({ windDirDeg: e.target.value === '' ? undefined : Number(e.target.value) })} />
-            <Input label="Vent vitesse (kt)" type="number" value={inputs.windSpeedKt ?? ''} placeholder="0"
-              onChange={e => updateWind({ windSpeedKt: e.target.value === '' ? undefined : Number(e.target.value) })} />
-          </div>
+          <WindInput value={inputs.wind} onChange={updateWind} />
           {runways.length === 0 && (
             <Input label="Vent (kt) — manuel" type="number" value={inputs.windKt === 0 ? '' : inputs.windKt} placeholder="0"
               hint="+face / −arrière"

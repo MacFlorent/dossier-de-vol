@@ -13,7 +13,7 @@ import { PerfResultCard } from './PerfResultCard'
 import { AddPerfAerodromeModal } from './AddPerfAerodromeModal'
 import { AerodromeQuickEditModal } from './AerodromeQuickEditModal'
 
-const DEFAULT_PERF: TerrainPerfInputs = { surface: 'hard', windKt: 0, toda: undefined, lda: undefined }
+const DEFAULT_PERF: TerrainPerfInputs = { surface: 'hard', windKt: 0, toda: undefined, lda: undefined, wind: null }
 const ROLE_ORDER: AeroRole[] = ['DEP', 'ALTERNATE', 'ARR']
 
 interface AerodromeTab {

@@ -172,17 +172,18 @@ describe('FuelPanel', () => {
     it('shows wind direction and speed inputs', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
       render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
-      expect(screen.getAllByLabelText(/Vent °M/i)[0]).toBeInTheDocument()
-      expect(screen.getAllByLabelText(/Force kt/i)[0]).toBeInTheDocument()
+      expect(screen.getAllByLabelText(/Direction du vent/i)[0]).toBeInTheDocument()
+      expect(screen.getAllByLabelText(/Force du vent/i)[0]).toBeInTheDocument()
     })
 
     it('calls onUpdateBranches when wind direction changes', async () => {
       const onUpdateBranches = vi.fn()
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
       render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={onUpdateBranches} />)
-      const windInput = screen.getAllByLabelText(/Vent °M/i)[0]
-      await userEvent.clear(windInput)
-      await userEvent.type(windInput, '2')
+      const dirInput = screen.getAllByLabelText(/Direction du vent/i)[0]
+      const speedInput = screen.getAllByLabelText(/Force du vent/i)[0]
+      await userEvent.type(dirInput, '270')
+      await userEvent.type(speedInput, '10')
       expect(onUpdateBranches).toHaveBeenCalled()
     })
   })

@@ -1,5 +1,5 @@
 import { normAngle } from './coordinates'
-import type { FlightSegment } from '../../types'
+import type { FlightSegment, Wind } from '../../types'
 
 export interface WindCorrectionResult {
   wca: number   // wind correction angle (°), positif = droite
@@ -11,25 +11,20 @@ export interface WindCorrectionResult {
  * Calcule le cap à tenir et la vitesse sol depuis un triangle des vitesses.
  * @param tc   Cap vrai de la route (°V)
  * @param tas  Vitesse air vraie (kt)
- * @param windDir Direction d'où vient le vent, vent vrai (°V)
- * @param windSpeed Vitesse du vent (kt)
+ * @param wind Vent vrai (direction d'où il vient en °V, vitesse en kt)
  */
 export function solveWindTriangle(
   tc: number,
   tas: number,
-  windDir: number,
-  windSpeed: number,
+  wind: Wind,
 ): WindCorrectionResult {
-  // Composante de vent croisé (positive = de droite)
-  const wd = ((windDir - tc + 180) % 360) - 180  // vent relatif à la route
+  const wd = ((wind.directionDeg - tc + 180) % 360) - 180  // vent relatif à la route
   const wdRad = (wd * Math.PI) / 180
 
-  // WCA = asin(Vw × sin(WD) / TAS), borné à ±90°
-  const sinWca = (windSpeed * Math.sin(wdRad)) / tas
+  const sinWca = (wind.speedKt * Math.sin(wdRad)) / tas
   const wca = Math.asin(Math.max(-1, Math.min(1, sinWca))) * (180 / Math.PI)
 
-  // GS = TAS × cos(WCA) − composante vent de face
-  const gs = tas * Math.cos(wca * (Math.PI / 180)) - windSpeed * Math.cos(wdRad)
+  const gs = tas * Math.cos(wca * (Math.PI / 180)) - wind.speedKt * Math.cos(wdRad)
 
   return {
     wca: Math.round(wca * 10) / 10,
@@ -50,14 +45,13 @@ export interface SegmentWindResult {
 export function computeSegmentWind(
   headingMag: number,
   tas: number,
-  windDirMag: number,
-  windSpeedKt: number,
+  wind: Wind,
 ): SegmentWindResult {
-  if (windSpeedKt === 0) return { gs: tas, wca: 0 }
-  const angleRad = ((windDirMag - headingMag) * Math.PI) / 180
-  const headwindComponent = windSpeedKt * Math.cos(angleRad)
+  if (wind.speedKt === 0) return { gs: tas, wca: 0 }
+  const angleRad = ((wind.directionDeg - headingMag) * Math.PI) / 180
+  const headwindComponent = wind.speedKt * Math.cos(angleRad)
   const gs = tas - headwindComponent
-  const sinWca = (windSpeedKt * Math.sin(angleRad)) / tas
+  const sinWca = (wind.speedKt * Math.sin(angleRad)) / tas
   const wca = Math.asin(Math.max(-1, Math.min(1, sinWca))) * (180 / Math.PI)
   return {
     gs: Math.round(gs * 10) / 10,
@@ -79,7 +73,7 @@ export function computeSegmentTiming(segment: FlightSegment, tas: number): Segme
   let gs = tas
   let wca = 0
   if (segment.wind) {
-    const r = computeSegmentWind(segment.headingMag, tas, segment.wind.directionDeg, segment.wind.speedKt)
+    const r = computeSegmentWind(segment.headingMag, tas, segment.wind)
     gs = r.gs
     wca = r.wca
   }

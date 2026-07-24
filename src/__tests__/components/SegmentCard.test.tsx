@@ -18,8 +18,8 @@ describe('SegmentCard', () => {
     render(<SegmentCard segment={makeSegment()} tas={120} isLastEnroute={false} onChange={vi.fn()} />)
     expect(screen.getByLabelText(/Dist \(nm\)/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/Cap°M/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Vent °M/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Force kt/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/direction du vent/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/force du vent/i)).toBeInTheDocument()
   })
 
   it('does not render a notes field', () => {

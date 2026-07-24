@@ -93,6 +93,11 @@ export interface FlightAerodrome {
   role: 'DEP' | 'ARR' | 'ALTERNATE' | 'OVERFLY'
 }
 
+export interface Wind {
+  directionDeg: number  // °M, direction d'où vient le vent
+  speedKt: number
+}
+
 export type FlightSegmentRole = 'ENROUTE' | 'ALTERNATE'
 
 export interface FlightSegment {
@@ -101,7 +106,7 @@ export interface FlightSegment {
   name: string
   distanceNm: number
   headingMag: number             // Cap magnétique (°M)
-  wind: { directionDeg: number; speedKt: number } | null  // Direction °M
+  wind: Wind | null              // Direction °M
 }
 
 export interface FlightBranch {
@@ -141,8 +146,7 @@ export interface TerrainPerfInputs {
   windKt: number    // kt positif = face, négatif = arrière
   toda?: number     // m disponible (optionnel, pour validation)
   lda?: number      // m disponible (optionnel, pour validation)
-  windDirDeg?: number      // vent réel saisi — direction magnétique
-  windSpeedKt?: number     // vent réel saisi — vitesse en kt
+  wind: Wind | null        // vent réel saisi (direction magnétique + vitesse)
   selectedRunway?: string  // piste active choisie (auto ou manuelle)
   elevation?: number       // élévation terrain saisie (survit au changement d'onglet)
   qnh?: number             // QNH saisi

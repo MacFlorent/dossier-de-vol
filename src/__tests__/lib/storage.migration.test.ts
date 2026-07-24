@@ -206,4 +206,64 @@ describe('migrateDossier', () => {
       expect(result.perfExtraAerodromes).toEqual(['LFPN'])
     })
   })
+
+  describe('legacy perfInputs with separate windDirDeg/windSpeedKt fields', () => {
+    it('combines windDirDeg/windSpeedKt into a single wind object', () => {
+      const old = {
+        ...baseDossierFields,
+        branches: [], fuelInputs: {},
+        perfInputs: {
+          LFPN: { surface: 'hard', windKt: 12, windDirDeg: 270, windSpeedKt: 15 },
+        },
+      }
+
+      const result = migrateDossier(old)
+
+      expect(result.perfInputs.LFPN.wind).toEqual({ directionDeg: 270, speedKt: 15 })
+    })
+
+    it('strips the legacy windDirDeg/windSpeedKt keys', () => {
+      const old = {
+        ...baseDossierFields,
+        branches: [], fuelInputs: {},
+        perfInputs: {
+          LFPN: { surface: 'hard', windKt: 12, windDirDeg: 270, windSpeedKt: 15 },
+        },
+      }
+
+      const result = migrateDossier(old)
+      const perf = result.perfInputs.LFPN as unknown as Record<string, unknown>
+
+      expect(perf.windDirDeg).toBeUndefined()
+      expect(perf.windSpeedKt).toBeUndefined()
+    })
+
+    it('defaults wind to null when no legacy direction/speed was set', () => {
+      const old = {
+        ...baseDossierFields,
+        branches: [], fuelInputs: {},
+        perfInputs: {
+          LFPN: { surface: 'hard', windKt: 0 },
+        },
+      }
+
+      const result = migrateDossier(old)
+
+      expect(result.perfInputs.LFPN.wind).toBeNull()
+    })
+
+    it('does not overwrite an existing wind field on an already-migrated entry', () => {
+      const old = {
+        ...baseDossierFields,
+        branches: [], fuelInputs: {},
+        perfInputs: {
+          LFPN: { surface: 'hard', windKt: 0, wind: { directionDeg: 90, speedKt: 5 } },
+        },
+      }
+
+      const result = migrateDossier(old)
+
+      expect(result.perfInputs.LFPN.wind).toEqual({ directionDeg: 90, speedKt: 5 })
+    })
+  })
 })

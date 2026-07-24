@@ -141,6 +141,22 @@ export function migrateDossier(d: unknown): FlightDossier {
 
   if (!Array.isArray(data.perfExtraAerodromes)) data.perfExtraAerodromes = []
 
+  // Migrate legacy perfInputs wind fields: windDirDeg/windSpeedKt → wind
+  if (data.perfInputs && typeof data.perfInputs === 'object') {
+    for (const entry of Object.values(data.perfInputs as Record<string, unknown>)) {
+      const perf = entry as Record<string, unknown>
+      if (perf.wind === undefined) {
+        const dir = perf.windDirDeg
+        const speed = perf.windSpeedKt
+        perf.wind = (typeof dir === 'number' && typeof speed === 'number')
+          ? { directionDeg: dir, speedKt: speed }
+          : null
+      }
+      delete perf.windDirDeg
+      delete perf.windSpeedKt
+    }
+  }
+
   // Remove legacy fields
   delete data.route
   delete data.navOverrides
