@@ -168,10 +168,10 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
           <div key={extra.id} className="flex gap-2 items-center mb-2">
             <input type="text" value={extra.label} placeholder="Évolutions, attente..."
               onChange={e => updateExtra(extra.id, { label: e.target.value })}
-              className="flex-1 text-sm bg-[var(--bg-inset)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none" />
+              className="flex-1 text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none" />
             <input type="number" value={extra.durationMin}
               onChange={e => updateExtra(extra.id, { durationMin: Number(e.target.value) })}
-              className="w-16 text-right font-mono text-sm bg-[var(--bg-inset)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none" />
+              className="w-16 text-right font-mono text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none" />
             <span className="text-xs text-[var(--text-dim)]">min</span>
             <button onClick={() => removeExtra(extra.id)}
               className="text-[var(--text-dim)] hover:text-[var(--red)] text-sm">✕</button>

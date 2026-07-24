@@ -5,6 +5,7 @@ import { formatDuration } from '../../lib/format'
 import { Card } from './Card'
 import { Badge } from './Badge'
 import { Input } from './Input'
+import { ChevronIcon } from './icons'
 
 interface SegmentCardProps {
   segment: FlightSegment
@@ -33,7 +34,7 @@ export function SegmentCard({
           onClick={() => setCollapsed(c => !c)}
           aria-label={collapsed ? 'Déplier segment' : 'Replier segment'}
           className="text-[var(--text-dim)] hover:text-[var(--text-1)] px-1">
-          {collapsed ? '▸' : '▾'}
+          <ChevronIcon direction={collapsed ? 'up' : 'down'} />
         </button>
         {isAlternate && <Badge variant="warning">ALT</Badge>}
         {collapsed ? (

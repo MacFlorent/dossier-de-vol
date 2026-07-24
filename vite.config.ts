@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Dossier de Vol',
         short_name: 'DossierVol',
         description: 'Préparation de vol VFR',
-        theme_color: '#f0a93b',
-        background_color: '#0e1217',
+        theme_color: 'oklch(0.58 0.16 50)',
+        background_color: 'oklch(0.93 0.012 75)',
         display: 'standalone',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },

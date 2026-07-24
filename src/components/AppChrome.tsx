@@ -6,6 +6,8 @@ import { ChangeAircraftModal } from './ui/ChangeAircraftModal'
 import { computeDossierTotals } from '../lib/aviation/dossierTotals'
 import { totalFuelCapacity } from '../lib/aviation/wbCalc'
 import { formatDuration } from '../lib/format'
+import { useMediaQuery } from '../lib/useMediaQuery'
+import { PrintIcon, DownloadIcon } from './ui/icons'
 
 const DOSSIER_TABS: { key: DossierTab; label: string }[] = [
   { key: 'branches', label: 'Vols' },
@@ -28,9 +30,24 @@ interface AppChromeProps {
 
 function StatBadge({ label, value }: { label: string; value: string }) {
   return (
-    <div className="text-center rounded border border-[var(--border)] bg-[var(--bg-inset)] px-3 py-1">
+    <div className="text-center rounded-md border border-[var(--border)] bg-[var(--bg-inset)] px-3 py-1">
       <p className="font-mono font-semibold text-sm text-[var(--text-1)]">{value}</p>
       <p className="text-[10px] text-[var(--text-dim)] uppercase tracking-wider">{label}</p>
+    </div>
+  )
+}
+
+function PrintJsonActions({ onDownload }: { onDownload?: () => void }) {
+  return (
+    <div className="flex gap-2">
+      <Button variant="secondary" size="sm" onClick={() => window.print()}>
+        <PrintIcon /> Imprimer
+      </Button>
+      {onDownload && (
+        <Button variant="secondary" size="sm" onClick={onDownload}>
+          <DownloadIcon /> JSON
+        </Button>
+      )}
     </div>
   )
 }
@@ -41,6 +58,7 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
   const [editingDate, setEditingDate] = useState(false)
   const [dateValue, setDateValue] = useState('')
   const [showChangeModal, setShowChangeModal] = useState(false)
+  const isDesktop = useMediaQuery('(min-width: 768px)')
 
   const totals = dossier ? computeDossierTotals(dossier) : null
 
@@ -160,35 +178,47 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
                 Changer
               </Button>
             )}
+            {!isDesktop && <div className="ml-auto shrink-0"><PrintJsonActions onDownload={onDownload} /></div>}
           </div>
 
-          {/* Row 2 — synthèse + actions */}
+          {/* Row 2 — synthèse + actions (desktop) */}
           <div className="flex items-center gap-2 flex-wrap">
             <StatBadge label="Branches" value={String(totals.branchCount)} />
             <StatBadge label="Distance" value={`${totals.totalDistanceNm.toFixed(0)} nm`} />
             <StatBadge label="Temps brut" value={formatDuration(totals.totalRawTimeMin)} />
-            <div className="ml-auto flex gap-2">
-              <Button variant="secondary" size="sm" onClick={() => window.print()}>
-                Imprimer
-              </Button>
-              {onDownload && (
-                <Button variant="secondary" size="sm" onClick={onDownload}>
-                  ↓ JSON
-                </Button>
-              )}
-            </div>
+            {isDesktop && <div className="ml-auto"><PrintJsonActions onDownload={onDownload} /></div>}
           </div>
         </div>
       )}
 
-      {/* Tab bar (only when dossier is open) */}
-      {screen === 'dossier' && dossier && (
+      {/* Desktop: tab row + actions already rendered above; Mobile: bottom tab bar */}
+      {isDesktop && screen === 'dossier' && dossier && (
         <TabBar
           tabs={DOSSIER_TABS}
           active={dossierTab}
           onChange={(key) => onSetTab(key as DossierTab)}
-          className="px-4"
+          className="px-4 pb-2"
         />
+      )}
+      {!isDesktop && screen === 'dossier' && dossier && (
+        <nav
+          data-testid="mobile-tab-bar"
+          className="fixed left-0 right-0 bottom-0 z-50 h-16 flex bg-[var(--bg-card)] border-t border-[var(--border)] no-print"
+        >
+          {DOSSIER_TABS.map(t => (
+            <button
+              key={t.key}
+              data-tab={t.key}
+              onClick={() => onSetTab(t.key)}
+              className={`flex-1 flex flex-col items-center justify-center gap-1 text-xs ${
+                t.key === dossierTab ? 'text-[var(--amber)] font-semibold' : 'text-[var(--text-muted)]'
+              }`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${t.key === dossierTab ? 'bg-[var(--amber)]' : 'bg-transparent'}`} />
+              {t.label}
+            </button>
+          ))}
+        </nav>
       )}
       {showChangeModal && dossier && onChangeAircraft && (
         <ChangeAircraftModal

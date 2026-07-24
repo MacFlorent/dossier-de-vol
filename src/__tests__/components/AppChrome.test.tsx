@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { AppChrome } from '../../components/AppChrome'
 import type { FlightDossier } from '../../types'
@@ -93,7 +93,7 @@ describe('AppChrome — synthèse dossier', () => {
   it('calls onDownload when the JSON button is clicked', () => {
     const onDownload = vi.fn()
     render(<AppChrome screen="dossier" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} onDownload={onDownload} />)
-    fireEvent.click(screen.getByRole('button', { name: '↓ JSON' }))
+    fireEvent.click(screen.getByRole('button', { name: 'JSON' }))
     expect(onDownload).toHaveBeenCalled()
   })
 
@@ -102,6 +102,12 @@ describe('AppChrome — synthèse dossier', () => {
     expect(screen.queryByText('Dossier')).not.toBeInTheDocument()
     expect(screen.getByText('Vols')).toBeInTheDocument()
     expect(screen.getByText('Perf')).toBeInTheDocument()
+  })
+
+  it('does not render the bottom tab bar on desktop', () => {
+    // No matchMedia mock — setup.ts defaults to desktop.
+    render(<AppChrome screen="dossier" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
+    expect(screen.queryByTestId('mobile-tab-bar')).not.toBeInTheDocument()
   })
 })
 
@@ -112,5 +118,51 @@ describe('AppChrome — impression', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Imprimer' }))
     expect(printSpy).toHaveBeenCalled()
     printSpy.mockRestore()
+  })
+})
+
+describe('AppChrome — mobile nav', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const mockMobile = () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: false, media: '(min-width: 768px)', onchange: null,
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+      addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn(),
+    } as unknown as MediaQueryList)
+  }
+
+  it('renders dossier tabs in a bottom tab bar instead of the top row when narrow', () => {
+    mockMobile()
+    render(<AppChrome screen="dossier" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
+    expect(screen.getByTestId('mobile-tab-bar')).toBeInTheDocument()
+    expect(screen.getByTestId('mobile-tab-bar')).toHaveTextContent('Vols')
+    expect(screen.getByTestId('mobile-tab-bar')).toHaveTextContent('Perf')
+    // The desktop TabBar must not also be rendered — only the mobile bar's "Vols" should exist.
+    expect(screen.getAllByText('Vols')).toHaveLength(1)
+  })
+
+  it('does not render the bottom tab bar on the home screen', () => {
+    mockMobile()
+    render(<AppChrome screen="home" dossier={null} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
+    expect(screen.queryByTestId('mobile-tab-bar')).not.toBeInTheDocument()
+  })
+
+  it('calls onSetTab when a bottom tab bar button is clicked', async () => {
+    mockMobile()
+    const onSetTab = vi.fn()
+    render(<AppChrome screen="dossier" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={onSetTab} />)
+    fireEvent.click(screen.getByTestId('mobile-tab-bar').querySelector('button[data-tab="perf"]')!)
+    expect(onSetTab).toHaveBeenCalledWith('perf')
+  })
+
+  it('still shows Imprimer/JSON on mobile, in the identity block', () => {
+    mockMobile()
+    const onDownload = vi.fn()
+    render(<AppChrome screen="dossier" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} onDownload={onDownload} />)
+    fireEvent.click(screen.getByRole('button', { name: 'JSON' }))
+    expect(onDownload).toHaveBeenCalled()
   })
 })

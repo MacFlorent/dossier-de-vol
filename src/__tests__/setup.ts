@@ -16,3 +16,23 @@ Object.defineProperty(globalThis, 'localStorage', {
   writable: true,
   value: new FakeStorage(),
 })
+
+// jsdom does not implement matchMedia. Default to "matches: true" so
+// components using useMediaQuery('(min-width: 768px)') render their
+// desktop variant unless a test explicitly overrides this.
+if (!window.matchMedia) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    configurable: true,
+    value: (query: string) => ({
+      matches: true,
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  })
+}

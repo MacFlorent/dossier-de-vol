@@ -51,17 +51,25 @@ export function SegmentsSection({ branch, tas, onChange }: SegmentsSectionProps)
         <Button variant="ghost" size="sm" onClick={addSegment}>+ Segment</Button>
       </div>
       {enrouteSegments.map((seg, idx) => (
-        <div key={seg.id} className="mb-2">
-          <SegmentCard
-            segment={seg} tas={tas}
-            isLastEnroute={enrouteSegments.length === 1}
-            onRemove={() => removeSegment(seg.id)}
-            onChange={updateSegment}
-            onMoveUp={() => moveSegment(seg.id, -1)}
-            onMoveDown={() => moveSegment(seg.id, 1)}
-            canMoveUp={idx > 0}
-            canMoveDown={idx < enrouteSegments.length - 1}
-          />
+        <div key={seg.id} className="flex gap-2.5">
+          <div className="flex flex-col items-center pt-2" aria-hidden="true">
+            <span data-testid="segment-timeline-dot" className="w-2 h-2 rounded-full bg-[var(--amber)] flex-shrink-0" />
+            {idx < enrouteSegments.length - 1 && (
+              <span className="w-px flex-1 bg-[var(--border)] my-0.5" />
+            )}
+          </div>
+          <div className="flex-1 mb-2.5">
+            <SegmentCard
+              segment={seg} tas={tas}
+              isLastEnroute={enrouteSegments.length === 1}
+              onRemove={() => removeSegment(seg.id)}
+              onChange={updateSegment}
+              onMoveUp={() => moveSegment(seg.id, -1)}
+              onMoveDown={() => moveSegment(seg.id, 1)}
+              canMoveUp={idx > 0}
+              canMoveDown={idx < enrouteSegments.length - 1}
+            />
+          </div>
         </div>
       ))}
     </div>

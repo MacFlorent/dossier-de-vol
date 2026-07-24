@@ -69,4 +69,10 @@ describe('SegmentsSection', () => {
     expect(updated.segments[0].id).toBe('s2')
     expect(updated.segments[1].id).toBe('s1')
   })
+
+  it('renders one timeline dot per ENROUTE segment', () => {
+    const segments = [makeSegment({ id: 's1' }), makeSegment({ id: 's2' }), makeSegment({ id: 's3', role: 'ALTERNATE' })]
+    render(<SegmentsSection branch={makeBranch(segments)} tas={120} onChange={vi.fn()} />)
+    expect(screen.getAllByTestId('segment-timeline-dot')).toHaveLength(2)
+  })
 })

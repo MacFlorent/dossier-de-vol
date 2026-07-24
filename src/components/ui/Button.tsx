@@ -10,12 +10,12 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export function Button({ variant = 'primary', size = 'md', className = '', children, ...props }: ButtonProps) {
-  const base = 'inline-flex items-center justify-center font-medium rounded transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed'
+  const base = 'inline-flex items-center justify-center font-medium rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed'
 
   const variants: Record<Variant, string> = {
-    primary: 'bg-[var(--amber-btn)] text-[#0e1217] hover:bg-[var(--amber)] focus:ring-[var(--amber)] font-semibold',
+    primary: 'bg-[var(--amber-btn)] text-[var(--text-1)] hover:bg-[var(--amber-dark)] hover:text-white focus:ring-[var(--amber)] font-semibold',
     secondary: 'bg-[var(--bg-card)] text-[var(--text-1)] border border-[var(--border-strong)] hover:border-[var(--amber)] hover:text-[var(--amber)]',
-    ghost: 'text-[var(--text-muted)] hover:text-[var(--text-1)] hover:bg-[var(--bg-card)]',
+    ghost: 'text-[var(--text-muted)] hover:text-[var(--text-1)] hover:bg-[var(--bg-inset)]',
     danger: 'bg-transparent text-[var(--red)] border border-[var(--red)] hover:bg-[var(--red)] hover:text-white',
   }
 

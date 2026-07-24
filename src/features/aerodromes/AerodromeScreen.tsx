@@ -111,7 +111,7 @@ export function AerodromeScreen() {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Rechercher ICAO ou nom..."
-          className="flex-1 min-w-48 text-sm bg-[var(--bg-inset)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none"
+          className="flex-1 min-w-48 text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none"
         />
         <Button variant="ghost" size="sm" onClick={exportAerodromeDb}>↓ Exporter</Button>
         <Button variant="ghost" size="sm" onClick={() => importRef.current?.click()}>↑ Importer</Button>
