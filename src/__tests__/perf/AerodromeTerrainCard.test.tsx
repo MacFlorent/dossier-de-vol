@@ -10,7 +10,7 @@ const runways: RunwayInfo[] = [
 ]
 
 function makeInputs(overrides: Partial<TerrainPerfInputs> = {}): TerrainPerfInputs {
-  return { surface: 'hard', windKt: 0, ...overrides }
+  return { surface: 'hard', windKt: 0, wind: null, ...overrides }
 }
 
 const baseProps = { title: 'LFPN — Toussus-le-Noble', elevation: 538 }
@@ -24,7 +24,7 @@ describe('AerodromeTerrainCard', () => {
   it('shows headwind and crosswind components on each runway button once wind is set', () => {
     render(
       <AerodromeTerrainCard {...baseProps} runways={runways}
-        inputs={makeInputs({ windDirDeg: 270, windSpeedKt: 20 })}
+        inputs={makeInputs({ wind: { directionDeg: 270, speedKt: 20 } })}
         onUpdate={vi.fn()} onEditReferential={vi.fn()} />
     )
     expect(screen.getByText(/27.*270°.*\+20kt face.*0kt trav\./)).toBeInTheDocument()

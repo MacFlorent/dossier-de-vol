@@ -18,9 +18,7 @@ export function AerodromeTerrainCard({
   const handleRunwaySelect = (ident: string) => {
     const rwy = runways.find(r => r.ident === ident)
     if (!rwy) return
-    const wkt = (inputs.windDirDeg !== undefined && inputs.windSpeedKt !== undefined)
-      ? headwindKt(inputs.windDirDeg, inputs.windSpeedKt, rwy.headingMag)
-      : inputs.windKt
+    const wkt = inputs.wind ? headwindKt(inputs.wind, rwy.headingMag) : inputs.windKt
     onUpdate({ selectedRunway: ident, windKt: wkt, surface: rwy.surface, toda: rwy.toda, lda: rwy.lda })
   }
 
@@ -41,9 +39,8 @@ export function AerodromeTerrainCard({
           </label>
           <div className="flex gap-2 flex-wrap">
             {runways.map(rwy => {
-              const hasWind = inputs.windDirDeg !== undefined && inputs.windSpeedKt !== undefined
-              const hw = hasWind ? headwindKt(inputs.windDirDeg!, inputs.windSpeedKt!, rwy.headingMag) : 0
-              const xw = hasWind ? crosswindKt(inputs.windDirDeg!, inputs.windSpeedKt!, rwy.headingMag) : 0
+              const hw = inputs.wind ? headwindKt(inputs.wind, rwy.headingMag) : 0
+              const xw = inputs.wind ? crosswindKt(inputs.wind, rwy.headingMag) : 0
               return (
                 <button
                   key={rwy.ident}

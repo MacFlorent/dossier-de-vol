@@ -146,8 +146,7 @@ export interface TerrainPerfInputs {
   windKt: number    // kt positif = face, négatif = arrière
   toda?: number     // m disponible (optionnel, pour validation)
   lda?: number      // m disponible (optionnel, pour validation)
-  windDirDeg?: number      // vent réel saisi — direction magnétique
-  windSpeedKt?: number     // vent réel saisi — vitesse en kt
+  wind: Wind | null        // vent réel saisi (direction magnétique + vitesse)
   selectedRunway?: string  // piste active choisie (auto ou manuelle)
   elevation?: number       // élévation terrain saisie (survit au changement d'onglet)
   qnh?: number             // QNH saisi
