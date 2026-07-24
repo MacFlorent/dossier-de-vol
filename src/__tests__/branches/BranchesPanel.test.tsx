@@ -57,9 +57,23 @@ describe('BranchesPanel', () => {
       expect(screen.getByText('Aller')).toBeInTheDocument()
     })
 
-    it('renders the map', () => {
+    it('does not render the map until "Voir la carte" is clicked', () => {
       render(<BranchesPanel branches={[makeBranch()]} aircraft={aircraftStub} onUpdate={vi.fn()} />)
+      expect(screen.queryByTestId('map')).not.toBeInTheDocument()
+    })
+
+    it('renders the map in a modal after clicking "Voir la carte"', async () => {
+      render(<BranchesPanel branches={[makeBranch()]} aircraft={aircraftStub} onUpdate={vi.fn()} />)
+      await userEvent.click(screen.getByText(/Voir la carte/i))
       expect(screen.getByTestId('map')).toBeInTheDocument()
+    })
+
+    it('closes the map modal', async () => {
+      render(<BranchesPanel branches={[makeBranch()]} aircraft={aircraftStub} onUpdate={vi.fn()} />)
+      await userEvent.click(screen.getByText(/Voir la carte/i))
+      expect(screen.getByTestId('map')).toBeInTheDocument()
+      await userEvent.click(screen.getByText('×'))
+      expect(screen.queryByTestId('map')).not.toBeInTheDocument()
     })
 
     it('shows empty-state when branch has no aerodromes', () => {
@@ -98,7 +112,7 @@ describe('BranchesPanel', () => {
         makeSegment({ id: 's2', distanceNm: 48 }),
       ]
       render(<BranchesPanel branches={[makeBranch({ segments })]} aircraft={aircraftStub} onUpdate={vi.fn()} />)
-      expect(screen.getByText('108')).toBeInTheDocument()
+      expect(screen.getByText(/108\s*nm/i)).toBeInTheDocument()
     })
   })
 

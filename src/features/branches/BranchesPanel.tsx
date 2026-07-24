@@ -13,6 +13,8 @@ import { Badge } from '../../components/ui/Badge'
 import { FlightTabStrip } from '../../components/ui/FlightTabStrip'
 import { SegmentCard } from '../../components/ui/SegmentCard'
 import { SegmentsSection } from '../../components/ui/SegmentsSection'
+import { Modal } from '../../components/ui/Modal'
+import { MapPinIcon } from '../../components/ui/icons'
 
 delete (L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIconUrl
 L.Icon.Default.mergeOptions({ iconUrl, iconRetinaUrl, shadowUrl })
@@ -128,6 +130,7 @@ interface BranchViewProps {
 
 function BranchView({ branch, isOnly, speedKt, onChange, onDelete }: BranchViewProps) {
   const [showAddAero, setShowAddAero] = useState(false)
+  const [showMap, setShowMap] = useState(false)
 
   const resolved = useMemo(() =>
     branch.aerodromes.map(a => ({ a, aero: getAerodrome(a.identifier) }))
@@ -170,32 +173,40 @@ function BranchView({ branch, isOnly, speedKt, onChange, onDelete }: BranchViewP
 
   return (
     <div className="flex flex-col h-full">
-      <div className="h-48 flex-shrink-0">
-        <MapContainer center={center} zoom={7} className="h-full w-full" style={{ backgroundColor: '#0e1217' }}>
-          <TileLayer
-            attribution='&copy; <a href="https://carto.com">CartoDB</a>'
-            url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-            subdomains="abcd" maxZoom={19} />
-          {routePositions.length >= 2 && <Polyline positions={routePositions} color="#f0a93b" weight={2} opacity={0.7} />}
-          {resolved.filter(r => r.aero).map(({ a, aero }) => (
-            <Marker key={a.id} position={[aero!.lat, aero!.lng]} icon={ROLE_ICONS[a.role]}>
-              <Popup>{ROLE_LABELS[a.role]} — {a.identifier} — {aero!.name}</Popup>
-            </Marker>
-          ))}
-        </MapContainer>
-      </div>
+      <button
+        type="button"
+        onClick={() => setShowMap(true)}
+        className="flex items-center justify-between mx-4 mt-3 px-3.5 py-2.5 rounded-md bg-[var(--bg-inset)] border border-[var(--border)] text-[var(--amber)] text-sm font-semibold"
+      >
+        <span className="flex items-center gap-2"><MapPinIcon /> Voir la carte</span>
+        <span className="font-mono">{totalDistNm} nm</span>
+      </button>
 
-      {/* Toolbar */}
-      <div className="px-4 py-2 border-b border-[var(--border)] bg-[var(--bg-chrome)] flex items-center gap-3">
-        <span className="text-xs text-[var(--text-muted)] uppercase tracking-wide">Distance totale</span>
-        <span className="font-mono text-sm text-[var(--text-1)]">{totalDistNm}</span>
-        <span className="text-xs text-[var(--text-dim)]">nm</span>
-        {!isOnly && (
-          <Button variant="danger" size="sm" className="ml-auto" onClick={onDelete}>Supprimer vol</Button>
-        )}
-      </div>
+      {showMap && (
+        <Modal open onClose={() => setShowMap(false)} title={`Carte — ${branch.label}`}>
+          <div className="h-56 -m-4">
+            <MapContainer center={center} zoom={7} className="h-full w-full">
+              <TileLayer
+                attribution='&copy; <a href="https://carto.com">CartoDB</a>'
+                url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                subdomains="abcd" maxZoom={19} />
+              {routePositions.length >= 2 && <Polyline positions={routePositions} color="#c1652f" weight={2} opacity={0.8} />}
+              {resolved.filter(r => r.aero).map(({ a, aero }) => (
+                <Marker key={a.id} position={[aero!.lat, aero!.lng]} icon={ROLE_ICONS[a.role]}>
+                  <Popup>{ROLE_LABELS[a.role]} — {a.identifier} — {aero!.name}</Popup>
+                </Marker>
+              ))}
+            </MapContainer>
+          </div>
+        </Modal>
+      )}
 
       <div className="flex-1 overflow-auto p-4 space-y-6">
+        {!isOnly && (
+          <div className="flex justify-end">
+            <Button variant="danger" size="sm" onClick={onDelete}>Supprimer vol</Button>
+          </div>
+        )}
         {/* Aérodromes */}
         <div>
           <div className="flex items-center justify-between mb-2">
