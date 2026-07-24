@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import type { FlightDossier, FuelInputs, FuelExtra, FlightBranch, FlightSegment } from '../../types'
 import { computeBranchFuel, DEFAULT_FUEL_INPUTS } from '../../lib/aviation/fuelCalc'
 import { totalFuelCapacity } from '../../lib/aviation/wbCalc'
+import { getAerodrome } from '../../lib/icao/aerodromeDb'
+import { formatAlternateLabel } from '../../lib/aviation/aerodromeRoles'
 import { FlightTabStrip } from '../../components/ui/FlightTabStrip'
 import { formatDuration } from '../../lib/format'
 import { Card } from '../../components/ui/Card'
@@ -10,6 +12,7 @@ import { Button } from '../../components/ui/Button'
 import { Badge } from '../../components/ui/Badge'
 import { SegmentCard } from '../../components/ui/SegmentCard'
 import { SegmentsSection } from '../../components/ui/SegmentsSection'
+import { TimelineDot } from '../../components/ui/TimelineDot'
 import { ChangeAircraftModal } from '../../components/ui/ChangeAircraftModal'
 
 interface Props {
@@ -67,6 +70,10 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
 
   const alternateDetail = result.segmentDetails.find(d => d.role === 'ALTERNATE')
   const alternateSegment = activeBranch.segments.find(s => s.role === 'ALTERNATE')
+  const alternateAero = activeBranch.aerodromes.find(a => a.role === 'ALTERNATE')
+  const alternateLabel = alternateAero
+    ? formatAlternateLabel(alternateAero.identifier, getAerodrome(alternateAero.identifier)?.name)
+    : undefined
 
   return (
     <div className="flex flex-col h-full">
@@ -186,13 +193,17 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
       {alternateDetail && alternateSegment && (
         <Card padding="md">
           {sectionHeader('Déroutement planifié')}
-          <div className="mb-4">
-            <SegmentCard
-              segment={alternateSegment} tas={regime.speed}
-              isLastEnroute={false}
-              onChange={updateSegment}
-              canMoveUp={false} canMoveDown={false}
-            />
+          <div className="flex gap-2.5 mb-4">
+            <TimelineDot color="var(--amber)" connected={false} />
+            <div className="flex-1">
+              <SegmentCard
+                segment={alternateSegment} tas={regime.speed}
+                isLastEnroute={false}
+                onChange={updateSegment}
+                canMoveUp={false} canMoveDown={false}
+                alternateLabel={alternateLabel}
+              />
+            </div>
           </div>
           <div className="max-w-xs mb-2">
             <Input label="Intégration alt. (min)" type="number" value={fi.alternateLandingMin}

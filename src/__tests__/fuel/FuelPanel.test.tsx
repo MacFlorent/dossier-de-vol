@@ -1,6 +1,14 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+
+const mockDb = [
+  { icao: 'LFPO', name: 'Paris Orly', lat: 48.72, lng: 2.37, elevationFt: 291, runways: [], updatedAt: '' },
+]
+vi.mock('../../lib/icao/aerodromeDb', () => ({
+  getAerodrome: (icao: string) => mockDb.find(a => a.icao === icao),
+}))
+
 import { FuelPanel } from '../../features/fuel/FuelPanel'
 import type { FlightDossier, FlightBranch, FuelInputs, FlightSegment, Aircraft } from '../../types'
 import { saveAircraft } from '../../lib/storage'
@@ -211,6 +219,27 @@ describe('FuelPanel', () => {
       const dossier = makeDossier([branch], { b1: makeFuelInputs() })
       render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByLabelText(/Intégration alt\./i)).toBeInTheDocument()
+    })
+
+    it('shows a formatted alternate label with OACI and aerodrome name', () => {
+      const branch = makeBranch({
+        aerodromes: [{ id: 'a1', identifier: 'LFPO', role: 'ALTERNATE' }],
+        segments: [makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: 20 })],
+      })
+      const dossier = makeDossier([branch], { b1: makeFuelInputs() })
+      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      expect(screen.getByText('Déroutement planifié LFPO Paris Orly')).toBeInTheDocument()
+    })
+
+    it('does not render an editable name input for the alternate segment', () => {
+      const branch = makeBranch({
+        aerodromes: [{ id: 'a1', identifier: 'LFPO', role: 'ALTERNATE' }],
+        segments: [makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: 20 })],
+      })
+      const dossier = makeDossier([branch], { b1: makeFuelInputs() })
+      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      const alternateCard = screen.getByText('Déroutement planifié').parentElement as HTMLElement
+      expect(within(alternateCard).queryByPlaceholderText('Nom du segment')).not.toBeInTheDocument()
     })
   })
 
