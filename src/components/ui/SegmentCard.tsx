@@ -18,13 +18,15 @@ interface SegmentCardProps {
   onMoveDown?: () => void
   canMoveUp?: boolean
   canMoveDown?: boolean
+  alternateLabel?: string
 }
 
 export function SegmentCard({
-  segment, tas, isLastEnroute, onChange, onRemove, onMoveUp, onMoveDown, canMoveUp, canMoveDown,
+  segment, tas, isLastEnroute, onChange, onRemove, onMoveUp, onMoveDown, canMoveUp, canMoveDown, alternateLabel,
 }: SegmentCardProps) {
   const [collapsed, setCollapsed] = useState(false)
   const isAlternate = segment.role === 'ALTERNATE'
+  const displayName = isAlternate ? (alternateLabel ?? segment.name) : segment.name
   const { gs, wca, timeMin } = computeSegmentTiming(segment, tas)
 
   return (
@@ -40,8 +42,10 @@ export function SegmentCard({
         {isAlternate && <Badge variant="warning">ALT</Badge>}
         {collapsed ? (
           <span className="flex-1 text-sm text-[var(--text-1)] truncate">
-            {segment.name || 'Segment'} · {segment.distanceNm} nm · {gs.toFixed(0)} kt · {formatDuration(timeMin)}
+            {displayName || 'Segment'} · {segment.distanceNm} nm · {gs.toFixed(0)} kt · {formatDuration(timeMin)}
           </span>
+        ) : isAlternate ? (
+          <span className="flex-1 text-sm font-medium text-[var(--text-1)] truncate">{displayName}</span>
         ) : (
           <input value={segment.name} onChange={e => onChange({ ...segment, name: e.target.value })}
             placeholder="Nom du segment"

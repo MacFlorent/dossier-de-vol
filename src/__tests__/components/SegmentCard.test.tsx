@@ -77,6 +77,27 @@ describe('SegmentCard', () => {
     expect(screen.queryByRole('button', { name: '↑' })).not.toBeInTheDocument()
   })
 
+  it('renders the alternate label as static text and hides the name input when alternateLabel is provided', () => {
+    render(<SegmentCard segment={makeSegment({ role: 'ALTERNATE', name: 'Déroutement' })} tas={120} isLastEnroute={false}
+      onChange={vi.fn()} alternateLabel="Déroutement planifié LFPO Paris Orly" />)
+    expect(screen.getByText('Déroutement planifié LFPO Paris Orly')).toBeInTheDocument()
+    expect(screen.queryByPlaceholderText('Nom du segment')).not.toBeInTheDocument()
+  })
+
+  it('falls back to the raw segment name when no alternateLabel is provided for an ALTERNATE segment', () => {
+    render(<SegmentCard segment={makeSegment({ role: 'ALTERNATE', name: 'Déroutement' })} tas={120} isLastEnroute={false}
+      onChange={vi.fn()} />)
+    expect(screen.getByText('Déroutement')).toBeInTheDocument()
+    expect(screen.queryByPlaceholderText('Nom du segment')).not.toBeInTheDocument()
+  })
+
+  it('shows the alternate label in the collapsed summary', async () => {
+    render(<SegmentCard segment={makeSegment({ role: 'ALTERNATE', name: 'Déroutement', distanceNm: 20 })} tas={120} isLastEnroute={false}
+      onChange={vi.fn()} alternateLabel="Déroutement planifié LFPO Paris Orly" />)
+    await userEvent.click(screen.getByRole('button', { name: /replier segment/i }))
+    expect(screen.getByText(/Déroutement planifié LFPO Paris Orly · 20 nm/)).toBeInTheDocument()
+  })
+
   it('disables remove when isLastEnroute is true', () => {
     render(<SegmentCard segment={makeSegment()} tas={120} isLastEnroute={true} onChange={vi.fn()} onRemove={vi.fn()} />)
     expect(screen.getByRole('button', { name: /supprimer segment/i })).toBeDisabled()
