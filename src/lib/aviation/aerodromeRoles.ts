@@ -7,3 +7,9 @@ export const ROLE_COLORS: Record<AeroRole, string> = {
   DEP: 'var(--blue)', ARR: 'var(--green)', ALTERNATE: 'var(--amber)', OVERFLY: 'var(--text-dim)',
 }
 export const ROLE_CYCLE: AeroRole[] = ['DEP', 'ARR', 'ALTERNATE', 'OVERFLY']
+
+export function formatAlternateLabel(icao: string, aerodromeName?: string): string {
+  return aerodromeName
+    ? `Déroutement planifié ${icao} ${aerodromeName}`
+    : `Déroutement planifié ${icao}`
+}
