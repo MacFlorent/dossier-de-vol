@@ -5,6 +5,7 @@ import { formatDuration } from '../../lib/format'
 import { Card } from './Card'
 import { Badge } from './Badge'
 import { Input } from './Input'
+import { WindInput } from './WindInput'
 import { ChevronIcon } from './icons'
 
 interface SegmentCardProps {
@@ -63,18 +64,12 @@ export function SegmentCard({
       </div>
       {!collapsed && (
         <>
-          <div className="grid grid-cols-2 gap-2 mb-2" style={{ gridTemplateColumns: '1fr 1fr 1fr 1fr' }}>
+          <div className="grid grid-cols-2 gap-2 mb-2" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
             <Input label="Dist (nm)" type="number" value={segment.distanceNm ?? ''}
               onChange={e => onChange({ ...segment, distanceNm: Number(e.target.value) })} />
             <Input label="Cap°M" type="number" value={segment.headingMag ?? ''}
               onChange={e => onChange({ ...segment, headingMag: Number(e.target.value) })} />
-            <Input label="Vent °M" type="number" value={segment.wind?.directionDeg ?? ''}
-              onChange={e => onChange({ ...segment, wind: { ...segment.wind ?? { speedKt: 0 }, directionDeg: Number(e.target.value) } })} />
-            <Input label="Force kt" type="number" value={segment.wind?.speedKt ?? ''}
-              onChange={e => {
-                const kt = Number(e.target.value)
-                onChange({ ...segment, wind: kt === 0 ? null : { ...segment.wind ?? { directionDeg: 0 }, speedKt: kt } })
-              }} />
+            <WindInput value={segment.wind} onChange={wind => onChange({ ...segment, wind })} />
           </div>
           <div className="flex gap-4 text-xs text-[var(--text-dim)]">
             <span>GS: <span className={`font-mono ${gs <= 0 ? 'text-[var(--red)]' : 'text-[var(--text-2)]'}`}>{gs.toFixed(0)} kt{gs <= 0 && ' ⚠'}</span></span>
