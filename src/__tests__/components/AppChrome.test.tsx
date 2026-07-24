@@ -93,7 +93,7 @@ describe('AppChrome — synthèse dossier', () => {
   it('calls onDownload when the JSON button is clicked', () => {
     const onDownload = vi.fn()
     render(<AppChrome screen="dossier" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} onDownload={onDownload} />)
-    fireEvent.click(screen.getByRole('button', { name: '↓ JSON' }))
+    fireEvent.click(screen.getByRole('button', { name: 'JSON' }))
     expect(onDownload).toHaveBeenCalled()
   })
 
@@ -112,5 +112,45 @@ describe('AppChrome — impression', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Imprimer' }))
     expect(printSpy).toHaveBeenCalled()
     printSpy.mockRestore()
+  })
+})
+
+describe('AppChrome — mobile nav', () => {
+  const mockMobile = () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: false, media: '(min-width: 768px)', onchange: null,
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+      addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn(),
+    } as unknown as MediaQueryList)
+  }
+
+  it('renders dossier tabs in a bottom tab bar instead of the top row when narrow', () => {
+    mockMobile()
+    render(<AppChrome screen="dossier" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
+    expect(screen.getByTestId('mobile-tab-bar')).toBeInTheDocument()
+    expect(screen.getByTestId('mobile-tab-bar')).toHaveTextContent('Vols')
+    expect(screen.getByTestId('mobile-tab-bar')).toHaveTextContent('Perf')
+  })
+
+  it('does not render the bottom tab bar on the home screen', () => {
+    mockMobile()
+    render(<AppChrome screen="home" dossier={null} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
+    expect(screen.queryByTestId('mobile-tab-bar')).not.toBeInTheDocument()
+  })
+
+  it('calls onSetTab when a bottom tab bar button is clicked', async () => {
+    mockMobile()
+    const onSetTab = vi.fn()
+    render(<AppChrome screen="dossier" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={onSetTab} />)
+    fireEvent.click(screen.getByTestId('mobile-tab-bar').querySelector('button[data-tab="perf"]')!)
+    expect(onSetTab).toHaveBeenCalledWith('perf')
+  })
+
+  it('still shows Imprimer/JSON on mobile, in the identity block', () => {
+    mockMobile()
+    const onDownload = vi.fn()
+    render(<AppChrome screen="dossier" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} onDownload={onDownload} />)
+    fireEvent.click(screen.getByRole('button', { name: 'JSON' }))
+    expect(onDownload).toHaveBeenCalled()
   })
 })
