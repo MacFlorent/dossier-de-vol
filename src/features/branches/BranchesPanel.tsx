@@ -6,13 +6,14 @@ import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
 import type { AircraftSnapshot, FlightBranch, FlightAerodrome, FlightSegment } from '../../types'
 import { getAerodromeDb, getAerodrome } from '../../lib/icao/aerodromeDb'
-import { ROLE_LABELS, ROLE_COLORS, ROLE_CYCLE, type AeroRole } from '../../lib/aviation/aerodromeRoles'
+import { ROLE_LABELS, ROLE_COLORS, ROLE_CYCLE, formatAlternateLabel, type AeroRole } from '../../lib/aviation/aerodromeRoles'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Badge } from '../../components/ui/Badge'
 import { FlightTabStrip } from '../../components/ui/FlightTabStrip'
 import { SegmentCard } from '../../components/ui/SegmentCard'
 import { SegmentsSection } from '../../components/ui/SegmentsSection'
+import { TimelineDot } from '../../components/ui/TimelineDot'
 import { Modal } from '../../components/ui/Modal'
 import { MapPinIcon } from '../../components/ui/icons'
 
@@ -32,6 +33,8 @@ const ROLE_ICONS: Record<AeroRole, L.Icon> = {
   DEP: makeIcon('#23588a', 24), ARR: makeIcon('#137738', 24),
   ALTERNATE: makeIcon('#c1652f', 20), OVERFLY: makeIcon('#888888', 16),
 }
+
+const ROUTE_COLOR_HEX = '#D946EF'
 
 function syncAlternateSegment(branch: FlightBranch): FlightBranch {
   const hasAlternate = branch.aerodromes.some(a => a.role === 'ALTERNATE')
@@ -147,6 +150,10 @@ function BranchView({ branch, isOnly, speedKt, onChange, onDelete }: BranchViewP
   const totalDistNm = branch.segments.filter(s => s.role === 'ENROUTE').reduce((s, seg) => s + seg.distanceNm, 0)
 
   const alternateSegment = branch.segments.find(s => s.role === 'ALTERNATE')
+  const alternateAero = branch.aerodromes.find(a => a.role === 'ALTERNATE')
+  const alternateLabel = alternateAero
+    ? formatAlternateLabel(alternateAero.identifier, getAerodrome(alternateAero.identifier)?.name)
+    : undefined
 
   const addAerodrome = (a: Omit<FlightAerodrome, 'id'>) => {
     const updated = { ...branch, aerodromes: [...branch.aerodromes, { ...a, id: crypto.randomUUID() }] }
@@ -190,7 +197,7 @@ function BranchView({ branch, isOnly, speedKt, onChange, onDelete }: BranchViewP
                 attribution='&copy; <a href="https://carto.com">CartoDB</a>'
                 url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
                 subdomains="abcd" maxZoom={19} />
-              {routePositions.length >= 2 && <Polyline positions={routePositions} color="#c1652f" weight={2} opacity={0.8} />}
+              {routePositions.length >= 2 && <Polyline positions={routePositions} color={ROUTE_COLOR_HEX} weight={2} opacity={0.8} />}
               {resolved.filter(r => r.aero).map(({ a, aero }) => (
                 <Marker key={a.id} position={[aero!.lat, aero!.lng]} icon={ROLE_ICONS[a.role]}>
                   <Popup>{ROLE_LABELS[a.role]} — {a.identifier} — {aero!.name}</Popup>
@@ -237,15 +244,19 @@ function BranchView({ branch, isOnly, speedKt, onChange, onDelete }: BranchViewP
 
         {/* Segments */}
         <div>
-          <SegmentsSection branch={branch} tas={speedKt} onChange={onChange} />
+          <SegmentsSection branch={branch} tas={speedKt} onChange={onChange} connectToAlternate={!!alternateSegment} />
           {alternateSegment && (
-            <div className="mb-2">
-              <SegmentCard
-                segment={alternateSegment} tas={speedKt}
-                isLastEnroute={false}
-                onChange={updateSegment}
-                canMoveUp={false} canMoveDown={false}
-              />
+            <div className="flex gap-2.5">
+              <TimelineDot color="var(--amber)" connected={false} />
+              <div className="flex-1 mb-2">
+                <SegmentCard
+                  segment={alternateSegment} tas={speedKt}
+                  isLastEnroute={false}
+                  onChange={updateSegment}
+                  canMoveUp={false} canMoveDown={false}
+                  alternateLabel={alternateLabel}
+                />
+              </div>
             </div>
           )}
         </div>

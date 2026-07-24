@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event'
 
 vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }: { children: React.ReactNode }) => <div data-testid="map">{children}</div>,
-  TileLayer: () => null, Polyline: () => null,
+  TileLayer: () => null,
+  Polyline: ({ color }: { color: string }) => <div data-testid="route-polyline" data-color={color} />,
   Marker: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   Popup: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }))
@@ -195,6 +196,31 @@ describe('BranchesPanel', () => {
       await userEvent.click(deleteButtons[0])
       const updated: FlightBranch[] = onUpdate.mock.calls[0][0]
       expect(updated[0].segments.every(s => s.role !== 'ALTERNATE')).toBe(true)
+    })
+
+    it('shows a formatted alternate label with OACI and aerodrome name', () => {
+      const altAero = makeAerodrome('LFPO', 'ALTERNATE')
+      const altSeg = makeSegment({ id: 'alt', role: 'ALTERNATE', name: 'Déroutement' })
+      const branch = makeBranch({ aerodromes: [altAero], segments: [makeSegment(), altSeg] })
+      render(<BranchesPanel branches={[branch]} aircraft={aircraftStub} onUpdate={vi.fn()} />)
+      expect(screen.getByText('Déroutement planifié LFPO Paris Orly')).toBeInTheDocument()
+    })
+
+    it('falls back to an OACI-only label when the alternate aerodrome is not in the database', () => {
+      const altAero = makeAerodrome('LFOB', 'ALTERNATE')
+      const altSeg = makeSegment({ id: 'alt', role: 'ALTERNATE', name: 'Déroutement' })
+      const branch = makeBranch({ aerodromes: [altAero], segments: [makeSegment(), altSeg] })
+      render(<BranchesPanel branches={[branch]} aircraft={aircraftStub} onUpdate={vi.fn()} />)
+      expect(screen.getByText('Déroutement planifié LFOB')).toBeInTheDocument()
+    })
+  })
+
+  describe('map', () => {
+    it('draws the route polyline in the route color', async () => {
+      const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP'), makeAerodrome('LFPO', 'ARR')] })
+      render(<BranchesPanel branches={[branch]} aircraft={aircraftStub} onUpdate={vi.fn()} />)
+      await userEvent.click(screen.getByText(/Voir la carte/i))
+      expect(screen.getByTestId('route-polyline')).toHaveAttribute('data-color', '#D946EF')
     })
   })
 
