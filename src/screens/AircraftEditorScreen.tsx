@@ -347,7 +347,7 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
                       <td className="py-1.5 pr-3">
                         <div className="flex items-center gap-2">
                           <input
-                            className="flex-1 px-2 py-1 rounded text-xs text-[var(--text-1)] bg-[var(--bg-inset)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                            className="flex-1 px-2 py-1 rounded text-xs text-[var(--text-1)] bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
                             value={r.label}
                             onChange={e => updateRegime(idx, 'label', e.target.value)}
                             placeholder="75% puissance"
@@ -359,14 +359,14 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
                       </td>
                       <td className="py-1.5 pr-3">
                         <input type="number"
-                          className="w-20 px-2 py-1 rounded text-xs font-mono text-[var(--text-1)] bg-[var(--bg-inset)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                          className="w-20 px-2 py-1 rounded text-xs font-mono text-[var(--text-1)] bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
                           value={r.speed}
                           onChange={e => updateRegime(idx, 'speed', Number(e.target.value))}
                         />
                       </td>
                       <td className="py-1.5 pr-3">
                         <input type="number"
-                          className="w-20 px-2 py-1 rounded text-xs font-mono text-[var(--text-1)] bg-[var(--bg-inset)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                          className="w-20 px-2 py-1 rounded text-xs font-mono text-[var(--text-1)] bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
                           value={r.fuelBurn}
                           onChange={e => updateRegime(idx, 'fuelBurn', Number(e.target.value))}
                         />
@@ -402,7 +402,7 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
               <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
                 MTOM (kg)
               </label>
-              <div className="px-3 py-2 rounded text-sm font-mono text-[var(--text-muted)] bg-[var(--bg-inset)] border border-[var(--border)]">
+              <div className="px-3 py-2 rounded text-sm font-mono text-[var(--text-muted)] bg-[var(--bg-card)] border border-[var(--border)]">
                 {derivedMtom ?? '—'}
               </div>
               <p className="text-xs text-[var(--text-dim)]">Déduit de l'enveloppe</p>
@@ -432,7 +432,7 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
                       <tr key={idx} className="border-t border-[var(--border)]">
                         <td className="py-1.5 pr-3">
                           <input
-                            className="w-full px-2 py-1 rounded text-xs text-[var(--text-1)] font-mono bg-[var(--bg-inset)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                            className="w-full px-2 py-1 rounded text-xs text-[var(--text-1)] font-mono bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
                             value={s.name}
                             onChange={e => updateStation(idx, 'name', e.target.value)}
                             placeholder="Pilote"
@@ -440,14 +440,14 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
                         </td>
                         <td className="py-1.5 pr-3">
                           <input type="number"
-                            className="w-24 px-2 py-1 rounded text-xs font-mono text-[var(--text-1)] bg-[var(--bg-inset)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                            className="w-24 px-2 py-1 rounded text-xs font-mono text-[var(--text-1)] bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
                             value={s.arm}
                             onChange={e => updateStation(idx, 'arm', Number(e.target.value))}
                           />
                         </td>
                         <td className="py-1.5 pr-3">
                           <select
-                            className="px-2 py-1 rounded text-xs text-[var(--text-1)] bg-[var(--bg-inset)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                            className="px-2 py-1 rounded text-xs text-[var(--text-1)] bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
                             value={s.kind}
                             onChange={e => updateStation(idx, 'kind', e.target.value)}
                           >
@@ -461,7 +461,7 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
                               id={`station-capacity-${idx}`}
                               type="number"
                               aria-label={`${s.name} (L)`}
-                              className="w-24 px-2 py-1 rounded text-xs font-mono text-[var(--text-1)] bg-[var(--bg-inset)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                              className="w-24 px-2 py-1 rounded text-xs font-mono text-[var(--text-1)] bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
                               value={s.capacityL}
                               onChange={e => updateStation(idx, 'capacityL', Number(e.target.value))}
                             />
@@ -492,7 +492,7 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
               Points d'enveloppe [[kg, mm], ...]
             </label>
             <textarea
-              className="w-full px-3 py-2 rounded text-xs text-[var(--text-1)] font-mono bg-[var(--bg-inset)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)] resize-y"
+              className="w-full px-3 py-2 rounded text-xs text-[var(--text-1)] font-mono bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)] resize-y"
               rows={6}
               value={envelopeJson}
               onChange={e => setEnvelopeJson(e.target.value)}
@@ -511,7 +511,7 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
               Table décollage (toTable — JSON)
             </label>
             <textarea
-              className="w-full px-3 py-2 rounded text-xs text-[var(--text-1)] font-mono bg-[var(--bg-inset)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)] resize-y"
+              className="w-full px-3 py-2 rounded text-xs text-[var(--text-1)] font-mono bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)] resize-y"
               rows={6}
               value={toTableJson}
               onChange={e => {
@@ -538,7 +538,7 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
               Table atterrissage (ldgTable — JSON)
             </label>
             <textarea
-              className="w-full px-3 py-2 rounded text-xs text-[var(--text-1)] font-mono bg-[var(--bg-inset)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)] resize-y"
+              className="w-full px-3 py-2 rounded text-xs text-[var(--text-1)] font-mono bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)] resize-y"
               rows={6}
               value={ldgTableJson}
               onChange={e => {

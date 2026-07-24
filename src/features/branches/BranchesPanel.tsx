@@ -92,7 +92,7 @@ function AddAerodromeModal({ onAdd, onClose }: AddAerodromeModalProps) {
           <>
             <input autoFocus value={query} onChange={e => setQuery(e.target.value)}
               placeholder="ICAO ou nom..."
-              className="w-full text-sm bg-[var(--bg-inset)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none mb-2" />
+              className="w-full text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none mb-2" />
             {suggestions.map(a => (
               <button key={a.icao} onClick={() => submit(a.icao)}
                 className="w-full text-left px-3 py-1.5 text-sm hover:bg-[var(--bg-inset)] rounded flex gap-2">
@@ -108,7 +108,7 @@ function AddAerodromeModal({ onAdd, onClose }: AddAerodromeModalProps) {
           <>
             <input autoFocus value={identifier} onChange={e => setIdentifier(e.target.value.toUpperCase())}
               placeholder="Identifiant (ex: LFXX)"
-              className="w-full text-sm bg-[var(--bg-inset)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none mb-2" />
+              className="w-full text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none mb-2" />
             <div className="flex gap-2">
               <Button size="sm" onClick={() => submit()}>Ajouter</Button>
               <Button variant="ghost" size="sm" onClick={() => setFreeMode(false)}>Retour</Button>
@@ -255,7 +255,7 @@ function BranchView({ branch, isOnly, speedKt, onChange, onDelete }: BranchViewP
           <label className="text-xs text-[var(--text-dim)] uppercase tracking-wider block mb-1">Notes</label>
           <textarea value={branch.notes} onChange={e => onChange({ ...branch, notes: e.target.value })}
             rows={3} placeholder="Commentaires libres sur ce tronçon..."
-            className="w-full text-sm bg-[var(--bg-inset)] border border-[var(--border)] rounded px-3 py-2 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none resize-none" />
+            className="w-full text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-3 py-2 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none resize-none" />
         </div>
       </div>
 

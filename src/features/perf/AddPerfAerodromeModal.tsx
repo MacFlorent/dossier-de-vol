@@ -26,7 +26,7 @@ export function AddPerfAerodromeModal({ excluded, onAdd, onClose }: Props) {
         <input
           autoFocus value={query} onChange={e => setQuery(e.target.value)}
           placeholder="ICAO ou nom..."
-          className="w-full text-sm bg-[var(--bg-inset)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none mb-2"
+          className="w-full text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none mb-2"
         />
         {suggestions.map(a => (
           <button key={a.icao} onClick={() => onAdd(a.icao)}
