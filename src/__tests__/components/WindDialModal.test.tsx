@@ -21,6 +21,13 @@ describe('WindDialModal', () => {
     expect(container.querySelector('line[data-testid="wind-arrow"]')).not.toBeInTheDocument()
   })
 
+  it('does not render an arrow when speedKt rounds down to 0', () => {
+    const { container } = render(
+      <WindDialModal open value={{ directionDeg: 90, speedKt: 0.4 }} onChange={vi.fn()} onClose={vi.fn()} />
+    )
+    expect(container.querySelector('line[data-testid="wind-arrow"]')).not.toBeInTheDocument()
+  })
+
   it('renders an arrow when speedKt is greater than 0', () => {
     const { container } = render(
       <WindDialModal open value={{ directionDeg: 90, speedKt: 15 }} onChange={vi.fn()} onClose={vi.fn()} />
@@ -55,6 +62,15 @@ describe('WindDialModal', () => {
     const svg = container.querySelector('svg')!
     stubRect(svg)
     fireEvent.pointerMove(svg, { clientX: 100, clientY: 20, buttons: 0 })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('ignores pointerdown from a non-primary button (e.g. right-click)', () => {
+    const onChange = vi.fn()
+    const { container } = render(<WindDialModal open value={null} onChange={onChange} onClose={vi.fn()} />)
+    const svg = container.querySelector('svg')!
+    stubRect(svg)
+    fireEvent.pointerDown(svg, { clientX: 180, clientY: 100, button: 2 })
     expect(onChange).not.toHaveBeenCalled()
   })
 

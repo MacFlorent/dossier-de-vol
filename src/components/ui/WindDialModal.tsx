@@ -28,6 +28,7 @@ export function WindDialModal({ open, onClose, value, onChange }: WindDialModalP
   }
 
   const handlePointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0) return
     // jsdom does not implement pointer capture — guard so tests don't throw.
     if (typeof e.currentTarget.setPointerCapture === 'function') {
       e.currentTarget.setPointerCapture(e.pointerId)
@@ -40,14 +41,16 @@ export function WindDialModal({ open, onClose, value, onChange }: WindDialModalP
     updateFromPointer(e)
   }
 
-  const showArrow = value !== null && value.speedKt > 0
+  const roundedSpeedKt = value ? Math.round(value.speedKt) : 0
+  const roundedDirectionDeg = value ? Math.round(value.directionDeg) : 0
+  const showArrow = value !== null && roundedSpeedKt > 0
   const base = showArrow ? windToPoint(value, RADIUS_PX, MAX_SPEED_KT) : { x: 0, y: 0 }
 
   return (
     <Modal open={open} onClose={onClose} title="Vent">
       <div className="flex flex-col items-center gap-3">
         <p className="text-sm font-mono text-[var(--text-1)]">
-          {value ? `${value.directionDeg}° / ${value.speedKt} kt` : '— / — kt'}
+          {value ? `${roundedDirectionDeg}° / ${roundedSpeedKt} kt` : '— / — kt'}
         </p>
         <svg
           ref={svgRef}
