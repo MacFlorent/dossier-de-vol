@@ -1,6 +1,7 @@
 import type { StoredAerodrome, RunwayInfo } from '../../types'
 import { Input } from '../../components/ui/Input'
 import { Button } from '../../components/ui/Button'
+import { DeleteIconButton } from '../../components/ui/DeleteIconButton'
 
 export function RunwayEditor({
   runways,
@@ -42,8 +43,7 @@ export function RunwayEditor({
             >
               {rwy.surface === 'hard' ? 'Dur' : 'Herbe'}
             </button>
-            <button onClick={() => remove(i)}
-              className="text-[var(--text-dim)] hover:text-[var(--red)] text-sm px-1">✕</button>
+            <DeleteIconButton ariaLabel={`Supprimer piste ${i + 1}`} onDelete={() => remove(i)} />
           </div>
         </div>
       ))}
