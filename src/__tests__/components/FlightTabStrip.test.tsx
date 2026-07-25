@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FlightTabStrip } from '../../components/ui/FlightTabStrip'
@@ -9,6 +9,8 @@ const branches = [
 ]
 
 describe('FlightTabStrip', () => {
+  afterEach(() => vi.restoreAllMocks())
+
   it('renders a tab button for each branch', () => {
     render(<FlightTabStrip branches={branches} activeId="b1" onSelect={vi.fn()} />)
     expect(screen.getByRole('button', { name: 'Aller' })).toBeInTheDocument()
@@ -80,33 +82,49 @@ describe('FlightTabStrip', () => {
 
   it('does not render a close button when onClose is omitted', () => {
     render(<FlightTabStrip branches={[{ id: 'b1', label: 'LFPN', closable: true }]} activeId="b1" onSelect={vi.fn()} />)
-    expect(screen.queryByLabelText(/fermer/i)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/supprimer/i)).not.toBeInTheDocument()
   })
 
   it('does not render a close button on a non-closable tab even with onClose provided', () => {
     render(<FlightTabStrip branches={[{ id: 'b1', label: 'LFPN', closable: false }]} activeId="b1" onSelect={vi.fn()} onClose={vi.fn()} />)
-    expect(screen.queryByLabelText(/fermer/i)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/supprimer/i)).not.toBeInTheDocument()
   })
 
-  it('renders a close button and calls onClose with the tab id when closable', async () => {
+  it('renders a close button as a trash icon and calls onClose with the tab id when closable', async () => {
     const onClose = vi.fn()
     render(<FlightTabStrip branches={[{ id: 'b1', label: 'LFPN', closable: true }]} activeId="b1" onSelect={vi.fn()} onClose={onClose} />)
-    await userEvent.click(screen.getByLabelText(/fermer/i))
+    const button = screen.getByLabelText(/supprimer/i)
+    expect(button.querySelector('svg')).toBeInTheDocument()
+    await userEvent.click(button)
     expect(onClose).toHaveBeenCalledWith('b1')
   })
 
   it('clicking the close button does not trigger onSelect', async () => {
     const onSelect = vi.fn()
     render(<FlightTabStrip branches={[{ id: 'b1', label: 'LFPN', closable: true }]} activeId="b1" onSelect={onSelect} onClose={vi.fn()} />)
-    await userEvent.click(screen.getByLabelText(/fermer/i))
+    await userEvent.click(screen.getByLabelText(/supprimer/i))
     expect(onSelect).not.toHaveBeenCalled()
   })
 
   it('pressing Enter on the close button does not trigger onSelect', () => {
     const onSelect = vi.fn()
     render(<FlightTabStrip branches={[{ id: 'b1', label: 'LFPN', closable: true }]} activeId="b1" onSelect={onSelect} onClose={vi.fn()} />)
-    fireEvent.keyDown(screen.getByLabelText(/fermer/i), { key: 'Enter' })
+    fireEvent.keyDown(screen.getByLabelText(/supprimer/i), { key: 'Enter' })
     expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it('passes confirmMessage through and blocks onClose when the user cancels', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const onClose = vi.fn()
+    render(
+      <FlightTabStrip
+        branches={[{ id: 'b1', label: 'LFPN', closable: true, confirmMessage: 'Supprimer LFPN ?' }]}
+        activeId="b1" onSelect={vi.fn()} onClose={onClose}
+      />
+    )
+    await userEvent.click(screen.getByLabelText(/supprimer/i))
+    expect(window.confirm).toHaveBeenCalledWith('Supprimer LFPN ?')
+    expect(onClose).not.toHaveBeenCalled()
   })
 
   it('renders badge content from renderBadge next to the label', () => {

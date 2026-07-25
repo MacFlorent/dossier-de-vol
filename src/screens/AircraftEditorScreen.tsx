@@ -5,6 +5,7 @@ import { TEMPLATES, createFromTemplate } from '../lib/templates'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Card } from '../components/ui/Card'
+import { DeleteIconButton } from '../components/ui/DeleteIconButton'
 import { validatePerformanceTable } from '../lib/aviation/perfTableValidation'
 import type { PerfTableValidation } from '../lib/aviation/perfTableValidation'
 import { totalFuelCapacity } from '../lib/aviation/wbCalc'
@@ -372,14 +373,11 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
                         />
                       </td>
                       <td className="py-1.5">
-                        <button
-                          className="text-[var(--text-dim)] hover:text-[var(--red)] text-xs px-1 disabled:opacity-30"
-                          onClick={() => removeRegime(idx)}
+                        <DeleteIconButton
+                          ariaLabel="Supprimer ce régime"
+                          onDelete={() => removeRegime(idx)}
                           disabled={regimes.length === 1}
-                          title="Supprimer ce régime"
-                        >
-                          ✕
-                        </button>
+                        />
                       </td>
                     </tr>
                   ))}
@@ -468,12 +466,7 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
                           )}
                         </td>
                         <td className="py-1.5">
-                          <button
-                            className="text-[var(--text-dim)] hover:text-[var(--red)] text-xs px-1"
-                            onClick={() => removeStation(idx)}
-                          >
-                            ✕
-                          </button>
+                          <DeleteIconButton ariaLabel={`Supprimer station ${idx + 1}`} onDelete={() => removeStation(idx)} />
                         </td>
                       </tr>
                     ))}

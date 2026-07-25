@@ -110,6 +110,13 @@ describe('SegmentCard', () => {
     expect(onRemove).toHaveBeenCalledOnce()
   })
 
+  it('renders the remove button as a trash icon, not a text glyph', () => {
+    render(<SegmentCard segment={makeSegment()} tas={120} isLastEnroute={false} onChange={vi.fn()} onRemove={vi.fn()} />)
+    const button = screen.getByRole('button', { name: /supprimer segment/i })
+    expect(button.querySelector('svg')).toBeInTheDocument()
+    expect(button).not.toHaveTextContent('✕')
+  })
+
   it('calls onMoveUp/onMoveDown when clicked and enabled', async () => {
     const onMoveUp = vi.fn()
     const onMoveDown = vi.fn()

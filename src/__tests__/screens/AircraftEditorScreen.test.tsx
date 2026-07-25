@@ -58,3 +58,26 @@ describe('AircraftEditorScreen — per-station fuel capacity', () => {
     expect(screen.getByLabelText('Essence Arrière (110L max) (L)')).toBeInTheDocument()
   })
 })
+
+describe('AircraftEditorScreen — delete icons', () => {
+  it('removes a régime row via its trash icon delete button', async () => {
+    render(<AircraftEditorScreen editingAircraftId={null} onSave={vi.fn()} onCancel={vi.fn()} />)
+    await userEvent.click(screen.getByText('+ Ajouter régime'))
+    const removeButtons = screen.getAllByRole('button', { name: /supprimer ce régime/i })
+    expect(removeButtons).toHaveLength(2)
+    expect(removeButtons[0]).not.toBeDisabled()
+    expect(removeButtons[0].querySelector('svg')).toBeInTheDocument()
+    await userEvent.click(removeButtons[0])
+    expect(screen.getAllByRole('button', { name: /supprimer ce régime/i })).toHaveLength(1)
+  })
+
+  it('removes a station row via its trash icon delete button', async () => {
+    render(<AircraftEditorScreen editingAircraftId={null} onSave={vi.fn()} onCancel={vi.fn()} />)
+    await userEvent.click(screen.getByText('+ Ajouter station'))
+    await userEvent.type(screen.getByPlaceholderText('Pilote'), 'Avant')
+    const removeButton = screen.getByRole('button', { name: /supprimer station 1/i })
+    expect(removeButton.querySelector('svg')).toBeInTheDocument()
+    await userEvent.click(removeButton)
+    expect(screen.queryByPlaceholderText('Pilote')).not.toBeInTheDocument()
+  })
+})

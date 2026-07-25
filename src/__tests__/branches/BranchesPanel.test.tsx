@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -94,15 +94,15 @@ describe('BranchesPanel', () => {
       expect(screen.getByDisplayValue('Toussus-Granville')).toBeInTheDocument()
     })
 
-    it('does not show Supprimer vol when there is only one branch', () => {
-      render(<BranchesPanel branches={[makeBranch()]} aircraft={aircraftStub} onUpdate={vi.fn()} />)
-      expect(screen.queryByText(/Supprimer vol/i)).not.toBeInTheDocument()
+    it('does not show a delete-vol icon on the tab when there is only one branch', () => {
+      render(<BranchesPanel branches={[makeBranch({ label: 'Aller' })]} aircraft={aircraftStub} onUpdate={vi.fn()} />)
+      expect(screen.queryByLabelText(/supprimer aller/i)).not.toBeInTheDocument()
     })
 
-    it('shows Supprimer vol with multiple branches', () => {
-      const branches = [makeBranch({ id: 'b1' }), makeBranch({ id: 'b2', label: 'Retour' })]
+    it('shows a delete-vol icon on the tab with multiple branches', () => {
+      const branches = [makeBranch({ id: 'b1', label: 'Aller' }), makeBranch({ id: 'b2', label: 'Retour' })]
       render(<BranchesPanel branches={branches} aircraft={aircraftStub} onUpdate={vi.fn()} />)
-      expect(screen.getByText(/Supprimer vol/i)).toBeInTheDocument()
+      expect(screen.getByLabelText(/supprimer aller/i)).toBeInTheDocument()
     })
   })
 
@@ -131,12 +131,25 @@ describe('BranchesPanel', () => {
   })
 
   describe('deleting a branch', () => {
-    it('removes a branch when Supprimer vol is clicked', async () => {
+    afterEach(() => vi.restoreAllMocks())
+
+    it('removes a branch when its tab delete icon is clicked and confirmed', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(true)
       const onUpdate = vi.fn()
-      const branches = [makeBranch({ id: 'b1' }), makeBranch({ id: 'b2', label: 'Retour' })]
+      const branches = [makeBranch({ id: 'b1', label: 'Aller' }), makeBranch({ id: 'b2', label: 'Retour' })]
       render(<BranchesPanel branches={branches} aircraft={aircraftStub} onUpdate={onUpdate} />)
-      await userEvent.click(screen.getByText(/Supprimer vol/i))
+      await userEvent.click(screen.getByLabelText(/supprimer aller/i))
+      expect(window.confirm).toHaveBeenCalledWith('Supprimer le vol "Aller" ?')
       expect(onUpdate.mock.calls[0][0]).toHaveLength(1)
+    })
+
+    it('does not remove a branch when the delete confirmation is cancelled', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(false)
+      const onUpdate = vi.fn()
+      const branches = [makeBranch({ id: 'b1', label: 'Aller' }), makeBranch({ id: 'b2', label: 'Retour' })]
+      render(<BranchesPanel branches={branches} aircraft={aircraftStub} onUpdate={onUpdate} />)
+      await userEvent.click(screen.getByLabelText(/supprimer aller/i))
+      expect(onUpdate).not.toHaveBeenCalled()
     })
   })
 

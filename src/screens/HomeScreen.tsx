@@ -3,6 +3,7 @@ import { listAircraft, deleteAircraft, loadDossierFromFile, downloadFleet } from
 import { TEMPLATES } from '../lib/templates'
 import type { FlightDossier, Aircraft } from '../types'
 import { Button } from '../components/ui/Button'
+import { DeleteIconButton } from '../components/ui/DeleteIconButton'
 import { Card } from '../components/ui/Card'
 import { FleetImportModal } from '../features/fleet/FleetImportModal'
 import { totalFuelCapacity } from '../lib/aviation/wbCalc'
@@ -23,10 +24,8 @@ export function HomeScreen({ onNewAircraft, onEditAircraft, onDuplicateAircraft,
   const fleetFileInputRef = useRef<HTMLInputElement>(null)
 
   const handleDelete = useCallback((id: string) => {
-    if (confirm('Supprimer cet avion ?')) {
-      deleteAircraft(id)
-      setAircraft(listAircraft())
-    }
+    deleteAircraft(id)
+    setAircraft(listAircraft())
   }, [])
 
   const handleOpenFile = useCallback(async (file: File) => {
@@ -158,9 +157,11 @@ export function HomeScreen({ onNewAircraft, onEditAircraft, onDuplicateAircraft,
                   <Button variant="ghost" size="sm" onClick={() => onDuplicateAircraft(ac)}>
                     Dupliquer
                   </Button>
-                  <Button variant="danger" size="sm" onClick={() => handleDelete(ac.id)}>
-                    ✕
-                  </Button>
+                  <DeleteIconButton
+                    ariaLabel={`Supprimer ${ac.name}`}
+                    onDelete={() => handleDelete(ac.id)}
+                    confirmMessage="Supprimer cet avion ?"
+                  />
                 </div>
               </Card>
             ))}

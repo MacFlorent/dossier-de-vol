@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Badge } from '../../components/ui/Badge'
 import { FlightTabStrip } from '../../components/ui/FlightTabStrip'
+import { DeleteIconButton } from '../../components/ui/DeleteIconButton'
 import { SegmentCard } from '../../components/ui/SegmentCard'
 import { SegmentsSection } from '../../components/ui/SegmentsSection'
 import { TimelineDot } from '../../components/ui/TimelineDot'
@@ -126,13 +127,11 @@ function AddAerodromeModal({ onAdd, onClose }: AddAerodromeModalProps) {
 
 interface BranchViewProps {
   branch: FlightBranch
-  isOnly: boolean
   speedKt: number
   onChange: (branch: FlightBranch) => void
-  onDelete: () => void
 }
 
-function BranchView({ branch, isOnly, speedKt, onChange, onDelete }: BranchViewProps) {
+function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
   const [showAddAero, setShowAddAero] = useState(false)
   const [showMap, setShowMap] = useState(false)
 
@@ -210,11 +209,6 @@ function BranchView({ branch, isOnly, speedKt, onChange, onDelete }: BranchViewP
       )}
 
       <div className="flex-1 overflow-auto p-4 space-y-6">
-        {!isOnly && (
-          <div className="flex justify-end">
-            <Button variant="danger" size="sm" onClick={onDelete}>Supprimer vol</Button>
-          </div>
-        )}
         {/* Aérodromes */}
         <div>
           <div className="flex items-center justify-between mb-2">
@@ -236,8 +230,7 @@ function BranchView({ branch, isOnly, speedKt, onChange, onDelete }: BranchViewP
                 <span className="flex-1 text-sm text-[var(--text-2)] truncate">
                   {aero ? aero.name : <span className="text-[var(--text-dim)]">custom</span>}
                 </span>
-                <button onClick={() => removeAerodrome(a.id)} aria-label="Supprimer aérodrome"
-                  className="text-[var(--text-dim)] hover:text-[var(--red)] text-sm px-1">✕</button>
+                <DeleteIconButton ariaLabel="Supprimer aérodrome" onDelete={() => removeAerodrome(a.id)} />
               </div>
             </Card>
           ))}
@@ -312,7 +305,12 @@ export function BranchesPanel({ branches, aircraft, onUpdate }: Props) {
   return (
     <div className="flex flex-col h-full">
       <FlightTabStrip
-        branches={branches}
+        branches={branches.map(b => ({
+          id: b.id,
+          label: b.label,
+          closable: branches.length > 1,
+          confirmMessage: `Supprimer le vol "${b.label}" ?`,
+        }))}
         activeId={activeId}
         onSelect={setActiveId}
         onRename={(id, label) => {
@@ -320,10 +318,10 @@ export function BranchesPanel({ branches, aircraft, onUpdate }: Props) {
           if (b) updateBranch({ ...b, label })
         }}
         onAdd={addBranch}
+        onClose={branches.length > 1 ? deleteBranch : undefined}
       />
       {activeBranch && (
-        <BranchView branch={activeBranch} isOnly={branches.length === 1}
-          speedKt={speedKt} onChange={updateBranch} onDelete={() => deleteBranch(activeBranch.id)} />
+        <BranchView branch={activeBranch} speedKt={speedKt} onChange={updateBranch} />
       )}
     </div>
   )

@@ -7,6 +7,7 @@ import { Badge } from './Badge'
 import { Input } from './Input'
 import { WindInput } from './WindInput'
 import { ChevronIcon } from './icons'
+import { DeleteIconButton } from './DeleteIconButton'
 
 interface SegmentCardProps {
   segment: FlightSegment
@@ -59,12 +60,11 @@ export function SegmentCard({
               className="text-[var(--text-dim)] hover:text-[var(--text-1)] disabled:opacity-30 px-1">↓</button>
           </div>
         )}
-        <button
-          type="button"
-          onClick={onRemove}
+        <DeleteIconButton
+          ariaLabel="Supprimer segment"
+          onDelete={onRemove ?? (() => {})}
           disabled={isAlternate || isLastEnroute}
-          aria-label="Supprimer segment"
-          className="text-[var(--text-dim)] hover:text-[var(--red)] disabled:opacity-30 text-sm px-1">✕</button>
+        />
       </div>
       {!collapsed && (
         <>
