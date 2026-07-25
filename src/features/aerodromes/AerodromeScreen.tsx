@@ -7,6 +7,7 @@ import {
 import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Badge } from '../../components/ui/Badge'
+import { DeleteIconButton } from '../../components/ui/DeleteIconButton'
 import { AerodromeEditForm } from './AerodromeEditForm'
 
 function AerodromeCard({
@@ -34,7 +35,11 @@ function AerodromeCard({
         <Button variant="ghost" size="sm" onClick={() => setEditing(e => !e)}>
           {editing ? 'Fermer' : 'Modifier'}
         </Button>
-        <Button variant="danger" size="sm" onClick={onDelete}>✕</Button>
+        <DeleteIconButton
+          ariaLabel={`Supprimer ${aerodrome.icao}`}
+          onDelete={onDelete}
+          confirmMessage={`Supprimer ${aerodrome.icao} de la base ?`}
+        />
       </div>
 
       {editing && (
@@ -64,10 +69,8 @@ export function AerodromeScreen() {
   }, [])
 
   const handleDelete = useCallback((icao: string) => {
-    if (confirm(`Supprimer ${icao} de la base ?`)) {
-      deleteAerodromeFromDb(icao)
-      refresh()
-    }
+    deleteAerodromeFromDb(icao)
+    refresh()
   }, [])
 
   const handleImport = useCallback((file: File) => {
