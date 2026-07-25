@@ -203,6 +203,19 @@ describe('FuelPanel', () => {
       expect(screen.getByLabelText(/Roulage déc\./i)).toBeInTheDocument()
       expect(screen.getByLabelText(/Intégration att\./i)).toBeInTheDocument()
     })
+
+    it('shows the remove button for an existing phase supplémentaire as a trash icon and removes it', async () => {
+      const onUpdate = vi.fn()
+      const dossier = makeDossier([makeBranch()], {
+        b1: makeFuelInputs({ extras: [{ id: 'e1', label: 'Attente', durationMin: 5 }] }),
+      })
+      render(<FuelPanel dossier={dossier} onUpdate={onUpdate} onUpdateBranches={vi.fn()} />)
+      const removeButton = screen.getByRole('button', { name: /supprimer phase/i })
+      expect(removeButton.querySelector('svg')).toBeInTheDocument()
+      await userEvent.click(removeButton)
+      const last = onUpdate.mock.calls.at(-1)![0] as Record<string, FuelInputs>
+      expect(last['b1'].extras).toHaveLength(0)
+    })
   })
 
   describe('Bloc 4 — Déroutement planifié', () => {

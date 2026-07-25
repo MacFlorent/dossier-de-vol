@@ -14,6 +14,7 @@ import { SegmentCard } from '../../components/ui/SegmentCard'
 import { SegmentsSection } from '../../components/ui/SegmentsSection'
 import { TimelineDot } from '../../components/ui/TimelineDot'
 import { ChangeAircraftModal } from '../../components/ui/ChangeAircraftModal'
+import { DeleteIconButton } from '../../components/ui/DeleteIconButton'
 
 interface Props {
   dossier: FlightDossier
@@ -180,8 +181,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
               onChange={e => updateExtra(extra.id, { durationMin: Number(e.target.value) })}
               className="w-16 text-right font-mono text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none" />
             <span className="text-xs text-[var(--text-dim)]">min</span>
-            <button onClick={() => removeExtra(extra.id)}
-              className="text-[var(--text-dim)] hover:text-[var(--red)] text-sm">✕</button>
+            <DeleteIconButton ariaLabel="Supprimer phase supplémentaire" onDelete={() => removeExtra(extra.id)} />
           </div>
         ))}
         <Button variant="ghost" size="sm" onClick={addExtra}>+ Ajouter phase</Button>
