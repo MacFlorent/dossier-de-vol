@@ -9,6 +9,8 @@ const branches = [
 ]
 
 describe('FlightTabStrip', () => {
+  afterEach(() => vi.restoreAllMocks())
+
   it('renders a tab button for each branch', () => {
     render(<FlightTabStrip branches={branches} activeId="b1" onSelect={vi.fn()} />)
     expect(screen.getByRole('button', { name: 'Aller' })).toBeInTheDocument()
