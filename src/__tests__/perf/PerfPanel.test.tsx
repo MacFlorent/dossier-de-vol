@@ -102,7 +102,7 @@ describe('PerfPanel', () => {
   it('does not show a close button on automatic (DEP/ARR/DVRT) tabs', () => {
     const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
     render(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
-    expect(screen.queryByLabelText(/fermer/i)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/supprimer/i)).not.toBeInTheDocument()
   })
 
   it('shows both Décollage and Atterrissage blocks for the active tab', () => {
@@ -124,7 +124,9 @@ describe('PerfPanel', () => {
   it('shows a close button on a manually-added extra aerodrome tab and removes it on click', async () => {
     const onUpdateExtraAerodromes = vi.fn()
     render(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LFPN'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={onUpdateExtraAerodromes} />)
-    await userEvent.click(screen.getByLabelText(/fermer/i))
+    const button = screen.getByLabelText(/supprimer/i)
+    expect(button.querySelector('svg')).toBeInTheDocument()
+    await userEvent.click(button)
     expect(onUpdateExtraAerodromes).toHaveBeenCalledWith([])
   })
 

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { DeleteIconButton } from './DeleteIconButton'
 
 interface FlightTabStripProps {
-  branches: { id: string; label: string; closable?: boolean }[]
+  branches: { id: string; label: string; closable?: boolean; confirmMessage?: string }[]
   activeId: string
   onSelect: (id: string) => void
   onRename?: (id: string, label: string) => void
@@ -53,15 +54,12 @@ export function FlightTabStrip({ branches, activeId, onSelect, onRename, onAdd, 
           )}
           {renderBadge?.(b.id)}
           {onClose && b.closable && (
-            <button
-              type="button"
-              aria-label={`Fermer ${b.label}`}
-              onClick={e => { e.stopPropagation(); onClose(b.id) }}
-              onKeyDown={e => e.stopPropagation()}
-              className="opacity-80 hover:opacity-100 text-xs px-0.5"
-            >
-              ✕
-            </button>
+            <DeleteIconButton
+              ariaLabel={`Supprimer ${b.label}`}
+              onDelete={() => onClose(b.id)}
+              confirmMessage={b.confirmMessage}
+              size={11}
+            />
           )}
         </div>
       ))}
