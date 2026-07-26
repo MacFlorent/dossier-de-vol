@@ -86,7 +86,7 @@ export function App() {
           dispatch({ type: 'UPDATE_DOSSIER', dossier: applyAircraftChange(state.dossier, newAircraft) })
         } : undefined}
       />
-      <main className={`flex-1 overflow-auto ${state.screen === 'dossier' && state.dossier ? 'pb-16 md:pb-0' : ''}`}>
+      <main className={`flex-1 overflow-auto w-full max-w-7xl mx-auto ${state.screen === 'dossier' && state.dossier ? 'pb-16 md:pb-0' : ''}`}>
         {state.screen === 'home' && (
           <HomeScreen
             onNewAircraft={() => dispatch({ type: 'NEW_AIRCRAFT' })}

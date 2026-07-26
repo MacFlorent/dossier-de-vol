@@ -100,7 +100,7 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
       style={{ backgroundColor: 'var(--bg-chrome)', borderBottom: '1px solid var(--border)' }}
     >
       {/* Thin top bar */}
-      <div className="flex items-center gap-3 px-4 py-2">
+      <div className={`flex items-center gap-3 px-4 py-2 ${dossier ? 'border-b border-[var(--border)]' : ''}`}>
         <button
           onClick={onGoHome}
           className="text-[var(--amber)] font-semibold text-sm tracking-wide hover:opacity-80 transition-opacity"
@@ -119,7 +119,7 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
 
       {/* Dossier block — identité + synthèse */}
       {dossier && totals && (
-        <div className="px-4 py-3 border-t border-[var(--border)] flex flex-col gap-2.5">
+        <div className="max-w-7xl w-full mx-auto px-4 py-3 flex flex-col gap-2.5">
           {/* Row 1 — identité */}
           <div className="flex items-center gap-3 flex-wrap">
             {editingName ? (
@@ -197,7 +197,7 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
           tabs={DOSSIER_TABS}
           active={dossierTab}
           onChange={(key) => onSetTab(key as DossierTab)}
-          className="px-4 pb-2"
+          className="max-w-7xl w-full mx-auto px-4 pb-2"
         />
       )}
       {!isDesktop && screen === 'dossier' && dossier && (
