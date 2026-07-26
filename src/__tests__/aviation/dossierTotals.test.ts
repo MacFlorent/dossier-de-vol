@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { computeDossierTotals } from '../../lib/aviation/dossierTotals'
-import type { FlightDossier, FlightBranch, FlightSegment } from '../../types'
+import type { FlightDossier, FlightBranch, FlightSegment, FuelInputs } from '../../types'
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
   return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null, ...overrides }
@@ -10,7 +10,7 @@ function makeBranch(overrides: Partial<FlightBranch> = {}): FlightBranch {
   return { id: 'b1', label: 'Aller', aerodromes: [], segments: [makeSegment()], notes: '', ...overrides }
 }
 
-function makeDossier(branches: FlightBranch[]): FlightDossier {
+function makeDossier(branches: FlightBranch[], fuelInputs: Record<string, FuelInputs> = {}): FlightDossier {
   return {
     id: 'd-1', name: 'Test', date: '2026-07-19', departureTime: '',
     aircraft: {
@@ -23,7 +23,7 @@ function makeDossier(branches: FlightBranch[]): FlightDossier {
       },
     },
     branches,
-    fuelInputs: {},
+    fuelInputs,
     loading: {},
     perfRegulatory: 1.0,
     perfInputs: {},
@@ -56,21 +56,45 @@ describe('computeDossierTotals', () => {
     expect(computeDossierTotals(dossier).totalDistanceNm).toBe(60)
   })
 
-  it('sums raw flight time across all branches using regimes[0].speed, no wind', () => {
-    // 120nm / 120kt * 60 = 60 min per branch, two branches
+  it('sums real flight time (raw + default taxi/landing) across branches using DEFAULT_FUEL_INPUTS when unset', () => {
+    // Per branch: 120nm/120kt*60 = 60min raw; +10 taxi +15 landing, factor 1.0, no extras -> 85min. Two branches -> 170min.
     const dossier = makeDossier([makeBranch({ id: 'b1' }), makeBranch({ id: 'b2' })])
-    expect(computeDossierTotals(dossier).totalRawTimeMin).toBeCloseTo(120, 1)
+    expect(computeDossierTotals(dossier).totalFlightTimeMin).toBeCloseTo(170, 1)
   })
 
-  it('accounts for wind in raw flight time', () => {
-    // cap 270, vent du 270 a 20kt -> GS = 100; 120nm/100kt*60 = 72min
+  it('accounts for wind in flight time', () => {
+    // cap 270, vent du 270 a 20kt -> GS = 100; 120nm/100kt*60 = 72min raw; +10+15 default -> 97min.
     const b1 = makeBranch({ segments: [makeSegment({ wind: { directionDeg: 270, speedKt: 20 } })] })
     const dossier = makeDossier([b1])
-    expect(computeDossierTotals(dossier).totalRawTimeMin).toBeCloseTo(72, 1)
+    expect(computeDossierTotals(dossier).totalFlightTimeMin).toBeCloseTo(97, 1)
+  })
+
+  it('sums required endurance (flight time + day reserve) across branches', () => {
+    // Per branch: 85min flight (see above) + 0 alternate + 30min day reserve = 115min. Two branches -> 230min.
+    const dossier = makeDossier([makeBranch({ id: 'b1' }), makeBranch({ id: 'b2' })])
+    expect(computeDossierTotals(dossier).totalRequiredEnduranceMin).toBeCloseTo(230, 1)
+  })
+
+  it('applies a branch\'s own fuelInputs (pilot factor, extras, night reserve) instead of the default', () => {
+    const b1 = makeBranch({ id: 'b1' })
+    const fuelInputs: Record<string, FuelInputs> = {
+      b1: {
+        pilotFactor: 10, taxiMin: 5, landingMin: 5, alternateLandingMin: 15,
+        extras: [{ id: 'e1', label: 'Attente', durationMin: 20 }],
+        reserveMode: 'night',
+      },
+    }
+    const dossier = makeDossier([b1], fuelInputs)
+    // raw 60min; (60+5+5)*1.1 + 20 = 97min flight; +0 alternate +45min night reserve = 142min.
+    const totals = computeDossierTotals(dossier)
+    expect(totals.totalFlightTimeMin).toBeCloseTo(97, 1)
+    expect(totals.totalRequiredEnduranceMin).toBeCloseTo(142, 1)
   })
 
   it('returns zeros for a dossier with no branches', () => {
     const dossier = makeDossier([])
-    expect(computeDossierTotals(dossier)).toEqual({ branchCount: 0, totalDistanceNm: 0, totalRawTimeMin: 0 })
+    expect(computeDossierTotals(dossier)).toEqual({
+      branchCount: 0, totalDistanceNm: 0, totalFlightTimeMin: 0, totalRequiredEnduranceMin: 0,
+    })
   })
 })

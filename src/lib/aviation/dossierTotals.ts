@@ -1,24 +1,26 @@
-import { computeSegmentTiming } from './windTriangle'
+import { computeBranchFuel, DEFAULT_FUEL_INPUTS } from './fuelCalc'
 import type { FlightDossier } from '../../types'
 
 export interface DossierTotals {
   branchCount: number
   totalDistanceNm: number
-  totalRawTimeMin: number
+  totalFlightTimeMin: number
+  totalRequiredEnduranceMin: number
 }
 
 export function computeDossierTotals(dossier: FlightDossier): DossierTotals {
   const regime = dossier.aircraft.characteristics.regimes[0]
   let totalDistanceNm = 0
-  let totalRawTimeMin = 0
+  let totalFlightTimeMin = 0
+  let totalRequiredEnduranceMin = 0
 
   for (const branch of dossier.branches) {
-    for (const segment of branch.segments) {
-      if (segment.role !== 'ENROUTE') continue
-      totalDistanceNm += segment.distanceNm
-      totalRawTimeMin += computeSegmentTiming(segment, regime.speed).timeMin
-    }
+    const fi = dossier.fuelInputs[branch.id] ?? DEFAULT_FUEL_INPUTS
+    const result = computeBranchFuel(branch, fi, regime)
+    totalDistanceNm += result.totalDistanceNm
+    totalFlightTimeMin += result.totalFlightTimeMin
+    totalRequiredEnduranceMin += result.requiredEnduranceMin
   }
 
-  return { branchCount: dossier.branches.length, totalDistanceNm, totalRawTimeMin }
+  return { branchCount: dossier.branches.length, totalDistanceNm, totalFlightTimeMin, totalRequiredEnduranceMin }
 }
