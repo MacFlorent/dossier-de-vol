@@ -185,7 +185,8 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
           <div className="flex items-center gap-2 flex-wrap">
             <StatBadge label="Branches" value={String(totals.branchCount)} />
             <StatBadge label="Distance" value={`${totals.totalDistanceNm.toFixed(0)} nm`} />
-            <StatBadge label="Temps brut" value={formatDuration(totals.totalRawTimeMin)} />
+            <StatBadge label="Temps total" value={formatDuration(totals.totalFlightTimeMin)} />
+            <StatBadge label="Autonomie requise" value={formatDuration(totals.totalRequiredEnduranceMin)} />
             {isDesktop && <div className="ml-auto"><PrintJsonActions onDownload={onDownload} /></div>}
           </div>
         </div>

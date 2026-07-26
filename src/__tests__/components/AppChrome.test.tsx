@@ -82,12 +82,14 @@ describe('AppChrome — aircraft card', () => {
 })
 
 describe('AppChrome — synthèse dossier', () => {
-  it('shows branch count, total distance and raw flight time badges', () => {
+  it('shows branch count, total distance, total flight time and required endurance badges', () => {
     render(<AppChrome screen="dossier" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
-    // 1 branch, 120nm ENROUTE, 120nm/120kt*60 = 60min -> "1h00"
+    // 1 branch, 120nm ENROUTE, 120nm/120kt*60=60min raw; default fuelInputs -> (60+10+15)*1.0 = 85min = "1h25"
+    // requiredEnduranceMin = 85 + 0 alternate + 30 day reserve = 115min = "1h55"
     expect(screen.getByText('1')).toBeInTheDocument()
     expect(screen.getByText('120 nm')).toBeInTheDocument()
-    expect(screen.getByText('1h00')).toBeInTheDocument()
+    expect(screen.getByText('1h25')).toBeInTheDocument()
+    expect(screen.getByText('1h55')).toBeInTheDocument()
   })
 
   it('calls onDownload when the JSON button is clicked', () => {
