@@ -1,4 +1,4 @@
-import { importFleet, duplicateAircraft, saveAircraft, listAircraft, getAircraft, saveDossier, getDossier, listDossiers, deleteDossier } from '../../lib/storage'
+import { importFleet, duplicateAircraft, saveAircraft, listAircraft, getAircraft, saveDossier, getDossier, listDossiers, deleteDossier, duplicateDossier } from '../../lib/storage'
 import type { Aircraft, FlightDossier } from '../../types'
 
 const makeAircraft = (overrides: Partial<Aircraft> = {}): Aircraft => ({
@@ -250,5 +250,26 @@ describe('dossier storage (localStorage)', () => {
     expect(getDossier('index')).toEqual(d)
     const list = listDossiers()
     expect(list.map(x => x.id)).toEqual(['index'])
+  })
+
+  it('duplicateDossier returns a copy with a new id and " (copie)" suffix', () => {
+    const d = makeDossier({ id: 'original-id', name: 'Tour Bretagne' })
+    const copy = duplicateDossier(d)
+    expect(copy.id).not.toBe('original-id')
+    expect(copy.name).toBe('Tour Bretagne (copie)')
+  })
+
+  it('duplicateDossier does NOT save to localStorage', () => {
+    const d = makeDossier()
+    duplicateDossier(d)
+    expect(listDossiers()).toHaveLength(0)
+  })
+
+  it('duplicateDossier preserves branches, fuelInputs and aircraft', () => {
+    const d = makeDossier()
+    const copy = duplicateDossier(d)
+    expect(copy.branches).toEqual(d.branches)
+    expect(copy.fuelInputs).toEqual(d.fuelInputs)
+    expect(copy.aircraft).toEqual(d.aircraft)
   })
 })

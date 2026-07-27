@@ -154,6 +154,11 @@ export function deleteDossier(id: string): void {
   localStorage.setItem(DOSSIER_INDEX_KEY, JSON.stringify(ids.filter(i => i !== id)))
 }
 
+export function duplicateDossier(dossier: FlightDossier): FlightDossier {
+  const now = new Date().toISOString()
+  return { ...dossier, id: crypto.randomUUID(), name: `${dossier.name} (copie)`, createdAt: now, updatedAt: now }
+}
+
 // ── Dossier (JSON file) ──────────────────────────────────────────────────────
 
 export function migrateDossier(d: unknown): FlightDossier {
