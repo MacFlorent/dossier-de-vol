@@ -1,5 +1,5 @@
-import { importFleet, duplicateAircraft, saveAircraft, listAircraft, getAircraft } from '../../lib/storage'
-import type { Aircraft } from '../../types'
+import { importFleet, duplicateAircraft, saveAircraft, listAircraft, getAircraft, saveDossier, getDossier, listDossiers, deleteDossier } from '../../lib/storage'
+import type { Aircraft, FlightDossier } from '../../types'
 
 const makeAircraft = (overrides: Partial<Aircraft> = {}): Aircraft => ({
   id: 'test-id-1',
@@ -163,5 +163,84 @@ describe('getAircraft — fuelCapacity migration', () => {
     const result = getAircraft('modern-1')!
 
     expect(result.massBalance.stations[0].capacityL).toBe(116)
+  })
+})
+
+const makeDossier = (overrides: Partial<FlightDossier> = {}): FlightDossier => ({
+  id: 'dossier-1',
+  name: 'Tour Bretagne',
+  date: '2026-07-12',
+  departureTime: '09:00',
+  aircraft: {
+    id: 'ac-1', name: 'DR400', registration: 'F-GABC', snapshotAt: '2026-07-01T00:00:00.000Z',
+    characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
+    massBalance: { emptyWeight: 600, emptyArm: 800, stations: [], envelopePoints: [] },
+    performance: {
+      toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
+      ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
+    },
+  },
+  branches: [],
+  fuelInputs: {},
+  loading: {},
+  perfRegulatory: 1,
+  perfInputs: {},
+  perfExtraAerodromes: [],
+  notes: '',
+  createdAt: '2026-07-01T00:00:00.000Z',
+  updatedAt: '2026-07-01T00:00:00.000Z',
+  ...overrides,
+})
+
+describe('dossier storage (localStorage)', () => {
+  afterEach(() => localStorage.clear())
+
+  it('saveDossier then getDossier round-trips the dossier', () => {
+    const d = makeDossier()
+    saveDossier(d)
+    expect(getDossier('dossier-1')).toEqual(d)
+  })
+
+  it('getDossier returns null for an unknown id', () => {
+    expect(getDossier('missing')).toBeNull()
+  })
+
+  it('listDossiers returns all saved dossiers sorted by updatedAt descending', () => {
+    saveDossier(makeDossier({ id: 'd-old', updatedAt: '2026-07-01T00:00:00.000Z' }))
+    saveDossier(makeDossier({ id: 'd-new', updatedAt: '2026-07-15T00:00:00.000Z' }))
+    const list = listDossiers()
+    expect(list.map(d => d.id)).toEqual(['d-new', 'd-old'])
+  })
+
+  it('saveDossier upserts by id — saving the same id twice does not duplicate the index', () => {
+    saveDossier(makeDossier({ id: 'd-1' }))
+    saveDossier(makeDossier({ id: 'd-1', name: 'Renamed' }))
+    const list = listDossiers()
+    expect(list).toHaveLength(1)
+    expect(list[0].name).toBe('Renamed')
+  })
+
+  it('deleteDossier removes the dossier and its index entry', () => {
+    saveDossier(makeDossier({ id: 'd-1' }))
+    deleteDossier('d-1')
+    expect(getDossier('d-1')).toBeNull()
+    expect(listDossiers()).toHaveLength(0)
+  })
+
+  it('getDossier applies migrateDossier on load (legacy dossier without branches)', () => {
+    const legacy = {
+      id: 'legacy-1', name: 'Legacy', date: '2026-01-01', departureTime: '09:00',
+      aircraft: makeDossier().aircraft,
+      route: { waypoints: [{ icao: 'LFPG' }, { icao: 'LFOB' }] },
+      fuelInputs: {},
+      loading: {}, perfRegulatory: 1, perfInputs: {},
+      notes: '', createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+    localStorage.setItem('dossier-de-vol:dossier:legacy-1', JSON.stringify(legacy))
+    localStorage.setItem('dossier-de-vol:dossier:index', JSON.stringify(['legacy-1']))
+
+    const migrated = getDossier('legacy-1')!
+    expect(migrated.branches).toHaveLength(1)
+    expect((migrated as FlightDossier & { route?: unknown }).route).toBeUndefined()
   })
 })

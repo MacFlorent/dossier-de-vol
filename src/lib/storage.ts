@@ -113,6 +113,47 @@ export function duplicateAircraft(ac: Aircraft): Aircraft {
   return { ...ac, id: crypto.randomUUID(), registration: '', name: `${ac.name} (copie)` }
 }
 
+// ── Dossier (localStorage) ────────────────────────────────────────────────────
+
+const DOSSIER_KEY_PREFIX = 'dossier-de-vol:dossier:'
+const DOSSIER_INDEX_KEY = 'dossier-de-vol:dossier:index'
+
+export function listDossiers(): FlightDossier[] {
+  const raw = localStorage.getItem(DOSSIER_INDEX_KEY)
+  if (!raw) return []
+  const ids: string[] = JSON.parse(raw)
+  return ids
+    .flatMap(id => {
+      const d = getDossier(id)
+      return d ? [d] : []
+    })
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+}
+
+export function getDossier(id: string): FlightDossier | null {
+  const raw = localStorage.getItem(DOSSIER_KEY_PREFIX + id)
+  if (!raw) return null
+  return migrateDossier(JSON.parse(raw))
+}
+
+export function saveDossier(dossier: FlightDossier): void {
+  localStorage.setItem(DOSSIER_KEY_PREFIX + dossier.id, JSON.stringify(dossier))
+  const raw = localStorage.getItem(DOSSIER_INDEX_KEY)
+  const ids: string[] = raw ? JSON.parse(raw) : []
+  if (!ids.includes(dossier.id)) {
+    ids.push(dossier.id)
+    localStorage.setItem(DOSSIER_INDEX_KEY, JSON.stringify(ids))
+  }
+}
+
+export function deleteDossier(id: string): void {
+  localStorage.removeItem(DOSSIER_KEY_PREFIX + id)
+  const raw = localStorage.getItem(DOSSIER_INDEX_KEY)
+  if (!raw) return
+  const ids: string[] = JSON.parse(raw)
+  localStorage.setItem(DOSSIER_INDEX_KEY, JSON.stringify(ids.filter(i => i !== id)))
+}
+
 // ── Dossier (JSON file) ──────────────────────────────────────────────────────
 
 export function migrateDossier(d: unknown): FlightDossier {
