@@ -50,6 +50,24 @@ describe('HomeScreen — dossiers', () => {
     expect(screen.getByText('Local')).toBeInTheDocument()
   })
 
+  it('updates the "Dossiers (N)" header count to reflect the active search filter', async () => {
+    saveDossier(makeDossier({ id: 'd-1', name: 'Tour Bretagne' }))
+    saveDossier(makeDossier({ id: 'd-2', name: 'Local' }))
+    render(<HomeScreen onOpenDossier={vi.fn()} onNewDossier={vi.fn()} />)
+    expect(screen.getByText('Dossiers (2)')).toBeInTheDocument()
+    await userEvent.type(screen.getByPlaceholderText('Rechercher un dossier...'), 'local')
+    expect(screen.getByText('Dossiers (1)')).toBeInTheDocument()
+  })
+
+  it('shows a no-results message instead of a blank grid when the search matches nothing', async () => {
+    saveDossier(makeDossier({ id: 'd-1', name: 'Tour Bretagne' }))
+    render(<HomeScreen onOpenDossier={vi.fn()} onNewDossier={vi.fn()} />)
+    await userEvent.type(screen.getByPlaceholderText('Rechercher un dossier...'), 'xyzzy')
+    expect(screen.queryByText('Tour Bretagne')).not.toBeInTheDocument()
+    expect(screen.getByText('Aucun dossier ne correspond à la recherche')).toBeInTheDocument()
+    expect(screen.getByText('Dossiers (0)')).toBeInTheDocument()
+  })
+
   it('shows a discreet id fragment only when name and date collide', () => {
     saveDossier(makeDossier({ id: 'd-1', name: 'Local', date: '2026-07-12' }))
     saveDossier(makeDossier({ id: 'd-2', name: 'Local', date: '2026-07-12' }))

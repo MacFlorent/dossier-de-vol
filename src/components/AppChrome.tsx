@@ -126,7 +126,7 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
       </div>
 
       {/* Dossier block — identité + synthèse */}
-      {dossier && totals && (
+      {screen === 'dossier' && dossier && totals && (
         <div className="max-w-7xl w-full mx-auto px-4 py-3 flex flex-col gap-2.5">
           {/* Row 1 — identité */}
           <div className="flex items-center gap-3 flex-wrap">

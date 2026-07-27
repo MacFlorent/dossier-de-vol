@@ -231,12 +231,12 @@ export function loadDossierFromFile(file: File): Promise<FlightDossier> {
         const text = e.target?.result as string
         const data = JSON.parse(text)
         if (!data.id || !data.name || !data.aircraft) {
-          reject(new Error('Invalid dossier file: missing required fields (id, name, aircraft)'))
+          reject(new Error('Fichier de dossier invalide — champs requis manquants (id, name, aircraft)'))
           return
         }
         resolve(migrateDossier(data))
       } catch {
-        reject(new Error('Invalid dossier file: not valid JSON'))
+        reject(new Error('Fichier de dossier invalide — JSON malformé'))
       }
     }
     reader.onerror = () => reject(new Error('Failed to read file'))

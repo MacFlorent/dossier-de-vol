@@ -90,7 +90,7 @@ export function HomeScreen({ onOpenDossier, onNewDossier }: HomeScreenProps) {
       <section>
         <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
           <h2 className="text-sm font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-            Dossiers ({dossiers.length})
+            Dossiers ({filtered.length})
           </h2>
           <input
             value={search}
@@ -103,6 +103,10 @@ export function HomeScreen({ onOpenDossier, onNewDossier }: HomeScreenProps) {
         {dossiers.length === 0 ? (
           <Card padding="lg" className="text-center">
             <p className="text-[var(--text-muted)]">Aucun dossier pour l'instant</p>
+          </Card>
+        ) : filtered.length === 0 ? (
+          <Card padding="lg" className="text-center">
+            <p className="text-[var(--text-muted)]">Aucun dossier ne correspond à la recherche</p>
           </Card>
         ) : (
           <div className="grid gap-3">

@@ -169,6 +169,15 @@ describe('AppChrome — mobile nav', () => {
   })
 })
 
+describe('AppChrome — dossier block visibility', () => {
+  it('does not render the dossier identity/synthèse block on a non-dossier screen even when a dossier is open', () => {
+    render(<AppChrome screen="aerodrome-db" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
+    expect(screen.queryByText('Nav Test')).not.toBeInTheDocument()
+    expect(screen.queryByText('DR400 · F-GABC')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Changer' })).not.toBeInTheDocument()
+  })
+})
+
 describe('AppChrome — référentiels', () => {
   it('renders an Aérodromes link that calls onOpenAerodromeDb when clicked', () => {
     const onOpenAerodromeDb = vi.fn()
