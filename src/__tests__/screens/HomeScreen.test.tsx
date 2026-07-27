@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HomeScreen } from '../../screens/HomeScreen'
 import { saveAircraft } from '../../lib/storage'
@@ -48,5 +48,43 @@ describe('HomeScreen — delete aircraft', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: /supprimer dr400/i }))
     expect(screen.queryByText('DR400')).not.toBeInTheDocument()
+  })
+})
+
+describe('HomeScreen — drag-and-drop dossier file', () => {
+  afterEach(() => { localStorage.clear(); vi.restoreAllMocks() })
+
+  it('migrates a legacy dossier (no branches array) dropped via handleDrop before opening it', async () => {
+    const onOpenDossier = vi.fn()
+    const legacy = {
+      id: 'legacy-drop-1',
+      name: 'Legacy Drop',
+      date: '2026-01-01',
+      departureTime: '09:00',
+      aircraft: makeAircraft(),
+      route: { waypoints: [{ icao: 'LFPG' }, { icao: 'LFOB' }] },
+      fuelInputs: {},
+      loading: {},
+      perfRegulatory: 1,
+      perfInputs: {},
+      notes: '',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+    const file = new File([JSON.stringify(legacy)], 'legacy.json', { type: 'application/json' })
+
+    const { container } = render(
+      <HomeScreen
+        onNewAircraft={vi.fn()} onEditAircraft={vi.fn()} onDuplicateAircraft={vi.fn()}
+        onNewDossier={vi.fn()} onOpenDossier={onOpenDossier} onOpenAerodromeDb={vi.fn()}
+      />
+    )
+
+    fireEvent.drop(container.firstElementChild as Element, { dataTransfer: { files: [file] } })
+
+    await waitFor(() => expect(onOpenDossier).toHaveBeenCalledTimes(1))
+    const opened = onOpenDossier.mock.calls[0][0]
+    expect(opened.branches).toHaveLength(1)
+    expect(opened.route).toBeUndefined()
   })
 })

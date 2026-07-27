@@ -237,10 +237,18 @@ describe('dossier storage (localStorage)', () => {
       notes: '', createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
     }
     localStorage.setItem('dossier-de-vol:dossier:legacy-1', JSON.stringify(legacy))
-    localStorage.setItem('dossier-de-vol:dossier:index', JSON.stringify(['legacy-1']))
+    localStorage.setItem('dossier-de-vol:dossiers:index', JSON.stringify(['legacy-1']))
 
     const migrated = getDossier('legacy-1')!
     expect(migrated.branches).toHaveLength(1)
     expect((migrated as FlightDossier & { route?: unknown }).route).toBeUndefined()
+  })
+
+  it('round-trips a dossier whose id is "index" without colliding with the index key', () => {
+    const d = makeDossier({ id: 'index' })
+    saveDossier(d)
+    expect(getDossier('index')).toEqual(d)
+    const list = listDossiers()
+    expect(list.map(x => x.id)).toEqual(['index'])
   })
 })

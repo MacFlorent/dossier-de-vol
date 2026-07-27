@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from 'react'
-import { listAircraft, deleteAircraft, loadDossierFromFile, downloadFleet } from '../lib/storage'
+import { listAircraft, deleteAircraft, loadDossierFromFile, downloadFleet, migrateDossier } from '../lib/storage'
 import { TEMPLATES } from '../lib/templates'
 import type { FlightDossier, Aircraft } from '../types'
 import { Button } from '../components/ui/Button'
@@ -69,7 +69,7 @@ export function HomeScreen({ onNewAircraft, onEditAircraft, onDuplicateAircraft,
           }
           setImportModal(data.aircraft as Aircraft[])
         } else if (data.id && data.name) {
-          onOpenDossier(data as FlightDossier)
+          onOpenDossier(migrateDossier(data))
         } else {
           setError('Format de fichier non reconnu')
         }

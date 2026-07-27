@@ -116,7 +116,7 @@ export function duplicateAircraft(ac: Aircraft): Aircraft {
 // ── Dossier (localStorage) ────────────────────────────────────────────────────
 
 const DOSSIER_KEY_PREFIX = 'dossier-de-vol:dossier:'
-const DOSSIER_INDEX_KEY = 'dossier-de-vol:dossier:index'
+const DOSSIER_INDEX_KEY = 'dossier-de-vol:dossiers:index'
 
 export function listDossiers(): FlightDossier[] {
   const raw = localStorage.getItem(DOSSIER_INDEX_KEY)

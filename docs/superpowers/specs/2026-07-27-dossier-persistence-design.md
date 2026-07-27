@@ -38,7 +38,7 @@ useEffect(() => {
 }, [state.dossier])
 ```
 
-C'est le seul point d'écriture : toute action qui modifie `state.dossier` (`OPEN_DOSSIER`, `UPDATE_DOSSIER`, et toute action future) déclenche automatiquement la sauvegarde, sans avoir à instrumenter chaque site d'appel individuellement. Pas de debounce — les écritures sont synchrones et peu fréquentes (modifications de formulaire, pas de la frappe clavier), comme pour `saveAircraft`.
+C'est le seul point d'écriture : toute action qui modifie `state.dossier` (`OPEN_DOSSIER`, `UPDATE_DOSSIER`, et toute action future) déclenche automatiquement la sauvegarde, sans avoir à instrumenter chaque site d'appel individuellement. Pas de debounce — les écritures sont synchrones ; même sur les champs texte libres (notes de branche, libellés d'extras carburant) où l'autosave se déclenche à chaque frappe, un dossier sérialisé reste de l'ordre de quelques Ko, donc le coût est négligeable.
 
 Un dossier ouvert depuis un fichier JSON (`loadDossierFromFile`) suit le même chemin : dès qu'il devient `state.dossier`, il est persisté comme n'importe quel autre dossier.
 
