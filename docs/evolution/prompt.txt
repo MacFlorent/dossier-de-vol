@@ -1,2 +1,0 @@
-Le site n'est pas très joli quand la résolution est trop élevée en mode desktop.
-Je voudrais que l'affichage soit limité à 1280px pour tout ce qui est en dessous de la barre avec le nom de l'appli et le lien retour accueil.
