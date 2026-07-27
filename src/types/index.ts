@@ -180,7 +180,7 @@ export interface FlightDossier {
 // ── UI ────────────────────────────────────────────────────────────────────────
 
 export type DossierTab = 'branches' | 'fuel' | 'wb' | 'perf'
-export type Screen = 'home' | 'aircraft-editor' | 'dossier' | 'aerodrome-db'
+export type Screen = 'home' | 'aircraft-editor' | 'dossier' | 'aerodrome-db' | 'aircraft-db'
 
 // ── Résultats de calcul (non stockés) ────────────────────────────────────────
 

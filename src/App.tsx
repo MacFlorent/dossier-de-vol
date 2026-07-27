@@ -1,6 +1,6 @@
 import { useReducer, useEffect } from 'react'
 import type { Aircraft, FlightDossier, DossierTab, Screen } from './types'
-import { getAircraft, saveDossier } from './lib/storage'
+import { duplicateAircraft, getAircraft, saveDossier } from './lib/storage'
 import { applyAircraftChange } from './lib/dossierTransforms'
 import { DEFAULT_FUEL_INPUTS } from './lib/aviation/fuelCalc'
 import { HomeScreen } from './screens/HomeScreen'
@@ -8,6 +8,7 @@ import { AircraftEditorScreen } from './screens/AircraftEditorScreen'
 import { DossierScreen } from './screens/DossierScreen'
 import { AppChrome } from './components/AppChrome'
 import { AerodromeScreen } from './features/aerodromes/AerodromeScreen'
+import { AircraftScreen } from './features/fleet/AircraftScreen'
 
 interface AppState {
   screen: Screen
@@ -27,6 +28,7 @@ type AppAction =
   | { type: 'UPDATE_DOSSIER'; dossier: FlightDossier }
   | { type: 'CLOSE_DOSSIER' }
   | { type: 'OPEN_AERODROME_DB' }
+  | { type: 'OPEN_AIRCRAFT_DB' }
 
 function reducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
@@ -47,6 +49,8 @@ function reducer(state: AppState, action: AppAction): AppState {
       return { ...state, screen: 'home', dossier: null }
     case 'OPEN_AERODROME_DB':
       return { ...state, screen: 'aerodrome-db' }
+    case 'OPEN_AIRCRAFT_DB':
+      return { ...state, screen: 'aircraft-db' }
     default:
       return state
   }
@@ -76,6 +80,7 @@ export function App() {
         onGoHome={() => dispatch({ type: 'GO_HOME' })}
         onSetTab={(tab) => dispatch({ type: 'SET_TAB', tab })}
         onOpenAerodromeDb={() => dispatch({ type: 'OPEN_AERODROME_DB' })}
+        onOpenAircraftDb={() => dispatch({ type: 'OPEN_AIRCRAFT_DB' })}
         onDownload={state.dossier ? () => {
           import('./lib/storage').then(({ downloadDossier }) => downloadDossier(state.dossier!))
         } : undefined}
@@ -134,8 +139,8 @@ export function App() {
           <AircraftEditorScreen
             editingAircraftId={state.editingAircraftId}
             prefillAircraft={state.prefillAircraft ?? undefined}
-            onSave={() => dispatch({ type: 'GO_HOME' })}
-            onCancel={() => dispatch({ type: 'GO_HOME' })}
+            onSave={() => dispatch({ type: 'OPEN_AIRCRAFT_DB' })}
+            onCancel={() => dispatch({ type: 'OPEN_AIRCRAFT_DB' })}
           />
         )}
         {state.screen === 'dossier' && state.dossier && (
@@ -147,6 +152,13 @@ export function App() {
         )}
         {state.screen === 'aerodrome-db' && (
           <AerodromeScreen />
+        )}
+        {state.screen === 'aircraft-db' && (
+          <AircraftScreen
+            onNewAircraft={() => dispatch({ type: 'NEW_AIRCRAFT' })}
+            onEditAircraft={(id) => dispatch({ type: 'EDIT_AIRCRAFT', id })}
+            onDuplicateAircraft={(ac) => dispatch({ type: 'PREFILL_AIRCRAFT', aircraft: duplicateAircraft(ac) })}
+          />
         )}
       </main>
     </div>
