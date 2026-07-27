@@ -190,4 +190,16 @@ describe('AppChrome — référentiels', () => {
     render(<AppChrome screen="home" dossier={null} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
     expect(screen.queryByRole('button', { name: 'Aérodromes' })).not.toBeInTheDocument()
   })
+
+  it('renders an Avions link that calls onOpenAircraftDb when clicked', () => {
+    const onOpenAircraftDb = vi.fn()
+    render(<AppChrome screen="home" dossier={null} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} onOpenAircraftDb={onOpenAircraftDb} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Avions' }))
+    expect(onOpenAircraftDb).toHaveBeenCalled()
+  })
+
+  it('does not render the Avions link when onOpenAircraftDb is not provided', () => {
+    render(<AppChrome screen="home" dossier={null} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
+    expect(screen.queryByRole('button', { name: 'Avions' })).not.toBeInTheDocument()
+  })
 })

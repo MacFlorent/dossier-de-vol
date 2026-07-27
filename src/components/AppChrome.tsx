@@ -27,6 +27,7 @@ interface AppChromeProps {
   onUpdateDate?: (date: string) => void
   onChangeAircraft?: (newAircraftId: string) => void
   onOpenAerodromeDb?: () => void
+  onOpenAircraftDb?: () => void
 }
 
 function StatBadge({ label, value }: { label: string; value: string }) {
@@ -53,7 +54,7 @@ function PrintJsonActions({ onDownload }: { onDownload?: () => void }) {
   )
 }
 
-export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onDownload, onUpdateName, onUpdateDate, onChangeAircraft, onOpenAerodromeDb }: AppChromeProps) {
+export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onDownload, onUpdateName, onUpdateDate, onChangeAircraft, onOpenAerodromeDb, onOpenAircraftDb }: AppChromeProps) {
   const [editingName, setEditingName] = useState(false)
   const [nameValue, setNameValue] = useState('')
   const [editingDate, setEditingDate] = useState(false)
@@ -112,6 +113,11 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
           <span className="text-[var(--text-dim)] text-xs">préparation de vol VFR</span>
         )}
         <div className="ml-auto flex items-center gap-2">
+          {onOpenAircraftDb && (
+            <Button variant="ghost" size="sm" onClick={onOpenAircraftDb}>
+              Avions
+            </Button>
+          )}
           {onOpenAerodromeDb && (
             <Button variant="ghost" size="sm" onClick={onOpenAerodromeDb}>
               Aérodromes
