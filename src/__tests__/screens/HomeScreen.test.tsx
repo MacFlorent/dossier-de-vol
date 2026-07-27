@@ -1,90 +1,91 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HomeScreen } from '../../screens/HomeScreen'
-import { saveAircraft } from '../../lib/storage'
-import type { Aircraft } from '../../types'
+import { saveDossier } from '../../lib/storage'
+import type { FlightDossier } from '../../types'
 
-function makeAircraft(overrides: Partial<Aircraft> = {}): Aircraft {
+function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
   return {
-    id: 'ac-1', name: 'DR400', registration: 'F-GABC',
-    characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
-    massBalance: { emptyWeight: 600, emptyArm: 800, stations: [], envelopePoints: [] },
-    performance: {
-      toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-      ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
+    id: 'd-1', name: 'Tour Bretagne', date: '2026-07-12', departureTime: '09:00',
+    aircraft: {
+      id: 'ac-1', name: 'DR400', registration: 'F-GABC', snapshotAt: '2026-07-01T00:00:00.000Z',
+      characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
+      massBalance: { emptyWeight: 600, emptyArm: 800, stations: [], envelopePoints: [] },
+      performance: {
+        toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
+        ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
+      },
     },
+    branches: [], fuelInputs: {}, loading: {}, perfRegulatory: 1, perfInputs: {}, perfExtraAerodromes: [],
+    notes: '', createdAt: '2026-07-01T00:00:00.000Z', updatedAt: '2026-07-01T00:00:00.000Z',
     ...overrides,
   }
 }
 
-describe('HomeScreen — delete aircraft', () => {
-  afterEach(() => { localStorage.clear(); vi.restoreAllMocks() })
+afterEach(() => { localStorage.clear(); vi.restoreAllMocks() })
 
-  it('renders the delete button as a trash icon and does not delete when cancelled', async () => {
-    saveAircraft(makeAircraft())
-    vi.spyOn(window, 'confirm').mockReturnValue(false)
-    render(
-      <HomeScreen
-        onNewAircraft={vi.fn()} onEditAircraft={vi.fn()} onDuplicateAircraft={vi.fn()}
-        onNewDossier={vi.fn()} onOpenDossier={vi.fn()} onOpenAerodromeDb={vi.fn()}
-      />
-    )
-    const deleteButton = screen.getByRole('button', { name: /supprimer dr400/i })
-    expect(deleteButton.querySelector('svg')).toBeInTheDocument()
-    await userEvent.click(deleteButton)
-    expect(window.confirm).toHaveBeenCalledWith('Supprimer cet avion ?')
-    expect(screen.getByText('DR400')).toBeInTheDocument()
+describe('HomeScreen — dossiers', () => {
+  it('lists saved dossiers with name and date', () => {
+    saveDossier(makeDossier())
+    render(<HomeScreen onOpenDossier={vi.fn()} onNewDossier={vi.fn()} />)
+    expect(screen.getByText('Tour Bretagne')).toBeInTheDocument()
+    expect(screen.getByText('2026-07-12')).toBeInTheDocument()
   })
 
-  it('deletes the aircraft when the confirmation is accepted', async () => {
-    saveAircraft(makeAircraft())
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
-    render(
-      <HomeScreen
-        onNewAircraft={vi.fn()} onEditAircraft={vi.fn()} onDuplicateAircraft={vi.fn()}
-        onNewDossier={vi.fn()} onOpenDossier={vi.fn()} onOpenAerodromeDb={vi.fn()}
-      />
-    )
-    await userEvent.click(screen.getByRole('button', { name: /supprimer dr400/i }))
-    expect(screen.queryByText('DR400')).not.toBeInTheDocument()
-  })
-})
-
-describe('HomeScreen — drag-and-drop dossier file', () => {
-  afterEach(() => { localStorage.clear(); vi.restoreAllMocks() })
-
-  it('migrates a legacy dossier (no branches array) dropped via handleDrop before opening it', async () => {
+  it('opens a dossier when its row is clicked', async () => {
+    saveDossier(makeDossier())
     const onOpenDossier = vi.fn()
-    const legacy = {
-      id: 'legacy-drop-1',
-      name: 'Legacy Drop',
-      date: '2026-01-01',
-      departureTime: '09:00',
-      aircraft: makeAircraft(),
-      route: { waypoints: [{ icao: 'LFPG' }, { icao: 'LFOB' }] },
-      fuelInputs: {},
-      loading: {},
-      perfRegulatory: 1,
-      perfInputs: {},
-      notes: '',
-      createdAt: '2026-01-01T00:00:00.000Z',
-      updatedAt: '2026-01-01T00:00:00.000Z',
-    }
-    const file = new File([JSON.stringify(legacy)], 'legacy.json', { type: 'application/json' })
+    render(<HomeScreen onOpenDossier={onOpenDossier} onNewDossier={vi.fn()} />)
+    await userEvent.click(screen.getByText('Tour Bretagne'))
+    expect(onOpenDossier).toHaveBeenCalledWith(expect.objectContaining({ id: 'd-1' }))
+  })
 
-    const { container } = render(
-      <HomeScreen
-        onNewAircraft={vi.fn()} onEditAircraft={vi.fn()} onDuplicateAircraft={vi.fn()}
-        onNewDossier={vi.fn()} onOpenDossier={onOpenDossier} onOpenAerodromeDb={vi.fn()}
-      />
-    )
+  it('filters the list by name via the search box', async () => {
+    saveDossier(makeDossier({ id: 'd-1', name: 'Tour Bretagne' }))
+    saveDossier(makeDossier({ id: 'd-2', name: 'Local' }))
+    render(<HomeScreen onOpenDossier={vi.fn()} onNewDossier={vi.fn()} />)
+    await userEvent.type(screen.getByPlaceholderText('Rechercher un dossier...'), 'local')
+    expect(screen.queryByText('Tour Bretagne')).not.toBeInTheDocument()
+    expect(screen.getByText('Local')).toBeInTheDocument()
+  })
 
-    fireEvent.drop(container.firstElementChild as Element, { dataTransfer: { files: [file] } })
+  it('shows a discreet id fragment only when name and date collide', () => {
+    saveDossier(makeDossier({ id: 'd-1', name: 'Local', date: '2026-07-12' }))
+    saveDossier(makeDossier({ id: 'd-2', name: 'Local', date: '2026-07-12' }))
+    saveDossier(makeDossier({ id: 'd-3', name: 'Autre vol', date: '2026-07-13' }))
+    render(<HomeScreen onOpenDossier={vi.fn()} onNewDossier={vi.fn()} />)
+    expect(screen.getByTitle('id: d-1')).toBeInTheDocument()
+    expect(screen.getByTitle('id: d-2')).toBeInTheDocument()
+    expect(screen.queryByTitle('id: d-3')).not.toBeInTheDocument()
+  })
 
-    await waitFor(() => expect(onOpenDossier).toHaveBeenCalledTimes(1))
-    const opened = onOpenDossier.mock.calls[0][0]
-    expect(opened.branches).toHaveLength(1)
-    expect(opened.route).toBeUndefined()
+  it('deletes a dossier via its delete button after confirmation', async () => {
+    saveDossier(makeDossier())
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    render(<HomeScreen onOpenDossier={vi.fn()} onNewDossier={vi.fn()} />)
+    await userEvent.click(screen.getByRole('button', { name: /supprimer tour bretagne/i }))
+    expect(screen.queryByText('Tour Bretagne')).not.toBeInTheDocument()
+  })
+
+  it('duplicates a dossier and opens the copy', async () => {
+    saveDossier(makeDossier())
+    const onOpenDossier = vi.fn()
+    render(<HomeScreen onOpenDossier={onOpenDossier} onNewDossier={vi.fn()} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Dupliquer' }))
+    expect(onOpenDossier).toHaveBeenCalledWith(expect.objectContaining({ name: 'Tour Bretagne (copie)' }))
+  })
+
+  it('exports a dossier via its export button without crashing', async () => {
+    saveDossier(makeDossier())
+    render(<HomeScreen onOpenDossier={vi.fn()} onNewDossier={vi.fn()} />)
+    await userEvent.click(screen.getByRole('button', { name: '↓ Exporter' }))
+    expect(screen.getByText('Tour Bretagne')).toBeInTheDocument()
+  })
+
+  it('opens the new-dossier modal when "+ Nouveau dossier" is clicked', async () => {
+    render(<HomeScreen onOpenDossier={vi.fn()} onNewDossier={vi.fn()} />)
+    await userEvent.click(screen.getByRole('button', { name: '+ Nouveau dossier' }))
+    expect(screen.getByText(/Nouveau dossier — choisir un avion/)).toBeInTheDocument()
   })
 })

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../App'
@@ -24,7 +24,8 @@ describe('App — dossier autosave', () => {
   it('persists a dossier to localStorage as soon as it is created', async () => {
     saveAircraft(makeAircraft())
     render(<App />)
-    await userEvent.click(screen.getByRole('button', { name: 'Nouveau dossier' }))
+    await userEvent.click(screen.getByRole('button', { name: '+ Nouveau dossier' }))
+    await userEvent.click(screen.getByText('DR400'))
     const stored = listDossiers()
     expect(stored).toHaveLength(1)
     expect(stored[0].aircraft.registration).toBe('F-GABC')
@@ -33,7 +34,8 @@ describe('App — dossier autosave', () => {
   it('persists updates when the dossier is edited', async () => {
     saveAircraft(makeAircraft())
     render(<App />)
-    await userEvent.click(screen.getByRole('button', { name: 'Nouveau dossier' }))
+    await userEvent.click(screen.getByRole('button', { name: '+ Nouveau dossier' }))
+    await userEvent.click(screen.getByText('DR400'))
     const [created] = listDossiers()
 
     await userEvent.click(screen.getByTitle('Cliquer pour renommer'))
@@ -48,7 +50,8 @@ describe('App — dossier autosave', () => {
   it('does not delete the dossier from localStorage when navigating back to Accueil (GO_HOME)', async () => {
     saveAircraft(makeAircraft())
     render(<App />)
-    await userEvent.click(screen.getByRole('button', { name: 'Nouveau dossier' }))
+    await userEvent.click(screen.getByRole('button', { name: '+ Nouveau dossier' }))
+    await userEvent.click(screen.getByText('DR400'))
     const [created] = listDossiers()
     expect(created).toBeTruthy()
 
@@ -78,30 +81,14 @@ describe('App — dossier autosave', () => {
     }
     const file = new File([JSON.stringify(dossier)], 'dossier.json', { type: 'application/json' })
 
-    // HomeScreen's "browse" flow creates a detached <input type="file"> and calls
-    // .click() on it (opens the native file picker in a real browser). Intercept
-    // document.createElement so we can drive that input's onchange handler directly,
-    // simulating the user picking `file` from the dialog.
-    const originalCreateElement = document.createElement.bind(document)
-    vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
-      const el = originalCreateElement(tagName)
-      if (tagName === 'input') {
-        Object.defineProperty(el, 'click', {
-          configurable: true,
-          value: () => {
-            Object.defineProperty(el, 'files', { configurable: true, value: [file] })
-            el.dispatchEvent(new Event('change'))
-          },
-        })
-      }
-      return el
-    })
-
-    render(<App />)
-    await userEvent.click(screen.getByText('Glisser-déposer un fichier .json'))
+    // HomeScreen's "↑ Charger un json" button clicks a permanently-rendered, hidden
+    // <input type="file" ref={...}> to open the native file picker. In jsdom we can't
+    // drive the real picker, so we upload directly to that input, simulating the user
+    // having picked `file` from the dialog.
+    const { container } = render(<App />)
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    await userEvent.upload(input, file)
 
     await waitFor(() => expect(getDossier('file-dossier-1')).not.toBeNull())
-
-    vi.restoreAllMocks()
   })
 })

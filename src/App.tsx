@@ -1,6 +1,6 @@
 import { useReducer, useEffect } from 'react'
 import type { Aircraft, FlightDossier, DossierTab, Screen } from './types'
-import { duplicateAircraft, getAircraft, saveDossier } from './lib/storage'
+import { getAircraft, saveDossier } from './lib/storage'
 import { applyAircraftChange } from './lib/dossierTransforms'
 import { DEFAULT_FUEL_INPUTS } from './lib/aviation/fuelCalc'
 import { HomeScreen } from './screens/HomeScreen'
@@ -75,6 +75,7 @@ export function App() {
         dossierTab={state.dossierTab}
         onGoHome={() => dispatch({ type: 'GO_HOME' })}
         onSetTab={(tab) => dispatch({ type: 'SET_TAB', tab })}
+        onOpenAerodromeDb={() => dispatch({ type: 'OPEN_AERODROME_DB' })}
         onDownload={state.dossier ? () => {
           import('./lib/storage').then(({ downloadDossier }) => downloadDossier(state.dossier!))
         } : undefined}
@@ -93,9 +94,6 @@ export function App() {
       <main className={`flex-1 overflow-auto w-full max-w-7xl mx-auto ${state.screen === 'dossier' && state.dossier ? 'pb-16 md:pb-0' : ''}`}>
         {state.screen === 'home' && (
           <HomeScreen
-            onNewAircraft={() => dispatch({ type: 'NEW_AIRCRAFT' })}
-            onEditAircraft={(id) => dispatch({ type: 'EDIT_AIRCRAFT', id })}
-            onDuplicateAircraft={(ac) => dispatch({ type: 'PREFILL_AIRCRAFT', aircraft: duplicateAircraft(ac) })}
             onNewDossier={(aircraftId) => {
               import('./lib/storage').then(({ getAircraft }) => {
                 const aircraft = getAircraft(aircraftId)
@@ -130,7 +128,6 @@ export function App() {
               })
             }}
             onOpenDossier={(dossier) => dispatch({ type: 'OPEN_DOSSIER', dossier })}
-            onOpenAerodromeDb={() => dispatch({ type: 'OPEN_AERODROME_DB' })}
           />
         )}
         {state.screen === 'aircraft-editor' && (
