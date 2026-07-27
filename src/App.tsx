@@ -1,6 +1,6 @@
-import { useReducer } from 'react'
+import { useReducer, useEffect } from 'react'
 import type { Aircraft, FlightDossier, DossierTab, Screen } from './types'
-import { duplicateAircraft, getAircraft } from './lib/storage'
+import { duplicateAircraft, getAircraft, saveDossier } from './lib/storage'
 import { applyAircraftChange } from './lib/dossierTransforms'
 import { DEFAULT_FUEL_INPUTS } from './lib/aviation/fuelCalc'
 import { HomeScreen } from './screens/HomeScreen'
@@ -62,6 +62,10 @@ const initialState: AppState = {
 
 export function App() {
   const [state, dispatch] = useReducer(reducer, initialState)
+
+  useEffect(() => {
+    if (state.dossier) saveDossier(state.dossier)
+  }, [state.dossier])
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--bg-app)' }}>
