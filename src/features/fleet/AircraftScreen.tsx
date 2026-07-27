@@ -14,6 +14,16 @@ interface Props {
   onDuplicateAircraft: (ac: Aircraft) => void
 }
 
+function isValidAircraftShape(ac: unknown): ac is Aircraft {
+  if (!ac || typeof ac !== 'object') return false
+  const candidate = ac as Partial<Aircraft>
+  return (
+    Array.isArray(candidate.characteristics?.regimes) &&
+    candidate.characteristics!.regimes.length > 0 &&
+    Array.isArray(candidate.massBalance?.stations)
+  )
+}
+
 export function AircraftScreen({ onNewAircraft, onEditAircraft, onDuplicateAircraft }: Props) {
   const [aircraft, setAircraft] = useState(() => listAircraft())
   const [search, setSearch] = useState('')
@@ -37,7 +47,12 @@ export function AircraftScreen({ onNewAircraft, onEditAircraft, onDuplicateAircr
           setError('Fichier de flotte invalide (version manquante ou liste vide)')
           return
         }
-        setImportModal(data.aircraft as Aircraft[])
+        const validAircraft = (data.aircraft as unknown[]).filter(isValidAircraftShape)
+        if (validAircraft.length === 0) {
+          setError('Fichier de flotte invalide — aucun avion valide dans le fichier')
+          return
+        }
+        setImportModal(validAircraft)
       } catch {
         setError('Fichier invalide — JSON malformé')
       }

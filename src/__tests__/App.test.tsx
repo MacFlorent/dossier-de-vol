@@ -92,3 +92,40 @@ describe('App — dossier autosave', () => {
     await waitFor(() => expect(getDossier('file-dossier-1')).not.toBeNull())
   })
 })
+
+describe('App — navigation', () => {
+  it('navigates to the fleet screen when the "Avions" link is clicked', async () => {
+    render(<App />)
+    await userEvent.click(screen.getByRole('button', { name: 'Avions' }))
+    expect(screen.getByRole('heading', { name: 'Flotte' })).toBeInTheDocument()
+  })
+
+  it('returns to the fleet screen (not home) after cancelling out of "+ Nouvel avion"', async () => {
+    render(<App />)
+    await userEvent.click(screen.getByRole('button', { name: 'Avions' }))
+    expect(screen.getByRole('heading', { name: 'Flotte' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: '+ Nouvel avion' }))
+    expect(screen.getByRole('heading', { name: 'Nouvel avion' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+
+    expect(screen.getByRole('heading', { name: 'Flotte' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '+ Nouveau dossier' })).not.toBeInTheDocument()
+  })
+
+  it('returns to the fleet screen with the aircraft still listed after editing and saving', async () => {
+    saveAircraft(makeAircraft())
+    render(<App />)
+    await userEvent.click(screen.getByRole('button', { name: 'Avions' }))
+    expect(screen.getByText('DR400')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Modifier' }))
+    expect(screen.getByRole('heading', { name: "Modifier l'avion" })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sauvegarder' }))
+
+    expect(screen.getByRole('heading', { name: 'Flotte' })).toBeInTheDocument()
+    expect(screen.getByText('DR400')).toBeInTheDocument()
+  })
+})

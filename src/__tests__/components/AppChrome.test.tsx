@@ -176,6 +176,18 @@ describe('AppChrome — dossier block visibility', () => {
     expect(screen.queryByText('DR400 · F-GABC')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Changer' })).not.toBeInTheDocument()
   })
+
+  it('does not render the thin top bar border on a non-dossier screen even when a dossier is open, and still shows the tagline', () => {
+    const { container } = render(
+      <AppChrome screen="aircraft-db" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />
+    )
+    const topBar = container.querySelector('header > div')
+    expect(topBar).not.toBeNull()
+    expect(topBar).not.toHaveClass('border-b')
+    // The tagline fills the space left by the (correctly hidden) identity block on non-dossier screens,
+    // even though a dossier happens to be open in state.
+    expect(screen.getByText('préparation de vol VFR')).toBeInTheDocument()
+  })
 })
 
 describe('AppChrome — référentiels', () => {

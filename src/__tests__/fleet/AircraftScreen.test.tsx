@@ -74,3 +74,46 @@ describe('AircraftScreen', () => {
     expect(onNewAircraft).toHaveBeenCalled()
   })
 })
+
+describe('AircraftScreen — fleet import validation', () => {
+  it('filters out a malformed aircraft entry and opens the import modal with only the valid one', async () => {
+    const { container } = render(
+      <AircraftScreen onNewAircraft={vi.fn()} onEditAircraft={vi.fn()} onDuplicateAircraft={vi.fn()} />
+    )
+    const validAircraft = makeAircraft({ id: 'ac-valid', name: 'DR400', registration: 'F-GVAL' })
+    const malformedAircraft = {
+      id: 'ac-bad', name: 'Broken', registration: 'F-GBAD',
+      characteristics: {}, // missing regimes
+      massBalance: { emptyWeight: 600, emptyArm: 800, envelopePoints: [] }, // missing stations
+      performance: validAircraft.performance,
+    }
+    const payload = JSON.stringify({ version: 1, aircraft: [validAircraft, malformedAircraft] })
+    const file = new File([payload], 'flotte.json', { type: 'application/json' })
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+
+    await userEvent.upload(input, file)
+
+    expect(await screen.findByText(/1 avion trouvé/)).toBeInTheDocument()
+    expect(screen.getByText('DR400')).toBeInTheDocument()
+    expect(screen.queryByText('Broken')).not.toBeInTheDocument()
+  })
+
+  it('shows an error instead of opening the import modal when every entry is malformed', async () => {
+    const { container } = render(
+      <AircraftScreen onNewAircraft={vi.fn()} onEditAircraft={vi.fn()} onDuplicateAircraft={vi.fn()} />
+    )
+    const malformedAircraft = {
+      id: 'ac-bad', name: 'Broken', registration: 'F-GBAD',
+      characteristics: {},
+      massBalance: { emptyWeight: 600, emptyArm: 800, envelopePoints: [] },
+    }
+    const payload = JSON.stringify({ version: 1, aircraft: [malformedAircraft] })
+    const file = new File([payload], 'flotte.json', { type: 'application/json' })
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+
+    await userEvent.upload(input, file)
+
+    expect(await screen.findByText('Fichier de flotte invalide — aucun avion valide dans le fichier')).toBeInTheDocument()
+    expect(screen.queryByText(/avion trouvé/)).not.toBeInTheDocument()
+  })
+})

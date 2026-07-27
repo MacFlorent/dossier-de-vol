@@ -63,6 +63,7 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
   const totals = dossier ? computeDossierTotals(dossier) : null
+  const showDossierChrome = screen === 'dossier' && dossier !== null
 
   const handleNameClick = () => {
     if (!dossier || !onUpdateName) return
@@ -102,14 +103,14 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
       style={{ backgroundColor: 'var(--bg-chrome)', borderBottom: '1px solid var(--border)' }}
     >
       {/* Thin top bar */}
-      <div className={`flex items-center gap-3 px-4 py-2 ${dossier ? 'border-b border-[var(--border)]' : ''}`}>
+      <div className={`flex items-center gap-3 px-4 py-2 ${showDossierChrome ? 'border-b border-[var(--border)]' : ''}`}>
         <button
           onClick={onGoHome}
           className="text-[var(--amber)] font-semibold text-sm tracking-wide hover:opacity-80 transition-opacity"
         >
           dossier de vol
         </button>
-        {!dossier && (
+        {!showDossierChrome && (
           <span className="text-[var(--text-dim)] text-xs">préparation de vol VFR</span>
         )}
         <div className="ml-auto flex items-center gap-2">
