@@ -26,6 +26,7 @@ interface AppChromeProps {
   onUpdateName?: (name: string) => void
   onUpdateDate?: (date: string) => void
   onChangeAircraft?: (newAircraftId: string) => void
+  onOpenAerodromeDb?: () => void
 }
 
 function StatBadge({ label, value }: { label: string; value: string }) {
@@ -52,7 +53,7 @@ function PrintJsonActions({ onDownload }: { onDownload?: () => void }) {
   )
 }
 
-export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onDownload, onUpdateName, onUpdateDate, onChangeAircraft }: AppChromeProps) {
+export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onDownload, onUpdateName, onUpdateDate, onChangeAircraft, onOpenAerodromeDb }: AppChromeProps) {
   const [editingName, setEditingName] = useState(false)
   const [nameValue, setNameValue] = useState('')
   const [editingDate, setEditingDate] = useState(false)
@@ -110,11 +111,18 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
         {!dossier && (
           <span className="text-[var(--text-dim)] text-xs">préparation de vol VFR</span>
         )}
-        {screen !== 'home' && (
-          <Button variant="ghost" size="sm" className="ml-auto" onClick={onGoHome}>
-            ← Accueil
-          </Button>
-        )}
+        <div className="ml-auto flex items-center gap-2">
+          {onOpenAerodromeDb && (
+            <Button variant="ghost" size="sm" onClick={onOpenAerodromeDb}>
+              Aérodromes
+            </Button>
+          )}
+          {screen !== 'home' && (
+            <Button variant="ghost" size="sm" onClick={onGoHome}>
+              ← Accueil
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Dossier block — identité + synthèse */}

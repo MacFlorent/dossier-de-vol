@@ -168,3 +168,17 @@ describe('AppChrome — mobile nav', () => {
     expect(onDownload).toHaveBeenCalled()
   })
 })
+
+describe('AppChrome — référentiels', () => {
+  it('renders an Aérodromes link that calls onOpenAerodromeDb when clicked', () => {
+    const onOpenAerodromeDb = vi.fn()
+    render(<AppChrome screen="home" dossier={null} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} onOpenAerodromeDb={onOpenAerodromeDb} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Aérodromes' }))
+    expect(onOpenAerodromeDb).toHaveBeenCalled()
+  })
+
+  it('does not render the Aérodromes link when onOpenAerodromeDb is not provided', () => {
+    render(<AppChrome screen="home" dossier={null} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
+    expect(screen.queryByRole('button', { name: 'Aérodromes' })).not.toBeInTheDocument()
+  })
+})
