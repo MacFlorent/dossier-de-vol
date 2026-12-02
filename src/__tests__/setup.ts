@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto'
 import '@testing-library/jest-dom/vitest'
 
 // Node 26 has an experimental localStorage accessor that conflicts with jsdom.
