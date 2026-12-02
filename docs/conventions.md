@@ -49,7 +49,7 @@ src/
 
 *Pourquoi :* séparer « ce qui fait tourner l'app » de « boîte à outils » évite un fourre-tout unique. Ce découpage est un choix de conception du projet, pas un standard React ; il peut être ajusté.
 
-**Imports avec l'alias `@/`** (*cible ; mise en place en cours*) : `@/` désigne `src/`.
+**Imports avec l'alias `@/`** : `@/` désigne `src/`.
 
 ```ts
 import { AircraftFactory } from '@/types/aircraft'
