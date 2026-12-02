@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach, beforeEach } from 'vitest'
+import { StrictMode } from 'react'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../App'
@@ -18,7 +19,25 @@ function makeAircraft(overrides: Partial<Aircraft> = {}): Aircraft {
   }
 }
 
-beforeEach(() => { window.location.hash = '' })
+// Records every router App creates, with a spy on dispose(), to check the router lifecycle.
+const createdRouters = vi.hoisted(() => [] as { dispose: () => void }[])
+vi.mock('react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-router')>()
+  return {
+    ...actual,
+    createHashRouter: (...args: Parameters<typeof actual.createHashRouter>) => {
+      const router = actual.createHashRouter(...args)
+      vi.spyOn(router, 'dispose')
+      createdRouters.push(router)
+      return router
+    },
+  }
+})
+
+beforeEach(() => {
+  window.location.hash = ''
+  createdRouters.length = 0
+})
 afterEach(() => localStorage.clear())
 
 describe('App — dossier autosave', () => {
@@ -128,5 +147,24 @@ describe('App — navigation', () => {
 
     expect(screen.getByRole('heading', { name: 'Flotte' })).toBeInTheDocument()
     expect(screen.getByText('DR400')).toBeInTheDocument()
+  })
+})
+
+describe('App — router lifecycle', () => {
+  it('keeps the router in use alive under StrictMode (back button still works)', async () => {
+    render(<StrictMode><App /></StrictMode>)
+    await userEvent.click(screen.getByRole('button', { name: 'Avions' }))
+    expect(screen.getByRole('heading', { name: 'Flotte' })).toBeInTheDocument()
+
+    window.history.back()
+
+    await waitFor(() => expect(screen.getByRole('button', { name: '+ Nouveau dossier' })).toBeInTheDocument())
+  })
+
+  it('disposes every router it created once unmounted', () => {
+    const { unmount } = render(<StrictMode><App /></StrictMode>)
+    expect(createdRouters.length).toBeGreaterThan(0)
+    unmount()
+    for (const router of createdRouters) expect(router.dispose).toHaveBeenCalled()
   })
 })
