@@ -1,73 +1,45 @@
-# React + TypeScript + Vite
+# Dossier de vol
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application web de préparation de vol VFR, installable comme application (PWA) :
 
-Currently, two official plugins are available:
+- **navlog** : branches et segments, cap, vent, temps ;
+- **carburant** : bilan et autonomie ;
+- **masse & centrage** : chargement et enveloppe de l'avion ;
+- **performances** : distances de décollage et d'atterrissage ;
+- **impression** du dossier ;
+- gestion d'une flotte d'avions et d'une base d'aérodromes.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Les données restent dans le navigateur (aucun serveur).
 
-## React Compiler
+**Application en ligne :** <https://macflorent.github.io/dossier-de-vol/>
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Prérequis
 
-## Expanding the ESLint configuration
+- Node.js 26 (version fixée dans `.nvmrc`) :
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+  ```bash
+  nvm use
+  ```
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Installation
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Commandes
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | serveur de développement |
+| `npm run build` | vérification des types puis build de production (`dist/`) |
+| `npm run preview` | sert le build de production en local |
+| `npm run lint` | ESLint |
+| `npm test` | tests Vitest (mode watch) |
+| `npm run coverage` | tests avec couverture |
+| `npm run build:aerodromes` | régénère `resources/aerodromes.json` depuis OurAirports |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Contribuer
+
+Les conventions du projet (organisation du code, types, données, tests, Git) sont décrites dans [docs/conventions.md](docs/conventions.md).

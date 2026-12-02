@@ -1,0 +1,326 @@
+# Conventions du projet
+
+Ce document décrit comment le code est organisé et pourquoi. Chaque règle est suivie de sa raison : une convention qu'on ne comprend pas finit par être contournée.
+
+Il est écrit pour être repris tel quel dans un autre projet React + Vite + TypeScript (par exemple `heure-de-vol`). Les noms propres au métier (avion, dossier, aérodrome) n'apparaissent que comme exemples.
+
+Certaines parties décrivent la **cible** de la refonte en cours, pas encore l'état du code. Elles sont signalées par « *cible ; mise en place en cours* ».
+
+## Sommaire
+
+1. [Arborescence et règle de placement](#1-arborescence-et-règle-de-placement)
+2. [Types](#2-types)
+3. [Données](#3-données)
+4. [Navigation](#4-navigation)
+5. [Erreurs](#5-erreurs)
+6. [Style](#6-style)
+7. [Tests](#7-tests)
+8. [CI/CD et dépendances](#8-cicd-et-dépendances)
+9. [Git](#9-git)
+
+---
+
+## 1. Arborescence et règle de placement
+
+```
+src/
+├── app/                  # Assemblage : routes, providers, gestion d'erreurs globale, layout
+├── components/ui/        # Composants génériques partagés (Button, Card, Modal, …)
+├── features/             # Un dossier par fonctionnalité (ex. aircraft/, dossier/fuel/)
+│   └── <x>/              #   composants, hooks, queries.ts, calculs propres à <x>
+├── lib/                  # Infrastructure et moteurs métier (database/, aviation/)
+├── types/                # Types métier partagés, un fichier par domaine
+├── utils/                # Petites fonctions génériques (format, nombres, dates, logger)
+├── constants/
+└── __tests__/            # Arbre de tests miroir de src/ (voir section 7)
+```
+
+**Règle de placement :**
+
+> Utilisé par une seule feature → vit dans le dossier de cette feature.
+> Utilisé par deux ou plus → remonte dans un dossier partagé (`types/`, `components/ui/`, `lib/`, `utils/`).
+
+*Pourquoi :* on n'a pas à deviner où ranger un fichier, et on sait en le voyant qui l'utilise. Un fichier dans `features/fuel/` ne sert qu'au carburant ; le supprimer ne casse rien ailleurs. C'est l'organisation « par fonctionnalité » courante dans les projets React, plutôt que « par type technique » (tous les composants ensemble, tous les hooks ensemble), qui disperse une même fonctionnalité dans dix dossiers.
+
+**`lib/` ou `utils/` ?**
+
+- `lib/` : l'infrastructure de l'app et les moteurs métier — accès à la base, calculs (ex. `lib/aviation/`). Du code qui connaît le domaine ou qui a un état.
+- `utils/` : petits helpers génériques sans connaissance du métier (formatage, arrondis, dates, `logger`). Ils pourraient être copiés dans n'importe quel projet.
+
+*Pourquoi :* séparer « ce qui fait tourner l'app » de « boîte à outils » évite un fourre-tout unique. Ce découpage est un choix de conception du projet, pas un standard React ; il peut être ajusté.
+
+**Imports avec l'alias `@/`** (*cible ; mise en place en cours*) : `@/` désigne `src/`.
+
+```ts
+import { AircraftFactory } from '@/types/aircraft'
+// plutôt que
+import { AircraftFactory } from '../../../types/aircraft'
+```
+
+*Pourquoi :* un chemin absolu ne change pas quand on déplace le fichier qui importe, et il dit d'où vient le code. L'alias est déclaré à la fois dans Vite, TypeScript et Vitest (trois outils, trois résolutions de modules).
+
+---
+
+## 2. Types
+
+### Interface + factory, pas de classe pour les données
+
+Chaque type de donnée stockée est une `interface` accompagnée d'un objet *factory* :
+
+```ts
+// src/types/aircraft.ts
+export interface Aircraft {
+  id: string
+  registration: string
+  emptyWeightKg?: number
+}
+
+export const AircraftFactory = {
+  empty(): Aircraft {
+    return { id: crypto.randomUUID(), registration: '' }
+  },
+  fromObject(partial: Partial<Aircraft>): Aircraft {
+    return { ...AircraftFactory.empty(), ...partial }
+  },
+}
+```
+
+Le comportement vit dans des fonctions pures séparées : `computeWB(aircraft, loading)` dans `lib/aviation/wbCalc.ts`, pas une méthode `aircraft.computeWB()`.
+
+*Pourquoi, pour qui vient du C# ou du C++ :*
+
+- **JSON.** Les données vont en base et dans des fichiers d'export sous forme JSON. Un objet littéral fait l'aller-retour sans perte ; une instance de classe revient de `JSON.parse` comme un objet nu, sans ses méthodes ni son prototype. Il faudrait réhydrater partout.
+- **État React par référence.** React détecte un changement d'état en comparant les références (`Object.is`), pas le contenu. On ne modifie donc jamais un objet en place, on en crée un nouveau : `setAircraft({ ...aircraft, registration: 'F-ABCD' })`. Les classes à méthodes mutantes (`aircraft.setRegistration()`) vont à l'encontre de ce modèle et produisent des écrans qui ne se mettent pas à jour.
+- **`interface` décrit, ne construit pas.** En TypeScript une interface n'existe qu'à la compilation (typage structurel) ; la factory joue le rôle du constructeur et centralise les valeurs par défaut.
+
+### Les classes, seulement pour les objets techniques
+
+Les classes restent légitimes pour des objets avec état ou cycle de vie qui ne passent ni en JSON ni dans l'état React : repositories de la base, `ErrorBoundary` (React impose encore une classe pour ce dernier).
+
+### Unité dans le nom
+
+Toute grandeur numérique porte son unité dans son nom : `armMm`, `weightKg`, `tasKt`, `fuelBurnLH`, `distanceM`, `elevationFt`. Pas de tuples anonymes : `[kg, mm]` devient `{ weightKg, armMm }` (un type nommé, ex. `WbPoint`).
+
+*Pourquoi :* TypeScript ne distingue pas des kilos de litres — ce sont tous des `number`. Le nom est la seule protection contre une addition de mètres et de pieds. Un tuple oblige à se souvenir de l'ordre des éléments.
+
+### Valeur inconnue = absente, jamais zéro
+
+Tout nombre saisi par l'utilisateur qui peut ne pas encore être connu est **optionnel** (`weightKg?: number`, donc `undefined` tant qu'il n'est pas saisi).
+
+- Les factories n'inventent pas de zéro : `empty()` et `fromObject()` laissent ces champs absents.
+- Un calcul qui dépend d'une valeur absente renvoie un résultat explicite « données manquantes », que l'écran affiche.
+- Les tableaux restent des tableaux vides (`[]`), pas `undefined`.
+- Exception : un champ où 0 est une vraie valeur par défaut métier (ex. un facteur de correction à 0 %) garde ce défaut, documenté par un commentaire dans la factory.
+
+```ts
+if (aircraft.emptyWeightKg === undefined) {
+  return { status: 'missing', missing: ['emptyWeightKg'] }
+}
+```
+
+*Pourquoi :* un zéro silencieux produit un calcul faux mais plausible (une masse à vide de 0 kg donne un centrage « dans l'enveloppe »). Une absence se voit : TypeScript oblige à la traiter (`strict`), et l'écran peut dire ce qui manque.
+
+### Où déclarer quoi
+
+- **Types métier partagés** : `src/types/`, un fichier par domaine (`aircraft.ts`, `dossier.ts`, …).
+- **Résultats de calcul** (ex. `WBResult`) : dans le fichier qui les calcule, pas dans `types/`. Ils sont la sortie d'une fonction ; les garder à côté d'elle évite d'aller chercher ailleurs ce que renvoie la fonction.
+- **État d'écran** (onglet actif, écran courant, état d'un formulaire) : hors de `types/`. Il est porté par l'URL (section 4) ou vit dans la feature concernée.
+- **Liens entre objets** : par id explicite. Un même fait n'est stocké qu'une fois dans un objet (pas `windKt` et `wind` côte à côte).
+
+### Imports directs, pas de barrel
+
+On importe le fichier précis : `import { Aircraft } from '@/types/aircraft'`. Pas de fichier `index.ts` qui réexporte tout (« barrel »).
+
+*Pourquoi :* un barrel crée facilement des imports circulaires (A importe l'index, qui importe B, qui importe l'index…), masque la provenance réelle d'un type et peut alourdir le chargement. Un import direct dit exactement d'où vient le code.
+
+---
+
+## 3. Données
+
+Trois couches, dans cet ordre :
+
+```
+composant  →  hook TanStack Query (features/<x>/queries.ts)  →  repository (lib/database/)  →  IndexedDB
+```
+
+- **Repositories** dans `lib/database/` : un par entité, API **asynchrone** (`list`, `get`, `save`, `delete`, …), exportés comme singleton. Le schéma et l'ouverture de la base (via `idb`) sont dans `schema.ts` et `database.ts`.
+- **Hooks de requête** dans `features/<x>/queries.ts` : `useAircraftList()`, `useSaveAircraft()`, … Ils appellent le repository et invalident le cache après une mutation.
+- **Un composant n'accède jamais directement à la base.**
+
+```ts
+// features/aircraft/queries.ts
+export function useAircraftList() {
+  return useQuery({ queryKey: ['aircraft'], queryFn: () => aircraftRepository.list() })
+}
+
+export function useSaveAircraft() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (a: Aircraft) => aircraftRepository.save(a),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['aircraft'] }),
+  })
+}
+```
+
+*Pourquoi :*
+
+- **API asynchrone dès maintenant**, même si IndexedDB est locale : le jour où les données passent sur une base hébergée, seul `lib/database/` change. Les composants n'en savent rien.
+- **TanStack Query** gère pour nous ce qu'on réécrirait sinon dans chaque écran avec `useEffect` + `useState` : état de chargement, erreurs, cache partagé entre écrans, rechargement après modification. C'est l'équivalent d'une couche de cache devant un DAO.
+- **Pas d'accès direct depuis un composant** : un composant affiche et réagit ; il ne sait pas où sont les données. Cela rend aussi les composants testables sans base.
+
+---
+
+## 4. Navigation
+
+*Cible ; mise en place en cours.*
+
+- **React Router**, avec `HashRouter` : les adresses ont la forme `…/#/aircraft/123`.
+- **L'URL porte l'état de navigation** : l'écran affiché, l'objet ouvert (par son id) et l'onglet actif viennent de l'URL (`/dossier/:id/:tab`). L'objet est ensuite chargé par son id via TanStack Query.
+
+*Pourquoi :*
+
+- Le bouton « précédent » du navigateur, le rechargement de la page et les liens directs marchent sans code supplémentaire. Un état de navigation gardé en mémoire (un `useReducer` « écran courant ») se perd au rechargement.
+- `HashRouter` plutôt que `BrowserRouter` : sur un hébergement statique comme GitHub Pages, le serveur ne connaît que `index.html`. Avec un `#`, la partie après le dièse ne part jamais au serveur, donc pas besoin d'astuce de page 404 pour rediriger.
+
+---
+
+## 5. Erreurs
+
+*Cible ; mise en place en cours.*
+
+**Centralisées par défaut.** Les erreurs remontent et sont traitées en un seul endroit : un gestionnaire unique alimenté par trois sources.
+
+1. L'`ErrorBoundary` racine : erreurs levées pendant le rendu d'un composant.
+2. Les `onError` globaux du `QueryCache` et du `MutationCache` de TanStack Query : erreurs de lecture ou d'écriture des données.
+3. Les écouteurs `window` `error` et `unhandledrejection` : tout le reste (callbacks, promesses oubliées).
+
+Toutes passent par le `logger` (`utils/`) et affichent le même écran ou bandeau d'erreur.
+
+*Pourquoi :* en React, une exception non rattrapée pendant le rendu démonte toute l'application (écran blanc). Les trois sources couvrent les trois chemins par lesquels une erreur peut arriver. Un seul point de traitement donne un comportement cohérent et évite des `try/catch` dispersés qui avalent les erreurs en silence.
+
+**Gestion spécifique, seulement quand elle apporte quelque chose :**
+
+- **Validation des données avant calcul** : la fonction de validation renvoie `{ errors, warnings }`, l'écran les affiche. Une donnée invalide saisie par l'utilisateur n'est pas une exception, c'est un résultat attendu.
+
+  ```ts
+  interface ValidationResult {
+    errors: string[]   // bloquant : le calcul n'est pas fait
+    warnings: string[] // affiché, le calcul est fait quand même
+  }
+  ```
+
+- **Quelques opérations précises** où l'on sait quoi faire de l'échec : par exemple l'import d'un fichier JSON invalide (message à l'utilisateur, rien n'est écrasé).
+
+Pas de `try/catch` systématique : un `catch` qui ne sait pas quoi faire de l'erreur doit la laisser remonter.
+
+---
+
+## 6. Style
+
+*Cible ; mise en place en cours.*
+
+- Tailwind CSS 4. Les couleurs, la typographie et les rayons sont des **tokens déclarés dans `@theme`** (dans `src/index.css`), utilisés comme classes Tailwind.
+- **Jamais de valeur arbitraire `[var(--…)]`** dans les classes.
+- Chaque app garde son propre look : les tokens sont propres au projet, seule la méthode est commune.
+
+```css
+/* src/index.css */
+@theme {
+  --color-card: oklch(0.99 0.005 75);
+  --color-text-1: oklch(0.2 0.02 260);
+}
+```
+
+```tsx
+<div className="bg-card text-text-1">…</div>       {/* oui */}
+<div className="bg-[var(--bg-card)]">…</div>        {/* non */}
+```
+
+*Pourquoi :* un token déclaré dans `@theme` devient une vraie classe Tailwind (`bg-card`, `text-card`, `border-card`…) : autocomplétion dans l'éditeur, faute de frappe visible, un seul endroit pour changer une couleur. `[var(--…)]` contourne tout cela : Tailwind accepte n'importe quelle chaîne, sans vérification.
+
+*La table des tokens sera ajoutée ici avec la migration du thème.*
+
+---
+
+## 7. Tests
+
+**Arbre miroir séparé.** Les tests vivent sous `src/__tests__/`, dans une arborescence qui reflète exactement `src/` :
+
+```
+src/lib/aviation/wbCalc.ts
+src/__tests__/lib/aviation/wbCalc.test.ts
+```
+
+Un fichier déplacé = son test déplacé au même chemin relatif.
+
+*Pourquoi ce choix :* beaucoup de projets React placent le test à côté du fichier (`wbCalc.test.ts` près de `wbCalc.ts`). C'est pratique pour trouver le test, mais cela double le nombre de fichiers dans chaque dossier de code. L'arbre miroir garde `src/` lisible et regroupe les tests ; le prix est de devoir déplacer le test à la main quand on déplace le fichier testé. C'est un choix de l'auteur.
+
+**Priorités :**
+
+1. **Calculs** (`lib/` métier) : exhaustifs. Ce sont des fonctions pures, faciles à tester, et une erreur y est la plus grave.
+2. **Couche base de données** : contre `fake-indexeddb` (IndexedDB simulée en mémoire, pas de navigateur).
+3. **Écrans** : seulement les parcours clés, avec Testing Library (on teste ce que voit l'utilisateur, pas l'implémentation).
+
+**Outils :** Vitest (même configuration que Vite), environnement jsdom, matchers `@testing-library/jest-dom` (`toBeInTheDocument()`, …) chargés dans `src/__tests__/setup.ts`.
+
+**Tests de bout en bout** (Playwright), s'ils viennent un jour : dossier `e2e/` à la racine du dépôt, hors de `src/`.
+
+---
+
+## 8. CI/CD et dépendances
+
+### Ce que vérifie la CI
+
+*Cible ; mise en place en cours.*
+
+À chaque push et pull request (`.github/workflows/ci.yml`) : installation, lint, vérification des types, tests, build, et `npm audit --audit-level=high`. La branche principale est protégée : impossible de merger si la CI échoue.
+
+*Pourquoi :* chaque étape doit laisser le projet au vert. La CI le vérifie sur une machine propre, sans dépendre de ce qui traîne sur le poste du développeur.
+
+### Déploiement
+
+*Cible ; mise en place en cours.*
+
+À chaque merge sur la branche principale, build et publication sur GitHub Pages (`.github/workflows/deploy.yml`). Le `base` de Vite et le `scope`/`start_url` du manifeste PWA sont alignés sur le sous-chemin du dépôt (ex. `/dossier-de-vol/`). Pas de préversions.
+
+### Dependabot
+
+*Cible ; mise en place en cours.*
+
+`.github/dependabot.yml` surveille les dépendances npm et les actions GitHub, avec alertes de sécurité. Les mises à jour mineures sont groupées en une PR hebdomadaire ; chaque version majeure arrive dans sa propre PR, validée par la CI avant merge.
+
+*Pourquoi :* une majeure peut casser l'API ; la traiter seule permet de savoir quoi corriger. Les mineures, rarement cassantes, n'ont pas besoin d'une PR chacune.
+
+### Version de Node fixée
+
+Node 26, fixé dans `.nvmrc` (lu par `nvm use` et par la CI) et dans `engines` de `package.json`. `@types/node` suit la même version majeure.
+
+*Pourquoi :* tout le monde (poste local, CI) compile et teste avec le même Node.
+
+### Versions et exceptions connues (au 2026-12-02)
+
+- Vitest 5, jsdom 31, `@testing-library/jest-dom` 8 (importé via `@testing-library/jest-dom/vitest`), vite-plugin-pwa 2, `@types/node` 26.
+- **TypeScript reste en 6.0.x** : TypeScript 7 non pris en charge par typescript-eslint au 2026-12 (plage de dépendance `<6.1.0`). À revoir quand typescript-eslint l'acceptera.
+- **`npm audit`** : aucune vulnérabilité haute ou critique. 4 vulnérabilités modérées acceptées, dans la chaîne vite-plugin-pwa → workbox-build → glob/minimatch : elles ne servent qu'au build, pas dans l'app livrée. À reprendre quand workbox publiera une mise à jour.
+
+### Désactivations de règles ESLint
+
+Une désactivation est **ciblée, sur une seule ligne, avec sa raison** :
+
+```ts
+// eslint-disable-next-line react-hooks/set-state-in-effect -- TODO(refactor): resync from controlled value; needs key-based reset
+```
+
+Jamais de `/* eslint-disable */` sur un fichier entier. Les désactivations marquées `TODO(refactor)` (règles React Compiler des hooks) sont temporaires et disparaissent lors de la migration de la fonctionnalité concernée.
+
+*Pourquoi :* une règle désactivée sans raison ne sera jamais réactivée ; la raison dit à quelle condition on peut la retirer.
+
+---
+
+## 9. Git
+
+- **Une branche par étape**, une PR par branche. On ne commite pas directement sur la branche principale.
+- **Messages de commit conventionnels** : `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, éventuellement avec une portée (`chore(deps): vitest 5`).
+- **Code tiers personnalisé** : toute modification d'un fichier copié d'un projet externe (vendored) est marquée du commentaire `// FGA`.
+
+*Pourquoi :* une étape = une PR permet de relire, tester et annuler une étape sans toucher aux autres. Les préfixes rendent l'historique lisible d'un coup d'œil (`git log --oneline`). Le tag `// FGA` permet de retrouver par une simple recherche ce qu'il faut reporter quand on met à jour le code tiers.
