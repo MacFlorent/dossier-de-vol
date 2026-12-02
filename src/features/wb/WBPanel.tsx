@@ -178,6 +178,7 @@ export function WBPanel({ dossier, onUpdate }: Props) {
 
   const fullResult = useMemo(
     () => computeWB(massBalance, { ...loading, ...fullFuelLoading(fuelStations) }),
+    // eslint-disable-next-line react-hooks/preserve-manual-memoization -- TODO(refactor): fuelStations is re-derived each render
     [massBalance, loading, fuelStations],
   )
 

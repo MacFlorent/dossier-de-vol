@@ -15,6 +15,7 @@ export function WindInput({ label = 'Vent', value, onChange }: WindInputProps) {
   const [dialOpen, setDialOpen] = useState(false)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- TODO(refactor): resync text drafts from controlled value; needs key-based reset
     setDirText(value?.directionDeg?.toString() ?? '')
     setSpeedText(value?.speedKt?.toString() ?? '')
   }, [value])

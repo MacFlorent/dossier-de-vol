@@ -20,7 +20,8 @@ export function SegmentsSection({ branch, tas, onChange, connectToAlternate = fa
     }
     const altIdx = branch.segments.findIndex(s => s.role === 'ALTERNATE')
     const segs = [...branch.segments]
-    altIdx >= 0 ? segs.splice(altIdx, 0, newSeg) : segs.push(newSeg)
+    if (altIdx >= 0) segs.splice(altIdx, 0, newSeg)
+    else segs.push(newSeg)
     onChange({ ...branch, segments: segs })
   }
 

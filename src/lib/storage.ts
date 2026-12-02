@@ -176,7 +176,9 @@ export function migrateDossier(d: unknown): FlightDossier {
     // Migrate fuelInputs: FuelInputs → Record<branchId, FuelInputs>
     if (data.fuelInputs && typeof (data.fuelInputs as Record<string, unknown>).gsBase === 'number') {
       const legacy = data.fuelInputs as Record<string, unknown>
-      const { gsBase: _gsBase, windAdjust: _windAdjust, derouteMin: _derouteMin, ...rest } = legacy
+      const rest = Object.fromEntries(
+        Object.entries(legacy).filter(([k]) => k !== 'gsBase' && k !== 'windAdjust' && k !== 'derouteMin'),
+      )
       data.fuelInputs = { [branchId]: rest }
     }
   }

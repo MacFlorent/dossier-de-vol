@@ -28,7 +28,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 // ── EnvelopePreview ───────────────────────────────────────────────────────────
 
 function EnvelopePreview({ json }: { json: string }) {
-  let points: [number, number][] = []
+  let points: [number, number][]
   try { points = JSON.parse(json) } catch { return null }
   if (points.length < 3) return null
 
@@ -202,11 +202,13 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
   useEffect(() => {
     if (editingAircraftId) {
       const ac = getAircraft(editingAircraftId)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- TODO(refactor): sync form state from editing aircraft; needs key-based reset
       if (ac) applyAircraft(ac)
     }
   }, [editingAircraftId, applyAircraft])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- TODO(refactor): sync form state from prefill; needs key-based reset
     if (prefillAircraft) applyAircraft(prefillAircraft)
   }, [prefillAircraft, applyAircraft])
 
