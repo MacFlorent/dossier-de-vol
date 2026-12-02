@@ -28,8 +28,8 @@ function AerodromeCard({
   return (
     <Card padding="md">
       <div className="flex items-center gap-3 mb-2">
-        <span className="font-mono text-[var(--amber)] font-semibold">{aerodrome.icao}</span>
-        <span className="text-[var(--text-1)] flex-1">{aerodrome.name}</span>
+        <span className="font-mono text-amber font-semibold">{aerodrome.icao}</span>
+        <span className="text-ink flex-1">{aerodrome.name}</span>
         <Badge variant="neutral">{aerodrome.elevationFt} ft</Badge>
         <Badge variant="neutral">{aerodrome.runways.length} piste{aerodrome.runways.length !== 1 ? 's' : ''}</Badge>
         <Button variant="ghost" size="sm" onClick={() => setEditing(e => !e)}>
@@ -43,7 +43,7 @@ function AerodromeCard({
       </div>
 
       {editing && (
-        <div className="mt-3 space-y-3 border-t border-[var(--border)] pt-3">
+        <div className="mt-3 space-y-3 border-t border-line pt-3">
           <AerodromeEditForm draft={draft} onChange={setDraft} />
           <div className="flex gap-2">
             <Button size="sm" onClick={save}>Enregistrer</Button>
@@ -100,10 +100,10 @@ export function AerodromeScreen() {
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
-      <h1 className="text-lg font-semibold text-[var(--text-1)] mb-6">Base aérodromes</h1>
+      <h1 className="text-lg font-semibold text-ink mb-6">Base aérodromes</h1>
 
       {error && (
-        <div className="mb-4 p-3 rounded border border-[var(--red)] bg-[var(--red)]/10 text-[var(--red)] text-sm">
+        <div className="mb-4 p-3 rounded border border-red bg-red/10 text-red text-sm">
           {error} <button className="ml-2 underline" onClick={() => setError(null)}>Fermer</button>
         </div>
       )}
@@ -114,7 +114,7 @@ export function AerodromeScreen() {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Rechercher ICAO ou nom..."
-          className="flex-1 min-w-48 text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none"
+          className="flex-1 min-w-48 text-sm bg-card border border-line rounded px-3 py-1.5 text-ink focus:border-amber focus:outline-none"
         />
         <Button variant="ghost" size="sm" onClick={exportAerodromeDb}>↓ Exporter</Button>
         <Button variant="ghost" size="sm" onClick={() => importRef.current?.click()}>↑ Importer</Button>
@@ -124,7 +124,7 @@ export function AerodromeScreen() {
 
       {/* List */}
       <div className="space-y-2">
-        <p className="text-xs text-[var(--text-dim)]">{filtered.length} aérodrome{filtered.length !== 1 ? 's' : ''}</p>
+        <p className="text-xs text-dim">{filtered.length} aérodrome{filtered.length !== 1 ? 's' : ''}</p>
         {filtered.map(a => (
           <AerodromeCard
             key={a.icao}

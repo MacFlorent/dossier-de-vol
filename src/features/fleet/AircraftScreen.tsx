@@ -67,10 +67,10 @@ export function AircraftScreen({ onNewAircraft, onEditAircraft, onDuplicateAircr
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
-      <h1 className="text-lg font-semibold text-[var(--text-1)] mb-6">Flotte</h1>
+      <h1 className="text-lg font-semibold text-ink mb-6">Flotte</h1>
 
       {error && (
-        <div className="mb-4 p-3 rounded border border-[var(--red)] bg-[var(--red)]/10 text-[var(--red)] text-sm">
+        <div className="mb-4 p-3 rounded border border-red bg-red/10 text-red text-sm">
           {error} <button className="ml-2 underline" onClick={() => setError(null)}>Fermer</button>
         </div>
       )}
@@ -80,7 +80,7 @@ export function AircraftScreen({ onNewAircraft, onEditAircraft, onDuplicateAircr
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Rechercher nom ou immatriculation..."
-          className="flex-1 min-w-48 text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none"
+          className="flex-1 min-w-48 text-sm bg-card border border-line rounded px-3 py-1.5 text-ink focus:border-amber focus:outline-none"
         />
         <Button variant="ghost" size="sm" onClick={downloadFleet} disabled={aircraft.length === 0}>↓ Exporter</Button>
         <Button variant="ghost" size="sm" onClick={() => fleetFileInputRef.current?.click()}>↑ Importer</Button>
@@ -100,21 +100,21 @@ export function AircraftScreen({ onNewAircraft, onEditAircraft, onDuplicateAircr
 
       {aircraft.length === 0 ? (
         <Card padding="lg" className="text-center">
-          <p className="text-[var(--text-muted)] mb-4">Aucun avion configuré</p>
-          <p className="text-[var(--text-dim)] text-xs mb-4">
+          <p className="text-muted mb-4">Aucun avion configuré</p>
+          <p className="text-dim text-xs mb-4">
             Templates disponibles : {TEMPLATES.map(t => t.label).join(', ')}
           </p>
           <Button onClick={onNewAircraft}>Configurer un avion</Button>
         </Card>
       ) : (
         <div className="space-y-2">
-          <p className="text-xs text-[var(--text-dim)]">{filtered.length} avion{filtered.length !== 1 ? 's' : ''}</p>
+          <p className="text-xs text-dim">{filtered.length} avion{filtered.length !== 1 ? 's' : ''}</p>
           <div className="grid gap-3">
             {filtered.map((ac) => (
               <Card key={ac.id} padding="md" className="flex items-center gap-4">
                 <div className="flex-1">
-                  <div className="font-medium text-[var(--text-1)]">{ac.name}</div>
-                  <div className="text-sm text-[var(--text-muted)]">
+                  <div className="font-medium text-ink">{ac.name}</div>
+                  <div className="text-sm text-muted">
                     {ac.registration} · {ac.characteristics.regimes[0].speed}kt · {ac.characteristics.regimes[0].fuelBurn}L/h · {totalFuelCapacity(ac.massBalance)}L
                   </div>
                 </div>

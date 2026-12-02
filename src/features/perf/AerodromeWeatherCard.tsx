@@ -39,25 +39,25 @@ export function AerodromeWeatherCard({ runways, inputs, qnh, temp, pa, da, onUpd
 
   return (
     <Card padding="md">
-      <h2 className="text-sm font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-4">Conditions</h2>
+      <h2 className="text-sm font-semibold text-muted uppercase tracking-wider mb-4">Conditions</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-3">
-          <p className="text-xs text-[var(--text-dim)] uppercase tracking-wider">Météo</p>
+          <p className="text-xs text-dim uppercase tracking-wider">Météo</p>
           <div className="grid grid-cols-2 gap-2">
             <Input label="QNH (hPa)" type="number" value={qnh === 0 ? '' : qnh} placeholder="0"
               onChange={e => onUpdate({ qnh: e.target.value === '' ? 0 : Number(e.target.value) })} />
             <Input label="Temp (°C)" type="number" value={temp === 0 ? '' : temp} placeholder="0"
               onChange={e => onUpdate({ temp: e.target.value === '' ? 0 : Number(e.target.value) })} />
           </div>
-          <dl className="text-xs text-[var(--text-dim)] flex gap-4">
-            <div className="flex gap-1"><dt>Alt pression</dt><dd className="font-mono text-[var(--text-1)]">{Math.round(pa)} ft</dd></div>
-            <div className="flex gap-1"><dt>Alt densité</dt><dd className="font-mono text-[var(--text-1)]">{Math.round(da)} ft</dd></div>
+          <dl className="text-xs text-dim flex gap-4">
+            <div className="flex gap-1"><dt>Alt pression</dt><dd className="font-mono text-ink">{Math.round(pa)} ft</dd></div>
+            <div className="flex gap-1"><dt>Alt densité</dt><dd className="font-mono text-ink">{Math.round(da)} ft</dd></div>
           </dl>
         </div>
 
         <div className="space-y-3">
-          <p className="text-xs text-[var(--text-dim)] uppercase tracking-wider">Vent réel</p>
+          <p className="text-xs text-dim uppercase tracking-wider">Vent réel</p>
           <WindInput value={inputs.wind} onChange={updateWind} />
           {runways.length === 0 && (
             <Input label="Vent (kt) — manuel" type="number" value={inputs.windKt === 0 ? '' : inputs.windKt} placeholder="0"

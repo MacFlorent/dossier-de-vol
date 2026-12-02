@@ -217,8 +217,6 @@ Pas de `try/catch` systématique : un `catch` qui ne sait pas quoi faire de l'er
 
 ## 6. Style
 
-*Cible ; mise en place en cours.*
-
 - Tailwind CSS 4. Les couleurs, la typographie et les rayons sont des **tokens déclarés dans `@theme`** (dans `src/index.css`), utilisés comme classes Tailwind.
 - **Jamais de valeur arbitraire `[var(--…)]`** dans les classes.
 - Chaque app garde son propre look : les tokens sont propres au projet, seule la méthode est commune.
@@ -227,18 +225,36 @@ Pas de `try/catch` systématique : un `catch` qui ne sait pas quoi faire de l'er
 /* src/index.css */
 @theme {
   --color-card: oklch(0.99 0.005 75);
-  --color-text-1: oklch(0.2 0.02 260);
+  --color-ink: oklch(0.2 0.02 260);
+  --color-line-strong: oklch(0.75 0.02 75);
 }
 ```
 
 ```tsx
-<div className="bg-card text-text-1">…</div>       {/* oui */}
+<div className="bg-card text-ink border-line-strong">…</div>   {/* oui */}
 <div className="bg-[var(--bg-card)]">…</div>        {/* non */}
 ```
 
 *Pourquoi :* un token déclaré dans `@theme` devient une vraie classe Tailwind (`bg-card`, `text-card`, `border-card`…) : autocomplétion dans l'éditeur, faute de frappe visible, un seul endroit pour changer une couleur. `[var(--…)]` contourne tout cela : Tailwind accepte n'importe quelle chaîne, sans vérification.
 
-*La table des tokens sera ajoutée ici avec la migration du thème.*
+Tokens du projet (valeurs dans `src/index.css`). Chaque token donne les classes `bg-`, `text-`, `border-`, `ring-`, `divide-`, avec opacité possible (`bg-amber/10`) :
+
+| Ancienne variable | Token `@theme` | Exemple de classe |
+|---|---|---|
+| `--bg-page` | `--color-page` | `bg-page` |
+| `--bg-app` | `--color-app` | `bg-app` |
+| `--bg-chrome` | `--color-chrome` | `bg-chrome` |
+| `--bg-card` | `--color-card` | `bg-card` |
+| `--bg-inset` | `--color-inset` | `bg-inset` |
+| `--border` | `--color-line` | `border-line` |
+| `--border-strong` | `--color-line-strong` | `border-line-strong` |
+| `--text-1` | `--color-ink` | `text-ink` |
+| `--text-2` | `--color-ink-2` | `text-ink-2` |
+| `--text-muted` | `--color-muted` | `text-muted` |
+| `--text-dim` | `--color-dim` | `text-dim` |
+| `--amber`, `--amber-btn`, `--amber-dark`, `--route`, `--blue`, `--green`, `--red` | `--color-amber`, `--color-amber-btn`, `--color-amber-dark`, `--color-route`, `--color-blue`, `--color-green`, `--color-red` | `text-amber`, `bg-red/10` |
+
+Polices : `--font-sans` (IBM Plex Sans) et `--font-mono` (IBM Plex Mono), utilisées via `font-sans` / `font-mono`. Hors classes (attribut `style`, SVG `fill`/`stroke`), on référence le token : `var(--color-line-strong)`.
 
 ---
 

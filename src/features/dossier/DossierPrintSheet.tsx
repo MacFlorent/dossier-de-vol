@@ -23,15 +23,15 @@ export function DossierPrintSheet({ dossier }: Props) {
     <div className="max-w-4xl mx-auto">
       {/* ── SHEET 1: Header + Branches summary ──────────────────────────── */}
       <div className="print-sheet px-6 pb-8">
-        <header className="mb-6 pb-4 border-b-2 border-[var(--amber)]">
+        <header className="mb-6 pb-4 border-b-2 border-amber">
           <div className="flex justify-between items-start">
             <div>
-              <h1 className="text-2xl font-bold text-[var(--text-1)]">{dossier.name}</h1>
-              <p className="text-sm text-[var(--text-muted)]">
+              <h1 className="text-2xl font-bold text-ink">{dossier.name}</h1>
+              <p className="text-sm text-muted">
                 {dossier.date} · {dossier.departureTime} UTC · {aircraft.registration}
               </p>
             </div>
-            <div className="text-right text-sm font-mono text-[var(--text-muted)]">
+            <div className="text-right text-sm font-mono text-muted">
               <p>{aircraft.name}</p>
               <p>{regime.speed} kt · {regime.fuelBurn} L/h</p>
             </div>
@@ -40,10 +40,10 @@ export function DossierPrintSheet({ dossier }: Props) {
 
         {branches.length > 0 ? (
           <section>
-            <h2 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-2">Branches de vol</h2>
+            <h2 className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Branches de vol</h2>
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[var(--border)] text-[var(--text-dim)]">
+                <tr className="border-b border-line text-dim">
                   <th className="text-left py-1 pr-2">Branche</th>
                   <th className="text-left py-1 pr-2">Points</th>
                   <th className="text-right py-1 px-1">Dist (nm)</th>
@@ -61,14 +61,14 @@ export function DossierPrintSheet({ dossier }: Props) {
                     .filter(a => a.role === 'DEP' || a.role === 'ARR')
                     .map(a => a.identifier).join(' → ')
                   return (
-                    <tr key={branch.id} className="border-b border-[var(--border)]/50">
-                      <td className="py-1 pr-2 font-medium text-[var(--text-1)]">{branch.label}</td>
-                      <td className="py-1 pr-2 font-mono text-[var(--text-2)]">{aeroStr || '—'}</td>
+                    <tr key={branch.id} className="border-b border-line/50">
+                      <td className="py-1 pr-2 font-medium text-ink">{branch.label}</td>
+                      <td className="py-1 pr-2 font-mono text-ink-2">{aeroStr || '—'}</td>
                       <td className="text-right py-1 px-1 font-mono">{distNm.toFixed(0)}</td>
                       <td className="text-right py-1 px-1 font-mono">
                         {fuelMinL !== null ? `${fuelMinL.toFixed(1)} L` : '—'}
                       </td>
-                      <td className="text-left py-1 pl-2 text-[var(--text-dim)]">{branch.notes || '—'}</td>
+                      <td className="text-left py-1 pl-2 text-dim">{branch.notes || '—'}</td>
                     </tr>
                   )
                 })}
@@ -76,39 +76,39 @@ export function DossierPrintSheet({ dossier }: Props) {
             </table>
           </section>
         ) : (
-          <p className="text-sm text-[var(--text-muted)]">Aucune branche définie.</p>
+          <p className="text-sm text-muted">Aucune branche définie.</p>
         )}
       </div>
 
       {/* ── SHEET 2: W&B ────────────────────────────────────────────────── */}
       <div className="print-sheet px-6 pb-8 mt-8 no-print-break">
-        <header className="mb-4 pb-2 border-b border-[var(--border)]">
+        <header className="mb-4 pb-2 border-b border-line">
           <div className="flex justify-between items-center">
-            <h2 className="text-lg font-semibold text-[var(--text-1)]">Masse & Centrage</h2>
-            <p className="text-xs font-mono text-[var(--text-muted)]">{dossier.name} · {dossier.date}</p>
+            <h2 className="text-lg font-semibold text-ink">Masse & Centrage</h2>
+            <p className="text-xs font-mono text-muted">{dossier.name} · {dossier.date}</p>
           </div>
         </header>
 
         <div className="grid gap-6 sm:grid-cols-2">
           <section>
-            <h3 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-3">Chargement</h3>
+            <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Chargement</h3>
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-[var(--text-dim)] border-b border-[var(--border)]">
+                <tr className="text-dim border-b border-line">
                   <th className="text-left py-1">Station</th>
                   <th className="text-right py-1">Bras (mm)</th>
                   <th className="text-right py-1">Masse (kg)</th>
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-[var(--border)]/30">
-                  <td className="py-1 text-[var(--text-2)]">À vide</td>
+                <tr className="border-b border-line/30">
+                  <td className="py-1 text-ink-2">À vide</td>
                   <td className="text-right py-1 font-mono">{aircraft.massBalance.emptyArm}</td>
                   <td className="text-right py-1 font-mono">{aircraft.massBalance.emptyWeight}</td>
                 </tr>
                 {aircraft.massBalance.stations.map(st => (
-                  <tr key={st.name} className="border-b border-[var(--border)]/30">
-                    <td className="py-1 text-[var(--text-2)]">{st.name}</td>
+                  <tr key={st.name} className="border-b border-line/30">
+                    <td className="py-1 text-ink-2">{st.name}</td>
                     <td className="text-right py-1 font-mono">{st.arm}</td>
                     <td className="text-right py-1 font-mono">
                       {st.kind === 'fuel'
@@ -117,7 +117,7 @@ export function DossierPrintSheet({ dossier }: Props) {
                     </td>
                   </tr>
                 ))}
-                <tr className="border-t border-[var(--border)] font-semibold">
+                <tr className="border-t border-line font-semibold">
                   <td className="py-1">TOTAL départ</td>
                   <td className="text-right py-1 font-mono">{wbDep.cg.toFixed(0)}</td>
                   <td className="text-right py-1 font-mono">{wbDep.totalWeight.toFixed(0)}</td>
@@ -132,34 +132,34 @@ export function DossierPrintSheet({ dossier }: Props) {
           </section>
 
           <section>
-            <h3 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-3">Carburant par branche</h3>
+            <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Carburant par branche</h3>
             {branches.length === 0 ? (
-              <p className="text-xs text-[var(--text-muted)]">Aucune branche.</p>
+              <p className="text-xs text-muted">Aucune branche.</p>
             ) : (
               <dl className="space-y-2 text-xs">
                 {branches.map(branch => {
                   const fi = fuelInputs[branch.id]
                   if (!fi) return (
                     <div key={branch.id} className="flex justify-between">
-                      <dt className="text-[var(--text-muted)]">{branch.label}</dt>
-                      <dd className="font-mono text-[var(--text-dim)]">—</dd>
+                      <dt className="text-muted">{branch.label}</dt>
+                      <dd className="font-mono text-dim">—</dd>
                     </div>
                   )
                   const { requiredFuelL, requiredFuelKg, reserveMin } = computeBranchFuel(branch, fi, regime)
                   return (
-                    <div key={branch.id} className="border-b border-[var(--border)]/30 pb-1">
+                    <div key={branch.id} className="border-b border-line/30 pb-1">
                       <div className="flex justify-between font-medium">
-                        <dt className="text-[var(--text-1)]">{branch.label}</dt>
+                        <dt className="text-ink">{branch.label}</dt>
                         <dd className="font-mono">{requiredFuelL.toFixed(1)} L</dd>
                       </div>
-                      <div className="flex justify-between text-[var(--text-dim)]">
+                      <div className="flex justify-between text-dim">
                         <dt>Réserve {fmtTime(reserveMin)} · {fi.reserveMode === 'day' ? 'Jour' : 'Nuit'}</dt>
                         <dd className="font-mono">{requiredFuelKg.toFixed(1)} kg</dd>
                       </div>
                     </div>
                   )
                 })}
-                <div className="flex justify-between text-[var(--text-dim)]">
+                <div className="flex justify-between text-dim">
                   <dt>Capacité avion</dt>
                   <dd className="font-mono">{totalFuelCapacity(aircraft.massBalance)} L</dd>
                 </div>
@@ -169,8 +169,8 @@ export function DossierPrintSheet({ dossier }: Props) {
         </div>
 
         <section className="mt-6">
-          <h3 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-2">Remarques</h3>
-          <div className="border border-[var(--border)] rounded min-h-[80px] p-2 text-xs text-[var(--text-dim)]">
+          <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Remarques</h3>
+          <div className="border border-line rounded min-h-[80px] p-2 text-xs text-dim">
             {dossier.notes || <span className="italic">—</span>}
           </div>
         </section>

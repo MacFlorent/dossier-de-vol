@@ -26,7 +26,7 @@ function EnvelopeSVG({
 }) {
   if (points.length < 3) {
     return (
-      <p className="text-xs text-[var(--text-dim)]">Enveloppe non définie</p>
+      <p className="text-xs text-dim">Enveloppe non définie</p>
     )
   }
 
@@ -68,29 +68,29 @@ function EnvelopeSVG({
     <div>
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full max-w-3xl mx-auto" role="img" aria-label="Enveloppe de centrage">
         {wTicks.map(w => (
-          <line key={`gw-${w}`} x1={pad} y1={scaleY(w)} x2={width - 16} y2={scaleY(w)} stroke="var(--border)" strokeWidth="1" />
+          <line key={`gw-${w}`} x1={pad} y1={scaleY(w)} x2={width - 16} y2={scaleY(w)} stroke="var(--color-line)" strokeWidth="1" />
         ))}
         {cgTicks.map(cg => (
-          <line key={`gc-${cg}`} x1={scaleX(cg)} y1={16} x2={scaleX(cg)} y2={height - pad} stroke="var(--border)" strokeWidth="1" />
+          <line key={`gc-${cg}`} x1={scaleX(cg)} y1={16} x2={scaleX(cg)} y2={height - pad} stroke="var(--color-line)" strokeWidth="1" />
         ))}
 
-        <line x1={pad} y1={16} x2={pad} y2={height - pad} stroke="var(--text-dim)" strokeWidth="1.5" />
-        <line x1={pad} y1={height - pad} x2={width - 16} y2={height - pad} stroke="var(--text-dim)" strokeWidth="1.5" />
+        <line x1={pad} y1={16} x2={pad} y2={height - pad} stroke="var(--color-dim)" strokeWidth="1.5" />
+        <line x1={pad} y1={height - pad} x2={width - 16} y2={height - pad} stroke="var(--color-dim)" strokeWidth="1.5" />
 
         {wTicks.map(w => (
-          <text key={`tw-${w}`} x={pad - 8} y={scaleY(w) + 3} textAnchor="end" fontSize="11" fill="var(--text-dim)">{w}</text>
+          <text key={`tw-${w}`} x={pad - 8} y={scaleY(w) + 3} textAnchor="end" fontSize="11" fill="var(--color-dim)">{w}</text>
         ))}
         {cgTicks.map(cg => (
-          <text key={`tc-${cg}`} x={scaleX(cg)} y={height - pad + 16} textAnchor="middle" fontSize="11" fill="var(--text-dim)">{cg}</text>
+          <text key={`tc-${cg}`} x={scaleX(cg)} y={height - pad + 16} textAnchor="middle" fontSize="11" fill="var(--color-dim)">{cg}</text>
         ))}
 
-        <text x={12} y={12} fontSize="11" fill="var(--text-muted)">Masse (kg)</text>
-        <text x={width - 16} y={height - 8} textAnchor="end" fontSize="11" fill="var(--text-muted)">CG (mm)</text>
+        <text x={12} y={12} fontSize="11" fill="var(--color-muted)">Masse (kg)</text>
+        <text x={width - 16} y={height - 8} textAnchor="end" fontSize="11" fill="var(--color-muted)">CG (mm)</text>
 
         <path
           d={pathD}
-          fill="color-mix(in srgb, var(--amber) 12%, transparent)"
-          stroke="var(--amber)"
+          fill="color-mix(in srgb, var(--color-amber) 12%, transparent)"
+          stroke="var(--color-amber)"
           strokeWidth="1.5"
         />
 
@@ -98,32 +98,32 @@ function EnvelopeSVG({
           <line
             x1={scaleX(zeroFuel.cg)} y1={scaleY(zeroFuel.weight)}
             x2={scaleX(full.cg)} y2={scaleY(full.weight)}
-            stroke="var(--text-dim)" strokeWidth="1.5" strokeDasharray="4,3"
+            stroke="var(--color-dim)" strokeWidth="1.5" strokeDasharray="4,3"
           />
         )}
 
         {zeroFuel && (
-          <circle cx={scaleX(zeroFuel.cg)} cy={scaleY(zeroFuel.weight)} r="6" fill="none" stroke="var(--blue)" strokeWidth="2" />
+          <circle cx={scaleX(zeroFuel.cg)} cy={scaleY(zeroFuel.weight)} r="6" fill="none" stroke="var(--color-blue)" strokeWidth="2" />
         )}
         {full && (
-          <circle cx={scaleX(full.cg)} cy={scaleY(full.weight)} r="6" fill="none" stroke="var(--green)" strokeWidth="2" />
+          <circle cx={scaleX(full.cg)} cy={scaleY(full.weight)} r="6" fill="none" stroke="var(--color-green)" strokeWidth="2" />
         )}
         {current && (
-          <circle cx={scaleX(current.cg)} cy={scaleY(current.weight)} r="8" fill="var(--text-1)" stroke="var(--bg-card)" strokeWidth="2" />
+          <circle cx={scaleX(current.cg)} cy={scaleY(current.weight)} r="8" fill="var(--color-ink)" stroke="var(--color-card)" strokeWidth="2" />
         )}
       </svg>
 
-      <div className="flex flex-wrap gap-4 justify-center mt-2 text-xs text-[var(--text-dim)]" data-testid="wb-graph-legend">
+      <div className="flex flex-wrap gap-4 justify-center mt-2 text-xs text-dim" data-testid="wb-graph-legend">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block w-2.5 h-2.5 rounded-full border-2" style={{ borderColor: 'var(--blue)' }} />
+          <span className="inline-block w-2.5 h-2.5 rounded-full border-2" style={{ borderColor: 'var(--color-blue)' }} />
           Sans carburant
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: 'var(--text-1)' }} />
+          <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: 'var(--color-ink)' }} />
           Actuel
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block w-2.5 h-2.5 rounded-full border-2" style={{ borderColor: 'var(--green)' }} />
+          <span className="inline-block w-2.5 h-2.5 rounded-full border-2" style={{ borderColor: 'var(--color-green)' }} />
           Plein carburant
         </span>
       </div>
@@ -199,22 +199,22 @@ export function WBPanel({ dossier, onUpdate }: Props) {
       <div className="grid gap-6 md:grid-cols-2">
         {/* Left: station inputs */}
         <div className="space-y-4">
-          <h2 className="text-sm font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+          <h2 className="text-sm font-semibold text-muted uppercase tracking-wider">
             Chargement
           </h2>
 
           <Card padding="sm" inset>
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-xs text-[var(--text-dim)] uppercase">
+                <tr className="text-xs text-dim uppercase">
                   <th className="text-left pb-2">Station</th>
                   <th className="text-right pb-2">Masse</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border)]">
+              <tbody className="divide-y divide-line">
                 <tr>
-                  <td className="py-2 text-[var(--text-muted)]">Avion vide</td>
-                  <td className="py-2 text-right font-mono text-[var(--text-dim)]">{emptyWeight} kg</td>
+                  <td className="py-2 text-muted">Avion vide</td>
+                  <td className="py-2 text-right font-mono text-dim">{emptyWeight} kg</td>
                 </tr>
 
                 {/* Dry stations */}
@@ -222,7 +222,7 @@ export function WBPanel({ dossier, onUpdate }: Props) {
                   const val = loading[st.name] ?? 0
                   return (
                     <tr key={st.name}>
-                      <td className="py-1.5 text-[var(--text-2)]">{st.name}</td>
+                      <td className="py-1.5 text-ink-2">{st.name}</td>
                       <td className="py-1.5 pl-2 text-right">
                         <div className="flex items-center justify-end gap-1">
                           <input
@@ -231,9 +231,9 @@ export function WBPanel({ dossier, onUpdate }: Props) {
                             value={val === 0 ? '' : val}
                             placeholder="0"
                             onChange={e => handleChange(st.name, e.target.value)}
-                            className="w-20 text-right font-mono text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text-1)] focus:outline-none focus:border-[var(--amber)] focus:ring-1 focus:ring-[var(--amber)]"
+                            className="w-20 text-right font-mono text-sm bg-card border border-line rounded px-2 py-1 text-ink focus:outline-none focus:border-amber focus:ring-1 focus:ring-amber"
                           />
-                          <span className="text-xs text-[var(--text-dim)]">kg</span>
+                          <span className="text-xs text-dim">kg</span>
                         </div>
                       </td>
                     </tr>
@@ -247,8 +247,8 @@ export function WBPanel({ dossier, onUpdate }: Props) {
                   return (
                     <tr key={st.name}>
                       <td className="py-1.5">
-                        <div className="text-[var(--text-2)]">{st.name}</div>
-                        <div className="text-xs text-[var(--text-dim)] mt-0.5">
+                        <div className="text-ink-2">{st.name}</div>
+                        <div className="text-xs text-dim mt-0.5">
                           Cap. {st.capacityL} L
                         </div>
                       </td>
@@ -262,11 +262,11 @@ export function WBPanel({ dossier, onUpdate }: Props) {
                             value={val === 0 ? '' : val}
                             placeholder="0"
                             onChange={e => handleChange(st.name, e.target.value)}
-                            className="w-20 text-right font-mono text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text-1)] focus:outline-none focus:border-[var(--amber)] focus:ring-1 focus:ring-[var(--amber)]"
+                            className="w-20 text-right font-mono text-sm bg-card border border-line rounded px-2 py-1 text-ink focus:outline-none focus:border-amber focus:ring-1 focus:ring-amber"
                           />
-                          <span className="text-xs text-[var(--text-dim)]">L</span>
+                          <span className="text-xs text-dim">L</span>
                         </div>
-                        <div className="text-right text-xs text-[var(--text-dim)] font-mono">
+                        <div className="text-right text-xs text-dim font-mono">
                           {valKg.toFixed(1)} kg
                         </div>
                       </td>
@@ -276,13 +276,13 @@ export function WBPanel({ dossier, onUpdate }: Props) {
 
                 {/* Dry total */}
                 <tr className="font-medium">
-                  <td className="pt-2 text-[var(--text-muted)]">Sous-total charges sèches</td>
-                  <td className="pt-2 text-right font-mono text-[var(--text-1)]">{dryTotal.toFixed(1)} kg</td>
+                  <td className="pt-2 text-muted">Sous-total charges sèches</td>
+                  <td className="pt-2 text-right font-mono text-ink">{dryTotal.toFixed(1)} kg</td>
                 </tr>
 
                 {fuelStationNames.length === 0 && (
                   <tr>
-                    <td colSpan={2} className="pt-2 text-xs text-[var(--amber)]">
+                    <td colSpan={2} className="pt-2 text-xs text-amber">
                       Aucune station carburant — le centrage ne varie pas avec le carburant
                     </td>
                   </tr>
@@ -295,7 +295,7 @@ export function WBPanel({ dossier, onUpdate }: Props) {
         {/* Right: results + SVG */}
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <h2 className="text-sm font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+            <h2 className="text-sm font-semibold text-muted uppercase tracking-wider">
               Résultats M&amp;C
             </h2>
             <Badge variant={status.variant}>{status.label}</Badge>
@@ -304,26 +304,26 @@ export function WBPanel({ dossier, onUpdate }: Props) {
           <Card padding="sm" inset>
             <table className="w-full text-sm" data-testid="wb-results-table">
               <thead>
-                <tr className="text-xs text-[var(--text-dim)] uppercase">
+                <tr className="text-xs text-dim uppercase">
                   <th className="text-left pb-2" />
                   <th className="text-right pb-2">Masse</th>
                   <th className="text-right pb-2 pl-3">CG</th>
                   <th className="text-right pb-2 pl-3">Env.</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border)]">
+              <tbody className="divide-y divide-line">
                 {([
-                  { label: 'Sans carburant', color: 'var(--blue)', result: zfwResult },
-                  { label: 'Actuel', color: 'var(--text-1)', result: curResult },
-                  { label: 'Plein carburant', color: 'var(--green)', result: fullResult },
+                  { label: 'Sans carburant', color: 'var(--color-blue)', result: zfwResult },
+                  { label: 'Actuel', color: 'var(--color-ink)', result: curResult },
+                  { label: 'Plein carburant', color: 'var(--color-green)', result: fullResult },
                 ] as const).map(row => (
                   <tr key={row.label}>
                     <td className="py-2 flex items-center gap-1.5">
                       <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: row.color }} />
-                      <span className="text-[var(--text-2)]">{row.label}</span>
+                      <span className="text-ink-2">{row.label}</span>
                     </td>
-                    <td className="py-2 text-right font-mono text-[var(--text-1)]">{fmtKg(row.result.totalWeight)}</td>
-                    <td className="py-2 text-right font-mono text-[var(--text-1)] pl-3">{fmtCg(row.result.cg)}</td>
+                    <td className="py-2 text-right font-mono text-ink">{fmtKg(row.result.totalWeight)}</td>
+                    <td className="py-2 text-right font-mono text-ink pl-3">{fmtCg(row.result.cg)}</td>
                     <td className="py-2 text-right pl-3">
                       {row.result.inEnvelope ? <Badge variant="success">OK</Badge> : <Badge variant="error">HORS</Badge>}
                     </td>
@@ -332,7 +332,7 @@ export function WBPanel({ dossier, onUpdate }: Props) {
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={4} className="pt-3 text-xs text-[var(--text-dim)]">
+                  <td colSpan={4} className="pt-3 text-xs text-dim">
                     MTOW : {maxWeight} kg
                   </td>
                 </tr>
@@ -347,7 +347,7 @@ export function WBPanel({ dossier, onUpdate }: Props) {
           ] as const).map(({ label, result }) => (
             result.totalWeight > maxWeight ? (
               <Card key={`mtow-${label}`} padding="sm">
-                <p className="text-[var(--red)] text-sm font-medium">
+                <p className="text-red text-sm font-medium">
                   Masse {label} ({fmtKg(result.totalWeight)}) dépasse le MTOW ({maxWeight} kg)
                 </p>
               </Card>
@@ -355,7 +355,7 @@ export function WBPanel({ dossier, onUpdate }: Props) {
           ))}
           {(!zfwResult.inEnvelope || !curResult.inEnvelope || !fullResult.inEnvelope) && (
             <Card padding="sm">
-              <p className="text-[var(--red)] text-sm font-medium">
+              <p className="text-red text-sm font-medium">
                 Centrage hors de l&apos;enveloppe — revoir la répartition des charges.
               </p>
             </Card>
@@ -364,7 +364,7 @@ export function WBPanel({ dossier, onUpdate }: Props) {
       </div>
 
       <Card padding="sm">
-        <p className="text-xs text-[var(--text-dim)] uppercase tracking-wider mb-2">Enveloppe de centrage</p>
+        <p className="text-xs text-dim uppercase tracking-wider mb-2">Enveloppe de centrage</p>
         <EnvelopeSVG
           points={envelopePoints}
           zeroFuel={{ weight: zfwResult.totalWeight, cg: zfwResult.cg }}

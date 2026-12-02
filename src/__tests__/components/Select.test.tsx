@@ -32,6 +32,6 @@ describe('Select', () => {
   it('shows the error message and applies the red border token', () => {
     render(<Select label="Choix" options={options} onChange={vi.fn()} error="Requis" />)
     expect(screen.getByText('Requis')).toBeInTheDocument()
-    expect(screen.getByLabelText('Choix')).toHaveClass('border-[var(--red)]')
+    expect(screen.getByLabelText('Choix')).toHaveClass('border-red')
   })
 })

@@ -34,31 +34,31 @@ export function WindInput({ label = 'Vent', value, onChange }: WindInputProps) {
 
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">{label}</label>
-      <div className="flex items-center gap-1 px-3 py-2 rounded-md bg-[var(--bg-card)] border border-[var(--border-strong)] focus-within:border-[var(--amber)] focus-within:ring-1 focus-within:ring-[var(--amber)]">
+      <label className="text-xs font-medium text-muted uppercase tracking-wide">{label}</label>
+      <div className="flex items-center gap-1 px-3 py-2 rounded-md bg-card border border-line-strong focus-within:border-amber focus-within:ring-1 focus-within:ring-amber">
         <input
           aria-label="Direction du vent (°M)"
           type="number"
           value={dirText}
           placeholder="—"
           onChange={e => { setDirText(e.target.value); commit(e.target.value, speedText) }}
-          className="w-14 bg-transparent text-sm font-mono text-[var(--text-1)] focus:outline-none"
+          className="w-14 bg-transparent text-sm font-mono text-ink focus:outline-none"
         />
-        <span className="text-[var(--text-dim)]">/</span>
+        <span className="text-dim">/</span>
         <input
           aria-label="Force du vent (kt)"
           type="number"
           value={speedText}
           placeholder="0"
           onChange={e => { setSpeedText(e.target.value); commit(dirText, e.target.value) }}
-          className="w-14 bg-transparent text-sm font-mono text-[var(--text-1)] focus:outline-none"
+          className="w-14 bg-transparent text-sm font-mono text-ink focus:outline-none"
         />
-        <span className="text-xs text-[var(--text-dim)]">kt</span>
+        <span className="text-xs text-dim">kt</span>
         <button
           type="button"
           aria-label="Régler le vent avec le cadran"
           onClick={() => setDialOpen(true)}
-          className="ml-auto text-[var(--text-dim)] hover:text-[var(--amber)]"
+          className="ml-auto text-dim hover:text-amber"
         >
           <CompassIcon />
         </button>

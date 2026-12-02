@@ -21,7 +21,7 @@ export function DeleteIconButton({ onDelete, ariaLabel, confirmMessage, disabled
         onDelete()
       }}
       onKeyDown={e => e.stopPropagation()}
-      className={`text-[var(--text-dim)] hover:text-[var(--red)] disabled:opacity-30 px-1 ${className}`}
+      className={`text-dim hover:text-red disabled:opacity-30 px-1 ${className}`}
     >
       <TrashIcon size={size} />
     </button>

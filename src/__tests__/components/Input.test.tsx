@@ -24,6 +24,6 @@ describe('Input', () => {
 
   it('uses the card background token, not the old inset token', () => {
     render(<Input label="Distance" value="" onChange={vi.fn()} />)
-    expect(screen.getByLabelText('Distance')).toHaveClass('bg-[var(--bg-card)]')
+    expect(screen.getByLabelText('Distance')).toHaveClass('bg-card')
   })
 })

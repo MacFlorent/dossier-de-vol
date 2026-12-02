@@ -32,9 +32,9 @@ interface AppChromeProps {
 
 function StatBadge({ label, value }: { label: string; value: string }) {
   return (
-    <div className="text-center rounded-md border border-[var(--border)] bg-[var(--bg-inset)] px-3 py-1">
-      <p className="font-mono font-semibold text-sm text-[var(--text-1)]">{value}</p>
-      <p className="text-[10px] text-[var(--text-dim)] uppercase tracking-wider">{label}</p>
+    <div className="text-center rounded-md border border-line bg-inset px-3 py-1">
+      <p className="font-mono font-semibold text-sm text-ink">{value}</p>
+      <p className="text-[10px] text-dim uppercase tracking-wider">{label}</p>
     </div>
   )
 }
@@ -100,18 +100,18 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
   return (
     <header
       className="sticky top-0 z-50 flex flex-col no-print"
-      style={{ backgroundColor: 'var(--bg-chrome)', borderBottom: '1px solid var(--border)' }}
+      style={{ backgroundColor: 'var(--color-chrome)', borderBottom: '1px solid var(--color-line)' }}
     >
       {/* Thin top bar */}
-      <div className={`flex items-center gap-3 px-4 py-2 ${showDossierChrome ? 'border-b border-[var(--border)]' : ''}`}>
+      <div className={`flex items-center gap-3 px-4 py-2 ${showDossierChrome ? 'border-b border-line' : ''}`}>
         <button
           onClick={onGoHome}
-          className="text-[var(--amber)] font-semibold text-sm tracking-wide hover:opacity-80 transition-opacity"
+          className="text-amber font-semibold text-sm tracking-wide hover:opacity-80 transition-opacity"
         >
           dossier de vol
         </button>
         {!showDossierChrome && (
-          <span className="text-[var(--text-dim)] text-xs">préparation de vol VFR</span>
+          <span className="text-dim text-xs">préparation de vol VFR</span>
         )}
         <div className="ml-auto flex items-center gap-2">
           {onOpenAircraftDb && (
@@ -144,11 +144,11 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
                 onChange={e => setNameValue(e.target.value)}
                 onBlur={handleNameConfirm}
                 onKeyDown={handleNameKeyDown}
-                className="text-sm bg-transparent border-b border-[var(--amber)] text-[var(--text-2)] focus:outline-none flex-1 min-w-0"
+                className="text-sm bg-transparent border-b border-amber text-ink-2 focus:outline-none flex-1 min-w-0"
               />
             ) : (
               <span
-                className={`text-[var(--text-2)] text-sm truncate flex-1 min-w-0 ${onUpdateName ? 'cursor-pointer hover:text-[var(--text-1)]' : ''}`}
+                className={`text-ink-2 text-sm truncate flex-1 min-w-0 ${onUpdateName ? 'cursor-pointer hover:text-ink' : ''}`}
                 onClick={handleNameClick}
                 title={onUpdateName ? 'Cliquer pour renommer' : undefined}
               >
@@ -164,11 +164,11 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
                 onChange={e => setDateValue(e.target.value)}
                 onBlur={handleDateConfirm}
                 onKeyDown={handleDateKeyDown}
-                className="text-xs bg-transparent border-b border-[var(--amber)] text-[var(--text-2)] focus:outline-none shrink-0"
+                className="text-xs bg-transparent border-b border-amber text-ink-2 focus:outline-none shrink-0"
               />
             ) : (
               <span
-                className={`text-[var(--text-dim)] text-xs shrink-0 ${onUpdateDate ? 'cursor-pointer hover:text-[var(--text-1)]' : ''}`}
+                className={`text-dim text-xs shrink-0 ${onUpdateDate ? 'cursor-pointer hover:text-ink' : ''}`}
                 onClick={handleDateClick}
                 title={onUpdateDate ? 'Cliquer pour modifier' : undefined}
               >
@@ -177,10 +177,10 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
             )}
 
             <div className="flex flex-col shrink-0 leading-tight">
-              <span className="text-[var(--text-2)] text-xs">
+              <span className="text-ink-2 text-xs">
                 {dossier.aircraft.name} · {dossier.aircraft.registration}
               </span>
-              <span className="text-[var(--text-dim)] text-[10px] font-mono">
+              <span className="text-dim text-[10px] font-mono">
                 {dossier.aircraft.characteristics.regimes[0].speed} kt ·{' '}
                 {formatDuration(
                   (totalFuelCapacity(dossier.aircraft.massBalance) / dossier.aircraft.characteristics.regimes[0].fuelBurn) * 60
@@ -219,7 +219,7 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
       {!isDesktop && screen === 'dossier' && dossier && (
         <nav
           data-testid="mobile-tab-bar"
-          className="fixed left-0 right-0 bottom-0 z-50 h-16 flex bg-[var(--bg-card)] border-t border-[var(--border)] no-print"
+          className="fixed left-0 right-0 bottom-0 z-50 h-16 flex bg-card border-t border-line no-print"
         >
           {DOSSIER_TABS.map(t => (
             <button
@@ -227,10 +227,10 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
               data-tab={t.key}
               onClick={() => onSetTab(t.key)}
               className={`flex-1 flex flex-col items-center justify-center gap-1 text-xs ${
-                t.key === dossierTab ? 'text-[var(--amber)] font-semibold' : 'text-[var(--text-muted)]'
+                t.key === dossierTab ? 'text-amber font-semibold' : 'text-muted'
               }`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${t.key === dossierTab ? 'bg-[var(--amber)]' : 'bg-transparent'}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${t.key === dossierTab ? 'bg-amber' : 'bg-transparent'}`} />
               {t.label}
             </button>
           ))}

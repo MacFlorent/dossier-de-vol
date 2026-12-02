@@ -72,7 +72,7 @@ export function App() {
   }, [state.dossier])
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--bg-app)' }}>
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--color-app)' }}>
       <AppChrome
         screen={state.screen}
         dossier={state.dossier}

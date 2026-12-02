@@ -80,14 +80,14 @@ function AddAerodromeModal({ onAdd, onClose }: AddAerodromeModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
-      <div className="bg-[var(--bg-card)] rounded-lg p-4 w-80 shadow-xl" onClick={e => e.stopPropagation()}>
-        <h3 className="text-sm font-semibold text-[var(--text-1)] mb-3">Ajouter un aérodrome</h3>
+      <div className="bg-card rounded-lg p-4 w-80 shadow-xl" onClick={e => e.stopPropagation()}>
+        <h3 className="text-sm font-semibold text-ink mb-3">Ajouter un aérodrome</h3>
         <div className="flex gap-1 mb-3">
           {ROLE_CYCLE.map(r => (
             <button key={r} onClick={() => setRole(r)}
               className={`flex-1 px-2 py-1 text-xs rounded border transition-colors ${
-                role === r ? 'border-[var(--amber)] text-[var(--amber)] bg-[var(--amber)]/10'
-                           : 'border-[var(--border)] text-[var(--text-muted)]'
+                role === r ? 'border-amber text-amber bg-amber/10'
+                           : 'border-line text-muted'
               }`}>
               {ROLE_LABELS[r]}
             </button>
@@ -97,15 +97,15 @@ function AddAerodromeModal({ onAdd, onClose }: AddAerodromeModalProps) {
           <>
             <input autoFocus value={query} onChange={e => setQuery(e.target.value)}
               placeholder="ICAO ou nom..."
-              className="w-full text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none mb-2" />
+              className="w-full text-sm bg-card border border-line rounded px-3 py-1.5 text-ink focus:border-amber focus:outline-none mb-2" />
             {suggestions.map(a => (
               <button key={a.icao} onClick={() => submit(a.icao)}
-                className="w-full text-left px-3 py-1.5 text-sm hover:bg-[var(--bg-inset)] rounded flex gap-2">
-                <span className="font-mono text-[var(--amber)]">{a.icao}</span>
-                <span className="text-[var(--text-2)] truncate">{a.name}</span>
+                className="w-full text-left px-3 py-1.5 text-sm hover:bg-inset rounded flex gap-2">
+                <span className="font-mono text-amber">{a.icao}</span>
+                <span className="text-ink-2 truncate">{a.name}</span>
               </button>
             ))}
-            <button onClick={() => setFreeMode(true)} className="mt-2 text-xs text-[var(--text-dim)] underline">
+            <button onClick={() => setFreeMode(true)} className="mt-2 text-xs text-dim underline">
               Identifiant libre
             </button>
           </>
@@ -113,7 +113,7 @@ function AddAerodromeModal({ onAdd, onClose }: AddAerodromeModalProps) {
           <>
             <input autoFocus value={identifier} onChange={e => setIdentifier(e.target.value.toUpperCase())}
               placeholder="Identifiant (ex: LFXX)"
-              className="w-full text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none mb-2" />
+              className="w-full text-sm bg-card border border-line rounded px-3 py-1.5 text-ink focus:border-amber focus:outline-none mb-2" />
             <div className="flex gap-2">
               <Button size="sm" onClick={() => submit()}>Ajouter</Button>
               <Button variant="ghost" size="sm" onClick={() => setFreeMode(false)}>Retour</Button>
@@ -183,7 +183,7 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
       <button
         type="button"
         onClick={() => setShowMap(true)}
-        className="flex items-center justify-between mx-4 mt-3 px-3.5 py-2.5 rounded-md bg-[var(--bg-inset)] border border-[var(--border)] text-[var(--amber)] text-sm font-semibold"
+        className="flex items-center justify-between mx-4 mt-3 px-3.5 py-2.5 rounded-md bg-inset border border-line text-amber text-sm font-semibold"
       >
         <span className="flex items-center gap-2"><MapPinIcon /> Voir la carte</span>
         <span className="font-mono">{totalDistNm} nm</span>
@@ -212,11 +212,11 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
         {/* Aérodromes */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs text-[var(--text-dim)] uppercase tracking-wider">Aérodromes</p>
+            <p className="text-xs text-dim uppercase tracking-wider">Aérodromes</p>
             <Button variant="ghost" size="sm" onClick={() => setShowAddAero(true)}>+ Aérodrome</Button>
           </div>
           {branch.aerodromes.length === 0 && (
-            <p className="text-[var(--text-muted)] text-sm text-center py-2">Aucun aérodrome</p>
+            <p className="text-muted text-sm text-center py-2">Aucun aérodrome</p>
           )}
           {resolved.map(({ a, aero }) => (
             <Card key={a.id} padding="sm" className="mb-2">
@@ -226,9 +226,9 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
                   onClick={() => cycleAerodromeRole(a.id)}>
                   {ROLE_LABELS[a.role]}
                 </Badge>
-                <span className="font-mono text-[var(--amber)] text-sm">{a.identifier}</span>
-                <span className="flex-1 text-sm text-[var(--text-2)] truncate">
-                  {aero ? aero.name : <span className="text-[var(--text-dim)]">custom</span>}
+                <span className="font-mono text-amber text-sm">{a.identifier}</span>
+                <span className="flex-1 text-sm text-ink-2 truncate">
+                  {aero ? aero.name : <span className="text-dim">custom</span>}
                 </span>
                 <DeleteIconButton ariaLabel="Supprimer aérodrome" onDelete={() => removeAerodrome(a.id)} />
               </div>
@@ -241,7 +241,7 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
           <SegmentsSection branch={branch} tas={speedKt} onChange={onChange} connectToAlternate={!!alternateSegment} />
           {alternateSegment && (
             <div className="flex gap-2.5">
-              <TimelineDot color="var(--amber)" connected={false} />
+              <TimelineDot color="var(--color-amber)" connected={false} />
               <div className="flex-1 mb-2">
                 <SegmentCard
                   segment={alternateSegment} tas={speedKt}
@@ -257,10 +257,10 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
 
         {/* Notes */}
         <div>
-          <label className="text-xs text-[var(--text-dim)] uppercase tracking-wider block mb-1">Notes</label>
+          <label className="text-xs text-dim uppercase tracking-wider block mb-1">Notes</label>
           <textarea value={branch.notes} onChange={e => onChange({ ...branch, notes: e.target.value })}
             rows={3} placeholder="Commentaires libres sur ce tronçon..."
-            className="w-full text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-3 py-2 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none resize-none" />
+            className="w-full text-sm bg-card border border-line rounded px-3 py-2 text-ink focus:border-amber focus:outline-none resize-none" />
         </div>
       </div>
 

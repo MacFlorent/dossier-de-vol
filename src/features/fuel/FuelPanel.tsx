@@ -57,13 +57,13 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
   const statusLabel = hasNegativeGs ? 'INVALIDE' : insufficient ? 'INSUFFISANT' : tight ? 'ATTENTION' : 'OK'
 
   const sectionHeader = (label: string) => (
-    <h2 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-3">{label}</h2>
+    <h2 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">{label}</h2>
   )
 
   const subtotalRow = (label: string, value: string) => (
-    <div className="flex justify-between items-center py-1.5 border-t border-[var(--border)] mt-2">
-      <span className="text-sm font-medium text-[var(--text-2)]">{label}</span>
-      <span className="font-mono text-sm font-semibold text-[var(--text-1)]">{value}</span>
+    <div className="flex justify-between items-center py-1.5 border-t border-line mt-2">
+      <span className="text-sm font-medium text-ink-2">{label}</span>
+      <span className="font-mono text-sm font-semibold text-ink">{value}</span>
     </div>
   )
 
@@ -85,35 +85,35 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
         {sectionHeader('Autonomie requise')}
         <dl className="space-y-2">
           <div className="flex justify-between text-sm">
-            <dt className="text-[var(--text-muted)]">Distance totale</dt>
-            <dd className="font-mono text-[var(--text-2)]">{result.totalDistanceNm} nm</dd>
+            <dt className="text-muted">Distance totale</dt>
+            <dd className="font-mono text-ink-2">{result.totalDistanceNm} nm</dd>
           </div>
           <div className="flex justify-between text-sm">
-            <dt className="text-[var(--text-muted)]">Temps de vol brut</dt>
-            <dd className="font-mono text-[var(--text-2)]">{formatDuration(result.rawFlightTimeMin)}</dd>
+            <dt className="text-muted">Temps de vol brut</dt>
+            <dd className="font-mono text-ink-2">{formatDuration(result.rawFlightTimeMin)}</dd>
           </div>
           <div className="flex justify-between text-sm">
-            <dt className="text-[var(--text-muted)]">Temps de vol réel</dt>
-            <dd className="font-mono text-[var(--text-2)]">{formatDuration(result.totalFlightTimeMin)}</dd>
+            <dt className="text-muted">Temps de vol réel</dt>
+            <dd className="font-mono text-ink-2">{formatDuration(result.totalFlightTimeMin)}</dd>
           </div>
-          <div className="flex justify-between items-baseline border-t border-[var(--border)] pt-2">
-            <dt className="text-[var(--text-2)]">Autonomie requise</dt>
-            <dd className="font-mono text-xl font-bold text-[var(--text-1)]">
+          <div className="flex justify-between items-baseline border-t border-line pt-2">
+            <dt className="text-ink-2">Autonomie requise</dt>
+            <dd className="font-mono text-xl font-bold text-ink">
               {formatDuration(result.requiredEnduranceMin)}
             </dd>
           </div>
           <div className="flex justify-between items-baseline">
-            <dt className="text-[var(--text-2)]">Essence requise</dt>
-            <dd className="font-mono text-xl font-bold text-[var(--text-1)]">
+            <dt className="text-ink-2">Essence requise</dt>
+            <dd className="font-mono text-xl font-bold text-ink">
               {result.requiredFuelL.toFixed(1)} L
-              <span className="text-sm font-normal text-[var(--text-dim)] ml-2">
+              <span className="text-sm font-normal text-dim ml-2">
                 / {result.requiredFuelKg.toFixed(1)} kg
               </span>
             </dd>
           </div>
-          <div className="flex justify-between items-center border-t border-[var(--border)] pt-2 text-sm">
-            <dt className="text-[var(--text-muted)]">Capacité</dt>
-            <dd className="font-mono text-[var(--text-2)]">{fuelCapacity} L</dd>
+          <div className="flex justify-between items-center border-t border-line pt-2 text-sm">
+            <dt className="text-muted">Capacité</dt>
+            <dd className="font-mono text-ink-2">{fuelCapacity} L</dd>
           </div>
         </dl>
         <div className="mt-3">
@@ -124,9 +124,9 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
       {/* Bloc 1 — Appareil */}
       <Card padding="md" inset>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Appareil</h2>
+          <h2 className="text-xs font-semibold text-muted uppercase tracking-wider">Appareil</h2>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-[var(--text-1)]">{aircraft.name}</span>
+            <span className="text-sm font-medium text-ink">{aircraft.name}</span>
             {onChangeAircraft && (
               <Button variant="ghost" size="sm" onClick={() => setShowChangeModal(true)}>Changer</Button>
             )}
@@ -141,8 +141,8 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
             ['Autonomie max', formatDuration((fuelCapacity / regime.fuelBurn) * 60)],
           ] as [string, string][]).map(([label, value]) => (
             <div key={label} className="flex justify-between">
-              <dt className="text-[var(--text-muted)]">{label}</dt>
-              <dd className="font-mono text-[var(--text-2)]">{value}</dd>
+              <dt className="text-muted">{label}</dt>
+              <dd className="font-mono text-ink-2">{value}</dd>
             </div>
           ))}
         </dl>
@@ -171,16 +171,16 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
           <Input label="Intégration att. (min)" type="number" value={fi.landingMin}
             onChange={e => update({ landingMin: Number(e.target.value) })} />
         </div>
-        <p className="text-xs text-[var(--text-dim)] uppercase tracking-wider mb-2">Phases supplémentaires</p>
+        <p className="text-xs text-dim uppercase tracking-wider mb-2">Phases supplémentaires</p>
         {fi.extras.map(extra => (
           <div key={extra.id} className="flex gap-2 items-center mb-2">
             <input type="text" value={extra.label} placeholder="Évolutions, attente..."
               onChange={e => updateExtra(extra.id, { label: e.target.value })}
-              className="flex-1 text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none" />
+              className="flex-1 text-sm bg-card border border-line rounded px-2 py-1 text-ink focus:border-amber focus:outline-none" />
             <input type="number" value={extra.durationMin}
               onChange={e => updateExtra(extra.id, { durationMin: Number(e.target.value) })}
-              className="w-16 text-right font-mono text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none" />
-            <span className="text-xs text-[var(--text-dim)]">min</span>
+              className="w-16 text-right font-mono text-sm bg-card border border-line rounded px-2 py-1 text-ink focus:border-amber focus:outline-none" />
+            <span className="text-xs text-dim">min</span>
             <DeleteIconButton ariaLabel="Supprimer phase supplémentaire" onDelete={() => removeExtra(extra.id)} />
           </div>
         ))}
@@ -194,7 +194,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
         <Card padding="md">
           {sectionHeader('Déroutement planifié')}
           <div className="flex gap-2.5 mb-4">
-            <TimelineDot color="var(--amber)" connected={false} />
+            <TimelineDot color="var(--color-amber)" connected={false} />
             <div className="flex-1">
               <SegmentCard
                 segment={alternateSegment} tas={regime.speed}
@@ -222,8 +222,8 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
             <button key={mode} onClick={() => update({ reserveMode: mode })}
               className={`flex-1 py-2 text-sm rounded border transition-colors ${
                 fi.reserveMode === mode
-                  ? 'border-[var(--amber)] text-[var(--amber)] bg-[var(--amber)]/10'
-                  : 'border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-1)]'
+                  ? 'border-amber text-amber bg-amber/10'
+                  : 'border-line text-muted hover:text-ink'
               }`}>
               {mode === 'day' ? 'Jour (30 min)' : 'Nuit (45 min)'}
             </button>
