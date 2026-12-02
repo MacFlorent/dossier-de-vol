@@ -4,7 +4,7 @@ Ce document décrit comment le code est organisé et pourquoi. Chaque règle est
 
 Il est écrit pour être repris tel quel dans un autre projet React + Vite + TypeScript (par exemple `heure-de-vol`). Les noms propres au métier (avion, dossier, aérodrome) n'apparaissent que comme exemples.
 
-Certaines parties décrivent la **cible** de la refonte en cours, pas encore l'état du code. Elles sont signalées par « *cible ; mise en place en cours* ».
+Ce document décrit la **cible** de la refonte en cours. Trois parties ne sont pas encore appliquées dans le code : les repositories et les hooks `features/<x>/queries.ts` (section 3 ; le stockage passe encore par `src/lib/storage.ts`), les factories de types par domaine (section 2 ; les types sont encore dans `src/types/index.ts`), et le passage des écrans de `src/screens/` vers `src/features/` (section 1). Le reste décrit l'état actuel du code.
 
 ## Sommaire
 
@@ -129,9 +129,13 @@ if (aircraft.emptyWeightKg === undefined) {
 
 ### Imports directs, pas de barrel
 
-On importe le fichier précis : `import { Aircraft } from '@/types/aircraft'`. Pas de fichier `index.ts` qui réexporte tout (« barrel »).
+On importe le fichier précis : `import { Aircraft } from '@/types/aircraft'`. Pas de fichier `index.ts` qui réexporte tout (« barrel »). La règle vaut sans exception pour les types et les features.
 
 *Pourquoi :* un barrel crée facilement des imports circulaires (A importe l'index, qui importe B, qui importe l'index…), masque la provenance réelle d'un type et peut alourdir le chargement. Un import direct dit exactement d'où vient le code.
+
+**Seule exception : le point d'entrée d'un module d'infrastructure qui détient un singleton.** `lib/database/index.ts` crée l'instance unique `ddvDatabase` (et, plus tard, les repositories singletons) et réexporte `DdvDatabase`. Le reste de l'app importe la base depuis `@/lib/database`, jamais depuis `database.ts` ou un repository directement.
+
+*Pourquoi cette exception :* un singleton doit être créé en un seul endroit. Si chaque appelant importait la classe et l'instanciait, ou si le singleton vivait à côté de la classe, les tests ne pourraient plus créer une `DdvDatabase` isolée (nom de base unique) sans ouvrir aussi la base réelle. Ce fichier est un point d'entrée explicite, court et sans `export *`, pas un barrel qui réexporte tout un dossier.
 
 ---
 
@@ -145,7 +149,7 @@ composant  →  hook TanStack Query (features/<x>/queries.ts)  →  repository (
 
 - **Repositories** dans `lib/database/` : un par entité, API **asynchrone** (`list`, `get`, `save`, `delete`, …), exportés comme singleton. Le schéma et l'ouverture de la base (via `idb`) sont dans `schema.ts` et `database.ts`.
 - **Versions et migrations** : le schéma évolue par migrations dans `lib/database/migrations.ts`. `MIGRATIONS[i]` fait passer la base de la version `i` à `i + 1` ; la version de la base est `MIGRATIONS.length`. À l'ouverture, `DdvDatabase` n'exécute que les migrations manquantes. On n'ouvre la base qu'au premier accès à `ddvDatabase.db` (ouverture paresseuse). Ne jamais modifier une migration déjà publiée : on en ajoute une.
-- **Ajouter un store** : (1) déclarer le store dans `DdvSchema` (`schema.ts`) ; (2) ajouter une migration à la fin de `MIGRATIONS` qui le crée (`db.createObjectStore(...)`) ; (3) écrire le repository dans `lib/database/` à partir de `ddvDatabase.db` ; (4) l'exposer depuis `index.ts` ; (5) tester avec une base de nom unique (`fake-indexeddb` est chargé dans `setup.ts`).
+- **Ajouter un store** : (1) déclarer le store dans `DdvSchema` (`schema.ts`) ; (2) ajouter une migration à la fin de `MIGRATIONS` qui le crée (`db.createObjectStore(...)`) ; (3) écrire le repository dans `lib/database/` à partir de `ddvDatabase.db` ; (4) créer son singleton dans `lib/database/index.ts`, le point d'entrée du module (exception à la règle « pas de barrel », section 2) ; (5) tester avec une base de nom unique (`fake-indexeddb` est chargé dans `setup.ts`).
 - **Hooks de requête** dans `features/<x>/queries.ts` : `useAircraftList()`, `useSaveAircraft()`, … Ils appellent le repository et invalident le cache après une mutation.
 - **Un composant n'accède jamais directement à la base.**
 
@@ -189,6 +193,7 @@ export function useSaveAircraft() {
 | `/dossier/:id/:tab` | `DossierRoute` ; `tab` ∈ `branches`, `fuel`, `wb`, `perf`, sinon redirige vers `branches` ; dossier absent → « Dossier introuvable » |
 | `*` | redirige vers `/` |
 
+- Toutes ces routes sont enfants d'une route racine sans chemin, qui ne sert qu'à faire remonter les erreurs de rendu à l'`ErrorBoundary` de l'app (section 5).
 - Les cinq premières routes sont des enfants de `AppLayout` (en-tête `AppChrome` + `<main>` + `<Outlet />`). `DossierRoute` rend son propre `AppChrome` avec le dossier ouvert ; il charge le dossier par son id et l'enregistre à chaque modification. Le chargement passera par TanStack Query avec la migration du stockage.
 - Pas de route d'impression : l'impression reste celle du dossier (CSS `print-only`).
 - En test, un écran qui utilise les hooks du routeur se rend dans un routeur mémoire (`renderWithRouter` de `src/__tests__/renderWithRouter.tsx`, ou `createMemoryRouter(routes)` pour tester les routes elles-mêmes).
@@ -206,7 +211,7 @@ export function useSaveAircraft() {
 
 **Centralisées par défaut.** Les erreurs remontent et sont traitées en un seul endroit : un gestionnaire unique alimenté par trois sources.
 
-1. L'`ErrorBoundary` racine : erreurs levées pendant le rendu d'un composant.
+1. L'`ErrorBoundary` racine : erreurs levées pendant le rendu d'un composant, y compris dans une route. Le routeur de données de React Router entoure chaque route de sa propre frontière d'erreur et afficherait sa page d'erreur par défaut (en anglais, sans passer par `reportError`). Toutes les routes sont donc enfants d'une **route racine sans chemin** (`src/app/routes.tsx`) dont l'`ErrorBoundary` est `RethrowRouteError` (`src/app/routeElements.tsx`) : il relance l'erreur reçue (`throw useRouteError()`), qui remonte ainsi jusqu'à l'`ErrorBoundary` de l'app (`src/main.tsx`). Le bouton « Retour à l'accueil » remet le hash à `#/` et réinitialise la frontière : `App` est remonté et crée un routeur neuf sur `#/`.
 2. Les `onError` globaux du `QueryCache` et du `MutationCache` de TanStack Query : erreurs de lecture ou d'écriture des données.
 3. Les écouteurs `window` `error` et `unhandledrejection` : tout le reste (callbacks, promesses oubliées).
 
@@ -303,7 +308,7 @@ Un fichier déplacé = son test déplacé au même chemin relatif.
 
 ### Ce que vérifie la CI
 
-À chaque push et pull request (`.github/workflows/ci.yml`, job `ci`) : installation (`npm ci`), lint, vérification des types (`npm run typecheck`), tests, build, et `npm audit --audit-level=high`. La branche principale est protégée : impossible de merger si la CI échoue.
+À chaque pull request et à chaque push sur la branche principale (`.github/workflows/ci.yml`, job `ci`) : installation (`npm ci`), lint, vérification des types (`npm run typecheck`), tests, build, et `npm audit --audit-level=high`. La branche principale est protégée : impossible de merger si la CI échoue. Les autres branches ne sont pas vérifiées au push : leur pull request le fait (déclencher aussi sur leurs push lancerait la CI deux fois).
 
 *Pourquoi :* chaque étape doit laisser le projet au vert. La CI le vérifie sur une machine propre, sans dépendre de ce qui traîne sur le poste du développeur. L'audit en CI empêche d'introduire une dépendance avec une vulnérabilité haute ou critique.
 
