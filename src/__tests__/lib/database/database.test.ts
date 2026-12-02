@@ -5,7 +5,7 @@ import { logger } from '@/utils/logger'
 
 const opened: DdvDatabase[] = []
 
-function create(options: ConstructorParameters<typeof DdvDatabase>[0] = {}, name = crypto.randomUUID()) {
+function create(options: ConstructorParameters<typeof DdvDatabase>[0] = {}, name: string = crypto.randomUUID()) {
   const database = new DdvDatabase({ name, ...options })
   opened.push(database)
   return database
