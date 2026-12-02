@@ -67,7 +67,7 @@ describe('App — dossier autosave', () => {
     expect(updated?.name).toBe('Nouveau nom')
   })
 
-  it('does not delete the dossier from localStorage when navigating back to Accueil (GO_HOME)', async () => {
+  it('keeps the dossier in localStorage when going back to the home screen', async () => {
     saveAircraft(makeAircraft())
     render(<App />)
     await userEvent.click(screen.getByRole('button', { name: '+ Nouveau dossier' }))
@@ -81,7 +81,7 @@ describe('App — dossier autosave', () => {
     expect(listDossiers()).toHaveLength(1)
   })
 
-  it('autosaves a dossier opened via the file-open path in HomeScreen (handleOpenFile)', async () => {
+  it('saves a dossier loaded from a JSON file on the home screen', async () => {
     saveAircraft(makeAircraft())
     const dossier = {
       id: 'file-dossier-1',
