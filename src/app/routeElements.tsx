@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Navigate, useParams, useSearchParams } from 'react-router'
+import { Navigate, useParams, useRouteError, useSearchParams } from 'react-router'
 import { duplicateAircraft, getAircraft } from '@/lib/storage'
 import { AircraftEditorScreen } from '@/screens/AircraftEditorScreen'
 
@@ -29,4 +29,9 @@ export function EditAircraftRoute() {
 export function DossierIndexRedirect() {
   const { id = '' } = useParams()
   return <Navigate to={`/dossier/${id}/branches`} replace />
+}
+
+/** Root route error boundary: hands route render errors over to the app `ErrorBoundary`. */
+export function RethrowRouteError(): never {
+  throw useRouteError()
 }
