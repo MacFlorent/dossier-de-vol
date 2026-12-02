@@ -271,37 +271,25 @@ Un fichier déplacé = son test déplacé au même chemin relatif.
 
 ### Ce que vérifie la CI
 
-*Cible ; mise en place en cours.*
+À chaque push et pull request (`.github/workflows/ci.yml`, job `ci`) : installation (`npm ci`), lint, vérification des types (`npm run typecheck`), tests, build, et `npm audit --audit-level=high`. La branche principale est protégée : impossible de merger si la CI échoue.
 
-À chaque push et pull request (`.github/workflows/ci.yml`) : installation, lint, vérification des types, tests, build, et `npm audit --audit-level=high`. La branche principale est protégée : impossible de merger si la CI échoue.
-
-*Pourquoi :* chaque étape doit laisser le projet au vert. La CI le vérifie sur une machine propre, sans dépendre de ce qui traîne sur le poste du développeur.
+*Pourquoi :* chaque étape doit laisser le projet au vert. La CI le vérifie sur une machine propre, sans dépendre de ce qui traîne sur le poste du développeur. L'audit en CI empêche d'introduire une dépendance avec une vulnérabilité haute ou critique.
 
 ### Déploiement
 
-*Cible ; mise en place en cours.*
-
-À chaque merge sur la branche principale, build et publication sur GitHub Pages (`.github/workflows/deploy.yml`). Le `base` de Vite et le `scope`/`start_url` du manifeste PWA sont alignés sur le sous-chemin du dépôt (ex. `/dossier-de-vol/`). Pas de préversions.
+À chaque merge sur la branche principale (ou lancement manuel), `.github/workflows/deploy.yml` construit l'app et la publie sur GitHub Pages. Le `base` de Vite (build uniquement ; le serveur de dev et les tests restent sur `/`) et le `scope`/`start_url` du manifeste PWA sont alignés sur le sous-chemin du dépôt (ex. `/dossier-de-vol/`). Pas de préversions.
 
 ### Dependabot
 
-*Cible ; mise en place en cours.*
-
-`.github/dependabot.yml` surveille les dépendances npm et les actions GitHub, avec alertes de sécurité. Les mises à jour mineures sont groupées en une PR hebdomadaire ; chaque version majeure arrive dans sa propre PR, validée par la CI avant merge.
+`.github/dependabot.yml` surveille chaque semaine les dépendances npm et les actions GitHub, avec alertes de sécurité. Les mises à jour mineures et correctifs sont groupés en une PR ; chaque version majeure arrive dans sa propre PR, validée par la CI avant merge.
 
 *Pourquoi :* une majeure peut casser l'API ; la traiter seule permet de savoir quoi corriger. Les mineures, rarement cassantes, n'ont pas besoin d'une PR chacune.
 
 ### Version de Node fixée
 
-Node 26, fixé dans `.nvmrc` (lu par `nvm use` et par la CI) et dans `engines` de `package.json`. `@types/node` suit la même version majeure.
+La version de Node est fixée dans `.nvmrc` (lu par `nvm use` et par la CI) et dans `engines` de `package.json`. `@types/node` suit la même version majeure.
 
 *Pourquoi :* tout le monde (poste local, CI) compile et teste avec le même Node.
-
-### Versions et exceptions connues (au 2026-12-02)
-
-- Vitest 5, jsdom 31, `@testing-library/jest-dom` 8 (importé via `@testing-library/jest-dom/vitest`), vite-plugin-pwa 2, `@types/node` 26.
-- **TypeScript reste en 6.0.x** : TypeScript 7 non pris en charge par typescript-eslint au 2026-12 (plage de dépendance `<6.1.0`). À revoir quand typescript-eslint l'acceptera.
-- **`npm audit`** : aucune vulnérabilité haute ou critique. 4 vulnérabilités modérées acceptées, dans la chaîne vite-plugin-pwa → workbox-build → glob/minimatch : elles ne servent qu'au build, pas dans l'app livrée. À reprendre quand workbox publiera une mise à jour.
 
 ### Désactivations de règles ESLint
 
@@ -311,7 +299,7 @@ Une désactivation est **ciblée, sur une seule ligne, avec sa raison** :
 // eslint-disable-next-line react-hooks/set-state-in-effect -- TODO(refactor): resync from controlled value; needs key-based reset
 ```
 
-Jamais de `/* eslint-disable */` sur un fichier entier. Les désactivations marquées `TODO(refactor)` (règles React Compiler des hooks) sont temporaires et disparaissent lors de la migration de la fonctionnalité concernée.
+Jamais de `/* eslint-disable */` sur un fichier entier.
 
 *Pourquoi :* une règle désactivée sans raison ne sera jamais réactivée ; la raison dit à quelle condition on peut la retirer.
 

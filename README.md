@@ -18,7 +18,7 @@ Les données restent dans le navigateur (aucun serveur).
 - Node.js 26 (version fixée dans `.nvmrc`) :
 
   ```bash
-  nvm use
+  nvm use 26   # nvm-windows ne lit pas .nvmrc ; avec nvm sous Unix, `nvm use` suffit
   ```
 
 ## Installation
@@ -36,6 +36,7 @@ npm run dev
 | `npm run build` | vérification des types puis build de production (`dist/`) |
 | `npm run preview` | sert le build de production en local |
 | `npm run lint` | ESLint |
+| `npm run typecheck` | vérification des types (`tsc -b`) |
 | `npm test` | tests Vitest (mode watch) |
 | `npm run coverage` | tests avec couverture |
 | `npm run build:aerodromes` | régénère `resources/aerodromes.json` depuis OurAirports |
