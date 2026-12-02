@@ -106,6 +106,18 @@ describe('routes', () => {
     expect(screen.getByRole('button', { name: '+ Nouveau dossier' })).toBeInTheDocument()
   })
 
+  it('does not add a history entry when the active tab is clicked again', async () => {
+    saveDossier(makeDossier())
+    const router = renderAt(['/', '/dossier/d-1/branches'])
+    await userEvent.click(tabButton('Carbu'))
+    await userEvent.click(tabButton('Carbu'))
+    expect(router.state.location.pathname).toBe('/dossier/d-1/fuel')
+
+    await act(() => router.navigate(-1))
+    expect(router.state.location.pathname).toBe('/dossier/d-1/branches')
+    expect(tabButton('Vols')).toHaveClass('bg-amber')
+  })
+
   it('persists a rename made in the header', async () => {
     saveDossier(makeDossier())
     renderAt(['/dossier/d-1/branches'])

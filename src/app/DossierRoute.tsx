@@ -49,7 +49,8 @@ export function DossierRoute() {
         screen="dossier"
         dossier={dossier}
         dossierTab={tab}
-        onSetTab={(t) => navigate(`/dossier/${id}/${t}`)}
+        // Re-clicking the active tab replaces the entry: one Back leaves the tab.
+        onSetTab={(t) => navigate(`/dossier/${id}/${t}`, { replace: t === tab })}
         {...chromeNav}
         onDownload={() => downloadDossier(dossier)}
         onUpdateName={(name) => onUpdate({ ...dossier, name, updatedAt: new Date().toISOString() })}
