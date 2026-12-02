@@ -172,10 +172,24 @@ export function useSaveAircraft() {
 
 ## 4. Navigation
 
-*Cible ; mise en place en cours.*
+- **React Router 7**, avec `createHashRouter` (`src/App.tsx`) : les adresses ont la forme `…/#/aircraft/123`.
+- **L'URL porte l'état de navigation** : l'écran affiché, l'objet ouvert (par son id) et l'onglet actif viennent de l'URL. Un écran navigue avec `useNavigate()` ; il ne remonte pas de callback de navigation à un parent.
+- La table des routes est dans `src/app/routes.tsx` :
 
-- **React Router**, avec `HashRouter` : les adresses ont la forme `…/#/aircraft/123`.
-- **L'URL porte l'état de navigation** : l'écran affiché, l'objet ouvert (par son id) et l'onglet actif viennent de l'URL (`/dossier/:id/:tab`). L'objet est ensuite chargé par son id via TanStack Query.
+| Chemin | Écran |
+|---|---|
+| `/` | `HomeScreen` (accueil, liste des dossiers) |
+| `/aircraft` | `AircraftScreen` (flotte) |
+| `/aircraft/new` | `AircraftEditorScreen` en création ; `?duplicate=<id>` le pré-remplit avec une copie de l'avion `<id>` |
+| `/aircraft/:id` | `AircraftEditorScreen` en édition |
+| `/aerodromes` | `AerodromeScreen` |
+| `/dossier/:id` | redirige vers `/dossier/:id/branches` |
+| `/dossier/:id/:tab` | `DossierRoute` ; `tab` ∈ `branches`, `fuel`, `wb`, `perf`, sinon redirige vers `branches` ; dossier absent → « Dossier introuvable » |
+| `*` | redirige vers `/` |
+
+- Les cinq premières routes sont des enfants de `AppLayout` (en-tête `AppChrome` + `<main>` + `<Outlet />`). `DossierRoute` rend son propre `AppChrome` avec le dossier ouvert ; il charge le dossier par son id et l'enregistre à chaque modification. Le chargement passera par TanStack Query avec la migration du stockage.
+- Pas de route d'impression : l'impression reste celle du dossier (CSS `print-only`).
+- En test, un écran qui utilise les hooks du routeur se rend dans un routeur mémoire (`renderWithRouter` de `src/__tests__/renderWithRouter.tsx`, ou `createMemoryRouter(routes)` pour tester les routes elles-mêmes).
 
 *Pourquoi :*
 

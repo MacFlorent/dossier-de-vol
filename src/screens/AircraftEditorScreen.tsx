@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useMemo } from 'react'
+import { useNavigate } from 'react-router'
 import type { Aircraft, WeightStation, PerformanceTable, CruiseRegime } from '../types'
 import { getAircraft, saveAircraft } from '../lib/storage'
 import { TEMPLATES, createFromTemplate } from '../lib/templates'
@@ -13,8 +14,6 @@ import { totalFuelCapacity } from '../lib/aviation/wbCalc'
 interface Props {
   editingAircraftId: string | null
   prefillAircraft?: Aircraft
-  onSave: () => void
-  onCancel: () => void
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -149,7 +148,9 @@ function PerfTablePreview({ json }: { json: string }) {
 
 // ── AircraftEditorScreen ──────────────────────────────────────────────────────
 
-export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSave, onCancel }: Props) {
+export function AircraftEditorScreen({ editingAircraftId, prefillAircraft }: Props) {
+  const navigate = useNavigate()
+  const backToFleet = useCallback(() => navigate('/aircraft'), [navigate])
   const isNew = editingAircraftId === null
   const isDuplicate = prefillAircraft !== undefined && editingAircraftId === null
 
@@ -239,14 +240,14 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
       performance: { toTable, ldgTable },
     }
     saveAircraft(aircraft)
-    onSave()
+    backToFleet()
   }, [
     editingAircraftId,
     name, registration, sdReference,
     regimes,
     emptyWeight, emptyArm, stations, envelopeJson,
     toTableJson, ldgTableJson,
-    onSave,
+    backToFleet,
   ])
 
   const addRegime = useCallback(() => {
@@ -557,7 +558,7 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
         </Card>
 
         <div className="flex gap-3 justify-end pb-8">
-          <Button variant="ghost" onClick={onCancel}>Annuler</Button>
+          <Button variant="ghost" onClick={backToFleet}>Annuler</Button>
           <Button
             variant="primary"
             onClick={handleSave}

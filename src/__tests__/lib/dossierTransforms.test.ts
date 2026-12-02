@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { applyAircraftChange } from '../../lib/dossierTransforms'
+import { applyAircraftChange, createNewDossier } from '../../lib/dossierTransforms'
+import { DEFAULT_FUEL_INPUTS } from '../../lib/aviation/fuelCalc'
 import type { FlightDossier, Aircraft, FlightSegment } from '../../types'
 
 const defaultSegment: FlightSegment = {
@@ -81,5 +82,36 @@ describe('applyAircraftChange', () => {
 
   it('updates updatedAt', () => {
     expect(applyAircraftChange(baseDossier, newAircraft).updatedAt).not.toBe(baseDossier.updatedAt)
+  })
+})
+
+describe('createNewDossier', () => {
+  const twoStationAircraft: Aircraft = {
+    ...newAircraft,
+    massBalance: {
+      ...newAircraft.massBalance,
+      stations: [
+        { name: 'Pilote', arm: 300, kind: 'dry', capacityL: 0 },
+        { name: 'Bagages', arm: 500, kind: 'dry', capacityL: 0 },
+      ],
+    },
+  }
+  const now = new Date('2026-12-02T10:00:00Z')
+
+  it('builds a fresh dossier from the aircraft at the given date', () => {
+    const result = createNewDossier(twoStationAircraft, now)
+    expect(result.date).toBe('2026-12-02')
+    expect(result.name).toBe('DR42 2026-12-02')
+    expect(result.branches).toHaveLength(1)
+    const [branch] = result.branches
+    expect(branch.label).toBe('Aller')
+    expect(branch.segments).toHaveLength(1)
+    expect(branch.segments[0].role).toBe('ENROUTE')
+    expect(result.fuelInputs[branch.id]).toEqual(DEFAULT_FUEL_INPUTS)
+    expect(result.loading).toEqual({ Pilote: 0, Bagages: 0 })
+    expect(result.perfRegulatory).toBe(1.0)
+    expect(result.aircraft.snapshotAt).toBe(now.toISOString())
+    expect(result.createdAt).toBe(now.toISOString())
+    expect(result.updatedAt).toBe(now.toISOString())
   })
 })

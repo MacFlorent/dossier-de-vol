@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react'
+import { useNavigate } from 'react-router'
 import type { Aircraft } from '../../types'
 import { listAircraft, deleteAircraft, downloadFleet } from '../../lib/storage'
 import { TEMPLATES } from '../../lib/templates'
@@ -7,12 +8,6 @@ import { Button } from '../../components/ui/Button'
 import { DeleteIconButton } from '../../components/ui/DeleteIconButton'
 import { FleetImportModal } from './FleetImportModal'
 import { totalFuelCapacity } from '../../lib/aviation/wbCalc'
-
-interface Props {
-  onNewAircraft: () => void
-  onEditAircraft: (id: string) => void
-  onDuplicateAircraft: (ac: Aircraft) => void
-}
 
 function isValidAircraftShape(ac: unknown): ac is Aircraft {
   if (!ac || typeof ac !== 'object') return false
@@ -24,7 +19,9 @@ function isValidAircraftShape(ac: unknown): ac is Aircraft {
   )
 }
 
-export function AircraftScreen({ onNewAircraft, onEditAircraft, onDuplicateAircraft }: Props) {
+export function AircraftScreen() {
+  const navigate = useNavigate()
+  const onNewAircraft = () => navigate('/aircraft/new')
   const [aircraft, setAircraft] = useState(() => listAircraft())
   const [search, setSearch] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -119,8 +116,8 @@ export function AircraftScreen({ onNewAircraft, onEditAircraft, onDuplicateAircr
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="ghost" size="sm" onClick={() => onEditAircraft(ac.id)}>Modifier</Button>
-                  <Button variant="ghost" size="sm" onClick={() => onDuplicateAircraft(ac)}>Dupliquer</Button>
+                  <Button variant="ghost" size="sm" onClick={() => navigate(`/aircraft/${ac.id}`)}>Modifier</Button>
+                  <Button variant="ghost" size="sm" onClick={() => navigate(`/aircraft/new?duplicate=${encodeURIComponent(ac.id)}`)}>Dupliquer</Button>
                   <DeleteIconButton
                     ariaLabel={`Supprimer ${ac.name}`}
                     onDelete={() => handleDelete(ac.id)}
