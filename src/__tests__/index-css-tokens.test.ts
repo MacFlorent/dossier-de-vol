@@ -31,7 +31,11 @@ describe('index.css design tokens', () => {
   })
 
   it('n’utilise plus de variables CSS arbitraires dans les composants', () => {
-    const offenders = globSync('src/**/*.tsx').filter(f => /\[var\(--|var\(--(?!color-|font-)/.test(readFileSync(f, 'utf8')))
+    // Every source file, .ts included (inline styles, chart colours); not this file, which quotes the patterns.
+    const self = resolve(__filename)
+    const offenders = globSync('src/**/*.{ts,tsx}')
+      .filter(f => resolve(f) !== self)
+      .filter(f => /\[var\(--|var\(--(?!color-|font-)/.test(readFileSync(f, 'utf8')))
     expect(offenders).toEqual([])
   })
 })
