@@ -5,7 +5,8 @@ import { TimelineDot } from '../../components/ui/TimelineDot'
 describe('TimelineDot', () => {
   it('renders a dot with the given color', () => {
     render(<TimelineDot color="var(--route)" connected={false} />)
-    expect(screen.getByTestId('segment-timeline-dot')).toHaveStyle({ backgroundColor: 'var(--route)' })
+    // jsdom 31 no longer resolves var() in toHaveStyle; check the inline style value directly.
+    expect(screen.getByTestId('segment-timeline-dot').style.backgroundColor).toBe('var(--route)')
   })
 
   it('does not render a connecting line when not connected', () => {
@@ -15,6 +16,7 @@ describe('TimelineDot', () => {
 
   it('renders a connecting line with the same color when connected', () => {
     render(<TimelineDot color="var(--amber)" connected={true} />)
-    expect(screen.getByTestId('segment-timeline-line')).toHaveStyle({ backgroundColor: 'var(--amber)' })
+    // jsdom 31 no longer resolves var() in toHaveStyle; check the inline style value directly.
+    expect(screen.getByTestId('segment-timeline-line').style.backgroundColor).toBe('var(--amber)')
   })
 })
