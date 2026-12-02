@@ -186,7 +186,7 @@ export function useSaveAircraft() {
 
 ## 5. Erreurs
 
-*Cible ; mise en place en cours.*
+*Mis en place : `src/utils/logger.ts`, `src/app/errors/` (`errorReporter.ts`, `ErrorBoundary.tsx`, `ErrorBanner.tsx`), `src/app/queryClient.ts` (`createQueryClient`), branchés dans `src/main.tsx`.*
 
 **Centralisées par défaut.** Les erreurs remontent et sont traitées en un seul endroit : un gestionnaire unique alimenté par trois sources.
 
@@ -194,7 +194,7 @@ export function useSaveAircraft() {
 2. Les `onError` globaux du `QueryCache` et du `MutationCache` de TanStack Query : erreurs de lecture ou d'écriture des données.
 3. Les écouteurs `window` `error` et `unhandledrejection` : tout le reste (callbacks, promesses oubliées).
 
-Toutes passent par le `logger` (`utils/`) et affichent le même écran ou bandeau d'erreur.
+Toutes passent par `reportError(error, source)` (`app/errors/errorReporter.ts`), qui appelle le `logger` (`utils/logger.ts`, préfixe `[ DdV ]`) puis notifie les abonnés (`subscribeToErrors`). L'`ErrorBoundary` affiche l'écran de repli ; l'`ErrorBanner` affiche un bandeau pour les erreurs `query`, `mutation` et `window`. `installGlobalErrorHandlers()` branche les écouteurs `window`.
 
 *Pourquoi :* en React, une exception non rattrapée pendant le rendu démonte toute l'application (écran blanc). Les trois sources couvrent les trois chemins par lesquels une erreur peut arriver. Un seul point de traitement donne un comportement cohérent et évite des `try/catch` dispersés qui avalent les erreurs en silence.
 

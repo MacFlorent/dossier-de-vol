@@ -1,21 +1,27 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import 'leaflet/dist/leaflet.css'
 import './index.css'
 import { App } from './App'
 import { initAerodromeDb } from './lib/icao/aerodromeDb'
+import { createQueryClient } from '@/app/queryClient'
+import { installGlobalErrorHandlers } from '@/app/errors/errorReporter'
+import { ErrorBoundary } from '@/app/errors/ErrorBoundary'
+import { ErrorBanner } from '@/app/errors/ErrorBanner'
 
 initAerodromeDb()
+installGlobalErrorHandlers()
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 5 * 60 * 1000, retry: 1 } },
-})
+const queryClient = createQueryClient()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <ErrorBanner />
+        <App />
+      </QueryClientProvider>
+    </ErrorBoundary>
   </StrictMode>,
 )
