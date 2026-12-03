@@ -47,7 +47,7 @@ export function FleetImportModal({ aircraft, onComplete, onCancel }: Props) {
       {/* Aircraft table */}
       <table className="w-full text-sm mb-3">
         <thead>
-          <tr className="text-xs text-[var(--text-dim)] text-left border-b border-[var(--border)]">
+          <tr className="text-xs text-dim text-left border-b border-line">
             <th className="pb-2 w-8"></th>
             <th className="pb-2 pr-3">Nom</th>
             <th className="pb-2 pr-3">Immatriculation</th>
@@ -61,7 +61,7 @@ export function FleetImportModal({ aircraft, onComplete, onCancel }: Props) {
             return (
               <tr
                 key={ac.id}
-                className="border-b border-[var(--border)] cursor-pointer hover:bg-[var(--bg-row-hover,var(--bg-card))]"
+                className="border-b border-line cursor-pointer hover:bg-card"
                 onClick={() => toggle(ac.id)}
               >
                 <td className="py-2 pr-2">
@@ -70,11 +70,11 @@ export function FleetImportModal({ aircraft, onComplete, onCancel }: Props) {
                     checked={checked}
                     onChange={() => toggle(ac.id)}
                     onClick={e => e.stopPropagation()}
-                    className="accent-[var(--amber)]"
+                    className="accent-amber"
                   />
                 </td>
-                <td className="py-2 pr-3 text-[var(--text-1)]">{ac.name}</td>
-                <td className="py-2 pr-3 font-mono text-[var(--text-muted)] text-xs">{ac.registration || '—'}</td>
+                <td className="py-2 pr-3 text-ink">{ac.name}</td>
+                <td className="py-2 pr-3 font-mono text-muted text-xs">{ac.registration || '—'}</td>
                 <td className="py-2">
                   {isExisting
                     ? <Badge variant="warning">Existant ⚠</Badge>
@@ -88,7 +88,7 @@ export function FleetImportModal({ aircraft, onComplete, onCancel }: Props) {
       </table>
 
       {/* Warning */}
-      <p className="text-xs text-[var(--text-dim)] mb-4">
+      <p className="text-xs text-dim mb-4">
         Les avions « Existant » cochés seront écrasés.
       </p>
 

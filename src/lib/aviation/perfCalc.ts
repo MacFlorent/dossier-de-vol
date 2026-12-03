@@ -4,7 +4,7 @@ function lerp(a: number, b: number, t: number): number { return a + (b - a) * t 
 
 function indexFraction(arr: number[], val: number): [number, number] {
   const clamped = Math.max(arr[0], Math.min(arr[arr.length - 1], val))
-  let i = arr.findIndex(v => v >= clamped)
+  const i = arr.findIndex(v => v >= clamped)
   if (i <= 0) return [0, 0]
   const t = (clamped - arr[i - 1]) / (arr[i] - arr[i - 1])
   return [i - 1, t]

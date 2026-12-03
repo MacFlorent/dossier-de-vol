@@ -21,12 +21,12 @@ export function ChangeAircraftModal({ currentAircraftId, onConfirm, onClose }: C
       onClick={onClose}
     >
       <div
-        className="bg-[var(--bg-card)] rounded-lg p-4 w-80 shadow-xl"
+        className="bg-card rounded-lg p-4 w-80 shadow-xl"
         onClick={e => e.stopPropagation()}
       >
         {pending ? (
           <>
-            <p className="text-sm text-[var(--text-1)] mb-4">
+            <p className="text-sm text-ink mb-4">
               Changer l'avion pour <strong>{pending.name}</strong> ? Les données carburant (GS de base), masse &amp; centrage et performances seront réinitialisées.
             </p>
             <div className="flex gap-2 justify-end">
@@ -36,9 +36,9 @@ export function ChangeAircraftModal({ currentAircraftId, onConfirm, onClose }: C
           </>
         ) : (
           <>
-            <h3 className="text-sm font-semibold text-[var(--text-1)] mb-3">Changer d'avion</h3>
+            <h3 className="text-sm font-semibold text-ink mb-3">Changer d'avion</h3>
             {fleet.length === 0 ? (
-              <p className="text-sm text-[var(--text-muted)]">Aucun autre avion dans la flotte.</p>
+              <p className="text-sm text-muted">Aucun autre avion dans la flotte.</p>
             ) : (
               <div className="space-y-1">
                 {fleet.map(a => {
@@ -48,11 +48,11 @@ export function ChangeAircraftModal({ currentAircraftId, onConfirm, onClose }: C
                     <button
                       key={a.id}
                       onClick={() => setPending(a)}
-                      className="w-full text-left px-3 py-2 rounded hover:bg-[var(--bg-inset)] transition-colors"
+                      className="w-full text-left px-3 py-2 rounded hover:bg-inset transition-colors"
                     >
-                      <div className="text-sm font-medium text-[var(--text-1)]">{a.name}</div>
-                      <div className="text-xs text-[var(--text-muted)]">{a.registration}</div>
-                      <div className="text-xs text-[var(--text-dim)] font-mono mt-0.5">
+                      <div className="text-sm font-medium text-ink">{a.name}</div>
+                      <div className="text-xs text-muted">{a.registration}</div>
+                      <div className="text-xs text-dim font-mono mt-0.5">
                         {regime.speed} kt · {formatDuration(autonomyMin)} autonomie
                       </div>
                     </button>

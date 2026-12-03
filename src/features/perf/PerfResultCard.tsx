@@ -27,7 +27,7 @@ export function PerfResultCard({ label, tableKey, aircraft, cond, availableDista
   return (
     <Card padding="md">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-[var(--text-muted)] uppercase tracking-wider">{label}</h3>
+        <h3 className="text-sm font-semibold text-muted uppercase tracking-wider">{label}</h3>
         <div className="flex gap-2 flex-wrap justify-end">
           {validation.errors.length > 0 && <Badge variant="error">Config invalide</Badge>}
           {validation.errors.length === 0 && validation.warnings.length > 0 && (
@@ -42,7 +42,7 @@ export function PerfResultCard({ label, tableKey, aircraft, cond, availableDista
       </div>
 
       {validation.errors.length > 0 && (
-        <div className="mb-3 p-3 rounded border border-[var(--red)] bg-[var(--red)]/10 text-[var(--red)] text-xs space-y-1">
+        <div className="mb-3 p-3 rounded border border-red bg-red/10 text-red text-xs space-y-1">
           {validation.errors.map((e, i) => <p key={i}>{e}</p>)}
         </div>
       )}
@@ -50,22 +50,22 @@ export function PerfResultCard({ label, tableKey, aircraft, cond, availableDista
       {canCompute ? (
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <dt className="text-[var(--text-muted)]">Distance calculée</dt>
-            <dd className="font-mono text-[var(--text-1)]">{distBase} m</dd>
+            <dt className="text-muted">Distance calculée</dt>
+            <dd className="font-mono text-ink">{distBase} m</dd>
           </div>
           <div className="flex justify-between font-semibold">
-            <dt className="text-[var(--text-muted)]">Dist. régl. (×{perfRegulatory.toFixed(2)})</dt>
-            <dd className="font-mono text-[var(--text-1)]">{distRegulatory} m</dd>
+            <dt className="text-muted">Dist. régl. (×{perfRegulatory.toFixed(2)})</dt>
+            <dd className="font-mono text-ink">{distRegulatory} m</dd>
           </div>
           {availableDistance !== undefined && (
             <div className="flex justify-between text-xs">
-              <dt className="text-[var(--text-dim)]">{availableLabel} disponible</dt>
-              <dd className={`font-mono ${distanceOk ? 'text-[var(--green)]' : 'text-[var(--red)]'}`}>{availableDistance} m</dd>
+              <dt className="text-dim">{availableLabel} disponible</dt>
+              <dd className={`font-mono ${distanceOk ? 'text-green' : 'text-red'}`}>{availableDistance} m</dd>
             </div>
           )}
         </dl>
       ) : (
-        <p className="text-xs text-[var(--text-dim)] italic">Calcul indisponible — corriger la configuration.</p>
+        <p className="text-xs text-dim italic">Calcul indisponible — corriger la configuration.</p>
       )}
     </Card>
   )

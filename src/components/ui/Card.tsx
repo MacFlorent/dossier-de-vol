@@ -8,11 +8,11 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 export function Card({ children, padding = 'md', inset = false, className = '', ...props }: CardProps) {
   const paddings = { none: '', sm: 'p-3', md: 'p-4', lg: 'p-6' }
-  const bg = inset ? 'bg-[var(--bg-inset)]' : 'bg-[var(--bg-card)]'
+  const bg = inset ? 'bg-inset' : 'bg-card'
 
   return (
     <div
-      className={`${bg} rounded-lg border border-[var(--border)] ${paddings[padding]} ${className}`}
+      className={`${bg} rounded-lg border border-line ${paddings[padding]} ${className}`}
       {...props}
     >
       {children}

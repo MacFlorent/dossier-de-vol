@@ -13,10 +13,10 @@ export function Button({ variant = 'primary', size = 'md', className = '', child
   const base = 'inline-flex items-center justify-center font-medium rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed'
 
   const variants: Record<Variant, string> = {
-    primary: 'bg-[var(--amber-btn)] text-[var(--text-1)] hover:bg-[var(--amber-dark)] hover:text-white focus:ring-[var(--amber)] font-semibold',
-    secondary: 'bg-[var(--bg-card)] text-[var(--text-1)] border border-[var(--border-strong)] hover:border-[var(--amber)] hover:text-[var(--amber)]',
-    ghost: 'text-[var(--text-muted)] hover:text-[var(--text-1)] hover:bg-[var(--bg-inset)]',
-    danger: 'bg-transparent text-[var(--red)] border border-[var(--red)] hover:bg-[var(--red)] hover:text-white',
+    primary: 'bg-amber-btn text-ink hover:bg-amber-dark hover:text-white focus:ring-amber font-semibold',
+    secondary: 'bg-card text-ink border border-line-strong hover:border-amber hover:text-amber',
+    ghost: 'text-muted hover:text-ink hover:bg-inset',
+    danger: 'bg-transparent text-red border border-red hover:bg-red hover:text-white',
   }
 
   const sizes: Record<Size, string> = {

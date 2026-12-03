@@ -21,22 +21,22 @@ export function AddPerfAerodromeModal({ excluded, onAdd, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
-      <div className="bg-[var(--bg-card)] rounded-lg p-4 w-80 shadow-xl" onClick={e => e.stopPropagation()}>
-        <h3 className="text-sm font-semibold text-[var(--text-1)] mb-3">Ajouter un aérodrome</h3>
+      <div className="bg-card rounded-lg p-4 w-80 shadow-xl" onClick={e => e.stopPropagation()}>
+        <h3 className="text-sm font-semibold text-ink mb-3">Ajouter un aérodrome</h3>
         <input
           autoFocus value={query} onChange={e => setQuery(e.target.value)}
           placeholder="ICAO ou nom..."
-          className="w-full text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none mb-2"
+          className="w-full text-sm bg-card border border-line rounded px-3 py-1.5 text-ink focus:border-amber focus:outline-none mb-2"
         />
         {suggestions.map(a => (
           <button key={a.icao} onClick={() => onAdd(a.icao)}
-            className="w-full text-left px-3 py-1.5 text-sm hover:bg-[var(--bg-inset)] rounded flex gap-2">
-            <span className="font-mono text-[var(--amber)]">{a.icao}</span>
-            <span className="text-[var(--text-2)] truncate">{a.name}</span>
+            className="w-full text-left px-3 py-1.5 text-sm hover:bg-inset rounded flex gap-2">
+            <span className="font-mono text-amber">{a.icao}</span>
+            <span className="text-ink-2 truncate">{a.name}</span>
           </button>
         ))}
         {query.length >= 1 && suggestions.length === 0 && (
-          <p className="text-xs text-[var(--text-dim)] px-1">Aucun résultat</p>
+          <p className="text-xs text-dim px-1">Aucun résultat</p>
         )}
       </div>
     </div>

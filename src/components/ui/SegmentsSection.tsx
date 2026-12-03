@@ -20,7 +20,8 @@ export function SegmentsSection({ branch, tas, onChange, connectToAlternate = fa
     }
     const altIdx = branch.segments.findIndex(s => s.role === 'ALTERNATE')
     const segs = [...branch.segments]
-    altIdx >= 0 ? segs.splice(altIdx, 0, newSeg) : segs.push(newSeg)
+    if (altIdx >= 0) segs.splice(altIdx, 0, newSeg)
+    else segs.push(newSeg)
     onChange({ ...branch, segments: segs })
   }
 
@@ -49,12 +50,12 @@ export function SegmentsSection({ branch, tas, onChange, connectToAlternate = fa
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <p className="text-xs text-[var(--text-dim)] uppercase tracking-wider">Segments</p>
+        <p className="text-xs text-dim uppercase tracking-wider">Segments</p>
         <Button variant="ghost" size="sm" onClick={addSegment}>+ Segment</Button>
       </div>
       {enrouteSegments.map((seg, idx) => (
         <div key={seg.id} className="flex gap-2.5">
-          <TimelineDot color="var(--route)" connected={idx < enrouteSegments.length - 1 || connectToAlternate} />
+          <TimelineDot color="var(--color-route)" connected={idx < enrouteSegments.length - 1 || connectToAlternate} />
           <div className="flex-1 mb-2.5">
             <SegmentCard
               segment={seg} tas={tas}

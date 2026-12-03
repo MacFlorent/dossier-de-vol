@@ -1,19 +1,20 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, afterEach } from 'vitest'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AircraftEditorScreen } from '../../screens/AircraftEditorScreen'
 import { listAircraft } from '../../lib/storage'
+import { renderWithRouter } from '../renderWithRouter'
 
 afterEach(() => localStorage.clear())
 
 describe('AircraftEditorScreen — per-station fuel capacity', () => {
   it('does not render a global "Capacité carburant" field anymore', () => {
-    render(<AircraftEditorScreen editingAircraftId={null} onSave={vi.fn()} onCancel={vi.fn()} />)
+    renderWithRouter(<AircraftEditorScreen editingAircraftId={null} />)
     expect(screen.queryByLabelText(/Capacité carburant/i)).not.toBeInTheDocument()
   })
 
   it('shows a capacity input only for fuel-kind stations', async () => {
-    render(<AircraftEditorScreen editingAircraftId={null} onSave={vi.fn()} onCancel={vi.fn()} />)
+    renderWithRouter(<AircraftEditorScreen editingAircraftId={null} />)
     await userEvent.click(screen.getByText('+ Ajouter station'))
     await userEvent.type(screen.getByPlaceholderText('Pilote'), 'Avant')
 
@@ -25,7 +26,7 @@ describe('AircraftEditorScreen — per-station fuel capacity', () => {
   })
 
   it('defaults a new fuel station capacity to 0', async () => {
-    render(<AircraftEditorScreen editingAircraftId={null} onSave={vi.fn()} onCancel={vi.fn()} />)
+    renderWithRouter(<AircraftEditorScreen editingAircraftId={null} />)
     await userEvent.click(screen.getByText('+ Ajouter station'))
     await userEvent.type(screen.getByPlaceholderText('Pilote'), 'Avant')
     await userEvent.selectOptions(screen.getByRole('combobox'), 'fuel')
@@ -34,8 +35,7 @@ describe('AircraftEditorScreen — per-station fuel capacity', () => {
   })
 
   it('saves the edited capacityL when loading from the DR221 template', async () => {
-    const onSave = vi.fn()
-    render(<AircraftEditorScreen editingAircraftId={null} onSave={onSave} onCancel={vi.fn()} />)
+    renderWithRouter(<AircraftEditorScreen editingAircraftId={null} />)
     await userEvent.click(screen.getByText('Depuis modèle : DR221'))
 
     const capacityInput = screen.getByLabelText('Carburant (L)')
@@ -51,7 +51,7 @@ describe('AircraftEditorScreen — per-station fuel capacity', () => {
   })
 
   it('gives each fuel station a distinct label when the aircraft has more than one tank', async () => {
-    render(<AircraftEditorScreen editingAircraftId={null} onSave={vi.fn()} onCancel={vi.fn()} />)
+    renderWithRouter(<AircraftEditorScreen editingAircraftId={null} />)
     await userEvent.click(screen.getByText('Depuis modèle : DR48'))
 
     expect(screen.getByLabelText('Essence Avant (80L max) (L)')).toBeInTheDocument()
@@ -61,7 +61,7 @@ describe('AircraftEditorScreen — per-station fuel capacity', () => {
 
 describe('AircraftEditorScreen — delete icons', () => {
   it('removes a régime row via its trash icon delete button', async () => {
-    render(<AircraftEditorScreen editingAircraftId={null} onSave={vi.fn()} onCancel={vi.fn()} />)
+    renderWithRouter(<AircraftEditorScreen editingAircraftId={null} />)
     await userEvent.click(screen.getByText('+ Ajouter régime'))
     const removeButtons = screen.getAllByRole('button', { name: /supprimer ce régime/i })
     expect(removeButtons).toHaveLength(2)
@@ -72,7 +72,7 @@ describe('AircraftEditorScreen — delete icons', () => {
   })
 
   it('removes a station row via its trash icon delete button', async () => {
-    render(<AircraftEditorScreen editingAircraftId={null} onSave={vi.fn()} onCancel={vi.fn()} />)
+    renderWithRouter(<AircraftEditorScreen editingAircraftId={null} />)
     await userEvent.click(screen.getByText('+ Ajouter station'))
     await userEvent.type(screen.getByPlaceholderText('Pilote'), 'Avant')
     const removeButton = screen.getByRole('button', { name: /supprimer station 1/i })

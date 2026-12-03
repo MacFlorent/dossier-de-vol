@@ -31,33 +31,33 @@ export function SegmentCard({
   const { gs, wca, timeMin } = computeSegmentTiming(segment, tas)
 
   return (
-    <Card padding="sm" className={isAlternate ? 'border-[var(--amber)]/50 bg-[var(--amber)]/5' : ''}>
+    <Card padding="sm" className={isAlternate ? 'border-amber/50 bg-amber/5' : ''}>
       <div className="flex items-center gap-2 mb-2">
         <button
           type="button"
           onClick={() => setCollapsed(c => !c)}
           aria-label={collapsed ? 'Déplier segment' : 'Replier segment'}
-          className="text-[var(--text-dim)] hover:text-[var(--text-1)] px-1">
+          className="text-dim hover:text-ink px-1">
           <ChevronIcon direction={collapsed ? 'up' : 'down'} />
         </button>
         {isAlternate && <Badge variant="warning">ALT</Badge>}
         {collapsed ? (
-          <span className="flex-1 text-sm text-[var(--text-1)] truncate">
+          <span className="flex-1 text-sm text-ink truncate">
             {displayName || 'Segment'} · {segment.distanceNm} nm · {gs.toFixed(0)} kt · {formatDuration(timeMin)}
           </span>
         ) : isAlternate ? (
-          <span className="flex-1 text-sm font-medium text-[var(--text-1)] truncate">{displayName}</span>
+          <span className="flex-1 text-sm font-medium text-ink truncate">{displayName}</span>
         ) : (
           <input value={segment.name} onChange={e => onChange({ ...segment, name: e.target.value })}
             placeholder="Nom du segment"
-            className="flex-1 text-sm font-medium bg-transparent border-b border-[var(--border)] focus:border-[var(--amber)] focus:outline-none text-[var(--text-1)]" />
+            className="flex-1 text-sm font-medium bg-transparent border-b border-line focus:border-amber focus:outline-none text-ink" />
         )}
         {!isAlternate && (
           <div className="flex gap-1">
             <button type="button" onClick={onMoveUp} disabled={!canMoveUp}
-              className="text-[var(--text-dim)] hover:text-[var(--text-1)] disabled:opacity-30 px-1">↑</button>
+              className="text-dim hover:text-ink disabled:opacity-30 px-1">↑</button>
             <button type="button" onClick={onMoveDown} disabled={!canMoveDown}
-              className="text-[var(--text-dim)] hover:text-[var(--text-1)] disabled:opacity-30 px-1">↓</button>
+              className="text-dim hover:text-ink disabled:opacity-30 px-1">↓</button>
           </div>
         )}
         <DeleteIconButton
@@ -75,10 +75,10 @@ export function SegmentCard({
               onChange={e => onChange({ ...segment, headingMag: Number(e.target.value) })} />
             <WindInput value={segment.wind} onChange={wind => onChange({ ...segment, wind })} />
           </div>
-          <div className="flex gap-4 text-xs text-[var(--text-dim)]">
-            <span>GS: <span className={`font-mono ${gs <= 0 ? 'text-[var(--red)]' : 'text-[var(--text-2)]'}`}>{gs.toFixed(0)} kt{gs <= 0 && ' ⚠'}</span></span>
-            <span>WCA: <span className="font-mono text-[var(--text-2)]">{wca > 0 ? '+' : ''}{wca.toFixed(1)}°</span></span>
-            <span>Durée: <span className="font-mono text-[var(--text-2)]">{formatDuration(timeMin)}</span></span>
+          <div className="flex gap-4 text-xs text-dim">
+            <span>GS: <span className={`font-mono ${gs <= 0 ? 'text-red' : 'text-ink-2'}`}>{gs.toFixed(0)} kt{gs <= 0 && ' ⚠'}</span></span>
+            <span>WCA: <span className="font-mono text-ink-2">{wca > 0 ? '+' : ''}{wca.toFixed(1)}°</span></span>
+            <span>Durée: <span className="font-mono text-ink-2">{formatDuration(timeMin)}</span></span>
           </div>
         </>
       )}

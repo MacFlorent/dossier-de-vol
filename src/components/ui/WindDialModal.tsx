@@ -49,7 +49,7 @@ export function WindDialModal({ open, onClose, value, onChange }: WindDialModalP
   return (
     <Modal open={open} onClose={onClose} title="Vent">
       <div className="flex flex-col items-center gap-3">
-        <p className="text-sm font-mono text-[var(--text-1)]">
+        <p className="text-sm font-mono text-ink">
           {value ? `${roundedDirectionDeg}° / ${roundedSpeedKt} kt` : '— / — kt'}
         </p>
         <svg
@@ -61,14 +61,14 @@ export function WindDialModal({ open, onClose, value, onChange }: WindDialModalP
           onPointerMove={handlePointerMove}
           className="touch-none cursor-pointer"
         >
-          <circle cx={CENTER} cy={CENTER} r={RADIUS_PX} fill="var(--bg-inset)" stroke="var(--border-strong)" />
+          <circle cx={CENTER} cy={CENTER} r={RADIUS_PX} fill="var(--color-inset)" stroke="var(--color-line-strong)" />
           {TICK_DEGREES.map(deg => {
             const rad = (deg * Math.PI) / 180
             const x1 = CENTER + Math.sin(rad) * (RADIUS_PX - 6)
             const y1 = CENTER - Math.cos(rad) * (RADIUS_PX - 6)
             const x2 = CENTER + Math.sin(rad) * RADIUS_PX
             const y2 = CENTER - Math.cos(rad) * RADIUS_PX
-            return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--border-strong)" />
+            return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--color-line-strong)" />
           })}
           {CARDINALS.map(([label, deg]) => {
             const rad = (deg * Math.PI) / 180
@@ -76,7 +76,7 @@ export function WindDialModal({ open, onClose, value, onChange }: WindDialModalP
             const y = CENTER - Math.cos(rad) * (RADIUS_PX + 12)
             return (
               <text key={label} x={x} y={y} textAnchor="middle" dominantBaseline="middle"
-                fontSize="11" fill="var(--text-dim)">
+                fontSize="11" fill="var(--color-dim)">
                 {label}
               </text>
             )
@@ -86,13 +86,13 @@ export function WindDialModal({ open, onClose, value, onChange }: WindDialModalP
               data-testid="wind-arrow"
               x1={CENTER + base.x} y1={CENTER + base.y}
               x2={CENTER} y2={CENTER}
-              stroke="var(--amber)" strokeWidth={3} strokeLinecap="round"
+              stroke="var(--color-amber)" strokeWidth={3} strokeLinecap="round"
               markerEnd="url(#wind-arrowhead)"
             />
           )}
           <defs>
             <marker id="wind-arrowhead" markerWidth={8} markerHeight={8} refX={4} refY={4} orient="auto">
-              <path d="M0,0 L8,4 L0,8 Z" fill="var(--amber)" />
+              <path d="M0,0 L8,4 L0,8 Z" fill="var(--color-amber)" />
             </marker>
           </defs>
         </svg>

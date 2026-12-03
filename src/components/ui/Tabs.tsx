@@ -24,14 +24,14 @@ export function TabBar({ tabs, active, onChange, className = '' }: TabBarProps) 
             px-3.5 py-1.5 rounded-md text-sm font-medium transition-colors
             focus:outline-none
             ${active === tab.key
-              ? 'bg-[var(--amber)] text-white'
-              : 'text-[var(--text-muted)] hover:text-[var(--text-1)] hover:bg-[var(--bg-inset)]'
+              ? 'bg-amber text-white'
+              : 'text-muted hover:text-ink hover:bg-inset'
             }
           `}
         >
           {tab.label}
           {tab.badge !== undefined && (
-            <span className="ml-1.5 px-1.5 py-0.5 text-xs bg-[var(--bg-inset)] rounded-full">
+            <span className="ml-1.5 px-1.5 py-0.5 text-xs bg-inset rounded-full">
               {tab.badge}
             </span>
           )}

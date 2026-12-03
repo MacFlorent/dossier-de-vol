@@ -37,8 +37,8 @@ export function RunwayEditor({
               onClick={() => update(i, { surface: rwy.surface === 'hard' ? 'grass' : 'hard' })}
               className={`px-2 py-1.5 rounded text-xs border transition-colors ${
                 rwy.surface === 'hard'
-                  ? 'border-[var(--amber)] text-[var(--amber)]'
-                  : 'border-[var(--green)] text-[var(--green)]'
+                  ? 'border-amber text-amber'
+                  : 'border-green text-green'
               }`}
             >
               {rwy.surface === 'hard' ? 'Dur' : 'Herbe'}

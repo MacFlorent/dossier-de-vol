@@ -25,8 +25,8 @@ export function FlightTabStrip({ branches, activeId, onSelect, onRename, onAdd, 
           tabIndex={0}
           className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm cursor-pointer select-none transition-colors ${
             b.id === activeId
-              ? 'bg-[var(--amber)] text-white'
-              : 'text-[var(--text-muted)] hover:text-[var(--text-1)] hover:bg-[var(--bg-inset)]'
+              ? 'bg-amber text-white'
+              : 'text-muted hover:text-ink hover:bg-inset'
           }`}
           onClick={() => onSelect(b.id)}
           onKeyDown={e => {
@@ -67,7 +67,7 @@ export function FlightTabStrip({ branches, activeId, onSelect, onRename, onAdd, 
         <button
           type="button"
           onClick={onAdd}
-          className="px-2 py-1 text-sm rounded-md border border-dashed border-[var(--border-strong)] text-[var(--text-dim)] hover:text-[var(--amber)] hover:border-[var(--amber)] transition-colors"
+          className="px-2 py-1 text-sm rounded-md border border-dashed border-line-strong text-dim hover:text-amber hover:border-amber transition-colors"
         >
           +
         </button>

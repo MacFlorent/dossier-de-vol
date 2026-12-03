@@ -25,16 +25,16 @@ export function AerodromeTerrainCard({
   return (
     <Card padding="md">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-semibold text-[var(--text-muted)] uppercase tracking-wider">{title}</h2>
+        <h2 className="text-sm font-semibold text-muted uppercase tracking-wider">{title}</h2>
         <button type="button" aria-label="Éditer référentiel" onClick={onEditReferential}
-          className="text-[var(--text-dim)] hover:text-[var(--amber)] text-sm">
+          className="text-dim hover:text-amber text-sm">
           <span aria-hidden="true">✏️</span>
         </button>
       </div>
 
       {runways.length > 0 && (
         <div className="mb-4">
-          <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide block mb-1">
+          <label className="text-xs font-medium text-muted uppercase tracking-wide block mb-1">
             Piste active
           </label>
           <div className="flex gap-2 flex-wrap">
@@ -48,8 +48,8 @@ export function AerodromeTerrainCard({
                   onClick={() => handleRunwaySelect(rwy.ident)}
                   className={`px-3 py-1 rounded text-xs border transition-colors ${
                     inputs.selectedRunway === rwy.ident
-                      ? 'border-[var(--amber)] text-[var(--amber)] bg-[var(--amber)]/10'
-                      : 'border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text-muted)]'
+                      ? 'border-amber text-amber bg-amber/10'
+                      : 'border-line text-muted hover:border-muted'
                   }`}
                 >
                   {rwy.ident} ({rwy.headingMag}° — {hw >= 0 ? '+' : ''}{hw}kt face / {Math.abs(xw)}kt trav.{xw !== 0 ? (xw > 0 ? ' D' : ' G') : ''})
@@ -64,13 +64,13 @@ export function AerodromeTerrainCard({
         <Input label="Élév. (ft)" type="number" value={elevation === 0 ? '' : elevation} placeholder="0"
           onChange={e => onUpdate({ elevation: e.target.value === '' ? 0 : Number(e.target.value) })} />
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Surface</label>
+          <label className="text-xs font-medium text-muted uppercase tracking-wide">Surface</label>
           <button type="button"
             onClick={() => onUpdate({ surface: inputs.surface === 'hard' ? 'grass' : 'hard' })}
             className={`px-3 py-2 rounded text-xs font-medium border transition-colors ${
               inputs.surface === 'hard'
-                ? 'border-[var(--amber)] text-[var(--amber)] bg-[var(--amber)]/10'
-                : 'border-[var(--green)] text-[var(--green)] bg-[var(--green)]/10'
+                ? 'border-amber text-amber bg-amber/10'
+                : 'border-green text-green bg-green/10'
             }`}>
             {inputs.surface === 'hard' ? 'Dur' : 'Herbe'}
           </button>

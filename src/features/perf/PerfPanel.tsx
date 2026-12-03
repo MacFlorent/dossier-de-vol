@@ -98,21 +98,21 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
       <div className="flex-1 overflow-auto p-4 space-y-5">
         <Card padding="sm">
           <div className="flex items-center gap-4">
-            <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide whitespace-nowrap">
+            <label className="text-xs font-medium text-muted uppercase tracking-wide whitespace-nowrap">
               Marge réglementaire (×)
             </label>
             <input
               type="number" min={1} step={0.01}
               value={perfRegulatory ?? 1.0}
               onChange={e => onUpdateRegulatory(Number(e.target.value) || 1.0)}
-              className="w-24 text-right font-mono text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text-1)] focus:outline-none focus:border-[var(--amber)] focus:ring-1 focus:ring-[var(--amber)]"
+              className="w-24 text-right font-mono text-sm bg-card border border-line rounded px-2 py-1 text-ink focus:outline-none focus:border-amber focus:ring-1 focus:ring-amber"
             />
-            <span className="text-xs text-[var(--text-dim)]">1.15 pour clubs Alcyons</span>
+            <span className="text-xs text-dim">1.15 pour clubs Alcyons</span>
           </div>
         </Card>
 
         {aerodromeTabs.length === 0 && (
-          <p className="text-[var(--text-muted)] text-sm text-center py-8">
+          <p className="text-muted text-sm text-center py-8">
             Ajoutez des aérodromes (DEP/ARR/DVRT) dans l'onglet Branches pour voir les fiches de performance.
           </p>
         )}

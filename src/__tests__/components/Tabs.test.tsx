@@ -22,6 +22,6 @@ describe('TabBar', () => {
     render(<TabBar tabs={tabs} active="a" onChange={vi.fn()} />)
     const active = screen.getByRole('button', { name: 'Vols' })
     expect(active).not.toHaveClass('border-b-2')
-    expect(active.className).toMatch(/bg-\[var\(--amber\)\]/)
+    expect(active.className).toMatch(/\bbg-amber\b/)
   })
 })

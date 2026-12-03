@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useMemo } from 'react'
+import { useNavigate } from 'react-router'
 import type { Aircraft, WeightStation, PerformanceTable, CruiseRegime } from '../types'
 import { getAircraft, saveAircraft } from '../lib/storage'
 import { TEMPLATES, createFromTemplate } from '../lib/templates'
@@ -13,13 +14,11 @@ import { totalFuelCapacity } from '../lib/aviation/wbCalc'
 interface Props {
   editingAircraftId: string | null
   prefillAircraft?: Aircraft
-  onSave: () => void
-  onCancel: () => void
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-3">
+    <h2 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">
       {children}
     </h2>
   )
@@ -28,7 +27,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 // ── EnvelopePreview ───────────────────────────────────────────────────────────
 
 function EnvelopePreview({ json }: { json: string }) {
-  let points: [number, number][] = []
+  let points: [number, number][]
   try { points = JSON.parse(json) } catch { return null }
   if (points.length < 3) return null
 
@@ -47,12 +46,12 @@ function EnvelopePreview({ json }: { json: string }) {
   ).join(' ') + ' Z'
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="w-full max-w-xs mt-2 border border-[var(--border)] rounded">
-      <path d={d} fill="color-mix(in srgb, var(--amber) 12%, transparent)" stroke="var(--amber)" strokeWidth="1.5" />
-      <text x={pad} y={height - 4} fontSize="8" fill="var(--text-dim)">{minCg} mm</text>
-      <text x={width - pad - 24} y={height - 4} fontSize="8" fill="var(--text-dim)">{maxCg} mm</text>
-      <text x={2} y={pad + 4} fontSize="8" fill="var(--text-dim)">{maxW} kg</text>
-      <text x={2} y={height - pad} fontSize="8" fill="var(--text-dim)">{minW} kg</text>
+    <svg viewBox={`0 0 ${width} ${height}`} className="w-full max-w-xs mt-2 border border-line rounded">
+      <path d={d} fill="color-mix(in srgb, var(--color-amber) 12%, transparent)" stroke="var(--color-amber)" strokeWidth="1.5" />
+      <text x={pad} y={height - 4} fontSize="8" fill="var(--color-dim)">{minCg} mm</text>
+      <text x={width - pad - 24} y={height - 4} fontSize="8" fill="var(--color-dim)">{maxCg} mm</text>
+      <text x={2} y={pad + 4} fontSize="8" fill="var(--color-dim)">{maxW} kg</text>
+      <text x={2} y={height - pad} fontSize="8" fill="var(--color-dim)">{minW} kg</text>
     </svg>
   )
 }
@@ -89,8 +88,8 @@ function PerfTablePreview({ json }: { json: string }) {
             onClick={() => setOatIdx(i)}
             className={`text-xs px-2 py-0.5 rounded border transition-colors ${
               i === safeIdx
-                ? 'border-[var(--amber)] text-[var(--amber)] bg-[var(--amber)]/10'
-                : 'border-[var(--border)] text-[var(--text-dim)]'
+                ? 'border-amber text-amber bg-amber/10'
+                : 'border-line text-dim'
             }`}
           >
             {oatLabel(oat)}
@@ -100,38 +99,38 @@ function PerfTablePreview({ json }: { json: string }) {
       <table className="text-xs font-mono border-collapse">
         <thead>
           <tr>
-            <th className="text-right pr-4 pb-1 text-[var(--text-dim)] font-normal">PA (ft)</th>
+            <th className="text-right pr-4 pb-1 text-dim font-normal">PA (ft)</th>
             {t.weights.map(w =>
               hasGrass
-                ? <th key={w} colSpan={2} className="text-center px-3 pb-0 text-[var(--text-dim)] font-normal">{w} kg</th>
-                : <th key={w} className="text-right px-3 pb-1 text-[var(--text-dim)] font-normal">{w} kg</th>
+                ? <th key={w} colSpan={2} className="text-center px-3 pb-0 text-dim font-normal">{w} kg</th>
+                : <th key={w} className="text-right px-3 pb-1 text-dim font-normal">{w} kg</th>
             )}
           </tr>
           {hasGrass && (
             <tr>
               <th className="pr-4 pb-1" />
               {t.weights.flatMap((_, wi) => [
-                <th key={`${wi}-dur`} className="text-right px-2 pb-1 text-[var(--text-dim)] font-normal">Dur</th>,
-                <th key={`${wi}-herbe`} className="text-right px-2 pb-1 text-[var(--text-dim)] font-normal">Herbe</th>,
+                <th key={`${wi}-dur`} className="text-right px-2 pb-1 text-dim font-normal">Dur</th>,
+                <th key={`${wi}-herbe`} className="text-right px-2 pb-1 text-dim font-normal">Herbe</th>,
               ])}
             </tr>
           )}
         </thead>
         <tbody>
           {t.pressureAltitudes.map((pa, pi) => (
-            <tr key={pa} className="border-t border-[var(--border)]">
-              <td className="text-right pr-4 py-1 text-[var(--text-muted)]">{pa}</td>
+            <tr key={pa} className="border-t border-line">
+              <td className="text-right pr-4 py-1 text-muted">{pa}</td>
               {hasGrass
                 ? t.weights.flatMap((_, wi) => [
-                    <td key={`${wi}-dur`} className="text-right px-2 py-1 text-[var(--text-1)]">
+                    <td key={`${wi}-dur`} className="text-right px-2 py-1 text-ink">
                       {t.values[wi]?.[pi]?.[safeIdx] ?? '—'}
                     </td>,
-                    <td key={`${wi}-herbe`} className="text-right px-2 py-1 text-[var(--text-dim)]">
+                    <td key={`${wi}-herbe`} className="text-right px-2 py-1 text-dim">
                       {t.grassValues![wi]?.[pi]?.[safeIdx] ?? '—'}
                     </td>,
                   ])
                 : t.weights.map((_, wi) => (
-                    <td key={wi} className="text-right px-3 py-1 text-[var(--text-1)]">
+                    <td key={wi} className="text-right px-3 py-1 text-ink">
                       {t.values[wi]?.[pi]?.[safeIdx] ?? '—'}
                     </td>
                   ))
@@ -141,7 +140,7 @@ function PerfTablePreview({ json }: { json: string }) {
         </tbody>
       </table>
       {t.grassFactor && !hasGrass && (
-        <p className="text-xs text-[var(--text-dim)] mt-1">↳ Herbe = Dur × {t.grassFactor}</p>
+        <p className="text-xs text-dim mt-1">↳ Herbe = Dur × {t.grassFactor}</p>
       )}
     </div>
   )
@@ -149,7 +148,9 @@ function PerfTablePreview({ json }: { json: string }) {
 
 // ── AircraftEditorScreen ──────────────────────────────────────────────────────
 
-export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSave, onCancel }: Props) {
+export function AircraftEditorScreen({ editingAircraftId, prefillAircraft }: Props) {
+  const navigate = useNavigate()
+  const backToFleet = useCallback(() => navigate('/aircraft'), [navigate])
   const isNew = editingAircraftId === null
   const isDuplicate = prefillAircraft !== undefined && editingAircraftId === null
 
@@ -202,11 +203,13 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
   useEffect(() => {
     if (editingAircraftId) {
       const ac = getAircraft(editingAircraftId)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- TODO(refactor): sync form state from editing aircraft; needs key-based reset
       if (ac) applyAircraft(ac)
     }
   }, [editingAircraftId, applyAircraft])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- TODO(refactor): sync form state from prefill; needs key-based reset
     if (prefillAircraft) applyAircraft(prefillAircraft)
   }, [prefillAircraft, applyAircraft])
 
@@ -237,14 +240,14 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
       performance: { toTable, ldgTable },
     }
     saveAircraft(aircraft)
-    onSave()
+    backToFleet()
   }, [
     editingAircraftId,
     name, registration, sdReference,
     regimes,
     emptyWeight, emptyArm, stations, envelopeJson,
     toTableJson, ldgTableJson,
-    onSave,
+    backToFleet,
   ])
 
   const addRegime = useCallback(() => {
@@ -280,14 +283,14 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
   return (
     <div className="min-h-full p-6 max-w-3xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-xl font-semibold text-[var(--text-1)]">
+        <h1 className="text-xl font-semibold text-ink">
           {isDuplicate
             ? `Dupliquer : ${prefillAircraft!.name.replace(' (copie)', '')}`
             : isNew
               ? 'Nouvel avion'
               : 'Modifier l\'avion'}
         </h1>
-        <p className="text-[var(--text-muted)] text-sm mt-1">
+        <p className="text-muted text-sm mt-1">
           {isDuplicate
             ? 'Modifiez l\'immatriculation et le nom avant de sauvegarder'
             : isNew
@@ -307,7 +310,7 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
                 </Button>
               ))}
             </div>
-            <p className="text-xs text-[var(--text-dim)] mt-2">
+            <p className="text-xs text-dim mt-2">
               Pré-remplit tous les champs — modifiez ensuite l'immatriculation et le nom.
             </p>
           </Card>
@@ -330,12 +333,12 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
           <SectionTitle>Caractéristiques</SectionTitle>
 
           {regimes.length === 0 ? (
-            <p className="text-xs text-[var(--text-dim)] mb-2">Aucun régime — cliquez + pour en ajouter.</p>
+            <p className="text-xs text-dim mb-2">Aucun régime — cliquez + pour en ajouter.</p>
           ) : (
             <div className="overflow-x-auto mb-2">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-xs text-[var(--text-dim)] text-left">
+                  <tr className="text-xs text-dim text-left">
                     <th className="pb-1 pr-3 font-medium">Label</th>
                     <th className="pb-1 pr-3 font-medium">Vitesse (kt)</th>
                     <th className="pb-1 pr-3 font-medium">Conso (L/h)</th>
@@ -344,30 +347,30 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
                 </thead>
                 <tbody>
                   {regimes.map((r, idx) => (
-                    <tr key={idx} className="border-t border-[var(--border)]">
+                    <tr key={idx} className="border-t border-line">
                       <td className="py-1.5 pr-3">
                         <div className="flex items-center gap-2">
                           <input
-                            className="flex-1 px-2 py-1 rounded text-xs text-[var(--text-1)] bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                            className="flex-1 px-2 py-1 rounded text-xs text-ink bg-card border border-line focus:outline-none focus:border-amber"
                             value={r.label}
                             onChange={e => updateRegime(idx, 'label', e.target.value)}
                             placeholder="75% puissance"
                           />
                           {idx === 0 && (
-                            <span className="text-xs text-[var(--amber)] whitespace-nowrap">défaut</span>
+                            <span className="text-xs text-amber whitespace-nowrap">défaut</span>
                           )}
                         </div>
                       </td>
                       <td className="py-1.5 pr-3">
                         <input type="number"
-                          className="w-20 px-2 py-1 rounded text-xs font-mono text-[var(--text-1)] bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                          className="w-20 px-2 py-1 rounded text-xs font-mono text-ink bg-card border border-line focus:outline-none focus:border-amber"
                           value={r.speed}
                           onChange={e => updateRegime(idx, 'speed', Number(e.target.value))}
                         />
                       </td>
                       <td className="py-1.5 pr-3">
                         <input type="number"
-                          className="w-20 px-2 py-1 rounded text-xs font-mono text-[var(--text-1)] bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                          className="w-20 px-2 py-1 rounded text-xs font-mono text-ink bg-card border border-line focus:outline-none focus:border-amber"
                           value={r.fuelBurn}
                           onChange={e => updateRegime(idx, 'fuelBurn', Number(e.target.value))}
                         />
@@ -397,27 +400,27 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
             <Input label="Bras à vide (mm)" type="number" value={emptyArm}
               onChange={e => setEmptyArm(Number(e.target.value))} />
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
+              <label className="text-xs font-medium text-muted uppercase tracking-wide">
                 MTOM (kg)
               </label>
-              <div className="px-3 py-2 rounded text-sm font-mono text-[var(--text-muted)] bg-[var(--bg-card)] border border-[var(--border)]">
+              <div className="px-3 py-2 rounded text-sm font-mono text-muted bg-card border border-line">
                 {derivedMtom ?? '—'}
               </div>
-              <p className="text-xs text-[var(--text-dim)]">Déduit de l'enveloppe</p>
+              <p className="text-xs text-dim">Déduit de l'enveloppe</p>
             </div>
           </div>
 
           <div className="mb-4">
-            <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2">
+            <p className="text-xs font-medium text-muted uppercase tracking-wide mb-2">
               Stations de chargement
             </p>
             {stations.length === 0 ? (
-              <p className="text-xs text-[var(--text-dim)] mb-2">Aucune station.</p>
+              <p className="text-xs text-dim mb-2">Aucune station.</p>
             ) : (
               <div className="overflow-x-auto mb-2">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-xs text-[var(--text-dim)] text-left">
+                    <tr className="text-xs text-dim text-left">
                       <th className="pb-1 pr-3 font-medium">Nom</th>
                       <th className="pb-1 pr-3 font-medium">Bras (mm)</th>
                       <th className="pb-1 pr-3 font-medium">Type</th>
@@ -427,10 +430,10 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
                   </thead>
                   <tbody>
                     {stations.map((s, idx) => (
-                      <tr key={idx} className="border-t border-[var(--border)]">
+                      <tr key={idx} className="border-t border-line">
                         <td className="py-1.5 pr-3">
                           <input
-                            className="w-full px-2 py-1 rounded text-xs text-[var(--text-1)] font-mono bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                            className="w-full px-2 py-1 rounded text-xs text-ink font-mono bg-card border border-line focus:outline-none focus:border-amber"
                             value={s.name}
                             onChange={e => updateStation(idx, 'name', e.target.value)}
                             placeholder="Pilote"
@@ -438,14 +441,14 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
                         </td>
                         <td className="py-1.5 pr-3">
                           <input type="number"
-                            className="w-24 px-2 py-1 rounded text-xs font-mono text-[var(--text-1)] bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                            className="w-24 px-2 py-1 rounded text-xs font-mono text-ink bg-card border border-line focus:outline-none focus:border-amber"
                             value={s.arm}
                             onChange={e => updateStation(idx, 'arm', Number(e.target.value))}
                           />
                         </td>
                         <td className="py-1.5 pr-3">
                           <select
-                            className="px-2 py-1 rounded text-xs text-[var(--text-1)] bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                            className="px-2 py-1 rounded text-xs text-ink bg-card border border-line focus:outline-none focus:border-amber"
                             value={s.kind}
                             onChange={e => updateStation(idx, 'kind', e.target.value)}
                           >
@@ -459,7 +462,7 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
                               id={`station-capacity-${idx}`}
                               type="number"
                               aria-label={`${s.name} (L)`}
-                              className="w-24 px-2 py-1 rounded text-xs font-mono text-[var(--text-1)] bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)]"
+                              className="w-24 px-2 py-1 rounded text-xs font-mono text-ink bg-card border border-line focus:outline-none focus:border-amber"
                               value={s.capacityL}
                               onChange={e => updateStation(idx, 'capacityL', Number(e.target.value))}
                             />
@@ -475,17 +478,17 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
               </div>
             )}
             <Button variant="ghost" size="sm" onClick={addStation}>+ Ajouter station</Button>
-            <p className="text-xs text-[var(--text-dim)] mt-2">
+            <p className="text-xs text-dim mt-2">
               Capacité totale : {totalFuelCapacity({ emptyWeight, emptyArm, stations, envelopePoints: [] })} L
             </p>
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
+            <label className="text-xs font-medium text-muted uppercase tracking-wide">
               Points d'enveloppe [[kg, mm], ...]
             </label>
             <textarea
-              className="w-full px-3 py-2 rounded text-xs text-[var(--text-1)] font-mono bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)] resize-y"
+              className="w-full px-3 py-2 rounded text-xs text-ink font-mono bg-card border border-line focus:outline-none focus:border-amber resize-y"
               rows={6}
               value={envelopeJson}
               onChange={e => setEnvelopeJson(e.target.value)}
@@ -500,11 +503,11 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
           <SectionTitle>Performances</SectionTitle>
 
           <div className="flex flex-col gap-1 mb-6">
-            <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
+            <label className="text-xs font-medium text-muted uppercase tracking-wide">
               Table décollage (toTable — JSON)
             </label>
             <textarea
-              className="w-full px-3 py-2 rounded text-xs text-[var(--text-1)] font-mono bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)] resize-y"
+              className="w-full px-3 py-2 rounded text-xs text-ink font-mono bg-card border border-line focus:outline-none focus:border-amber resize-y"
               rows={6}
               value={toTableJson}
               onChange={e => {
@@ -515,23 +518,23 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
             />
             <PerfTablePreview json={toTableJson} />
             {toTableValidation.errors.length > 0 && (
-              <div className="mt-1 p-2 rounded border border-[var(--red)] bg-[var(--red)]/10 text-[var(--red)] text-xs space-y-0.5">
+              <div className="mt-1 p-2 rounded border border-red bg-red/10 text-red text-xs space-y-0.5">
                 {toTableValidation.errors.map((e, i) => <div key={i}>✕ {e}</div>)}
               </div>
             )}
             {toTableValidation.warnings.length > 0 && (
-              <div className="mt-1 p-2 rounded border border-[var(--amber)] bg-[var(--amber)]/10 text-[var(--amber)] text-xs space-y-0.5">
+              <div className="mt-1 p-2 rounded border border-amber bg-amber/10 text-amber text-xs space-y-0.5">
                 {toTableValidation.warnings.map((w, i) => <div key={i}>⚠ {w}</div>)}
               </div>
             )}
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
+            <label className="text-xs font-medium text-muted uppercase tracking-wide">
               Table atterrissage (ldgTable — JSON)
             </label>
             <textarea
-              className="w-full px-3 py-2 rounded text-xs text-[var(--text-1)] font-mono bg-[var(--bg-card)] border border-[var(--border)] focus:outline-none focus:border-[var(--amber)] resize-y"
+              className="w-full px-3 py-2 rounded text-xs text-ink font-mono bg-card border border-line focus:outline-none focus:border-amber resize-y"
               rows={6}
               value={ldgTableJson}
               onChange={e => {
@@ -542,12 +545,12 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
             />
             <PerfTablePreview json={ldgTableJson} />
             {ldgTableValidation.errors.length > 0 && (
-              <div className="mt-1 p-2 rounded border border-[var(--red)] bg-[var(--red)]/10 text-[var(--red)] text-xs space-y-0.5">
+              <div className="mt-1 p-2 rounded border border-red bg-red/10 text-red text-xs space-y-0.5">
                 {ldgTableValidation.errors.map((e, i) => <div key={i}>✕ {e}</div>)}
               </div>
             )}
             {ldgTableValidation.warnings.length > 0 && (
-              <div className="mt-1 p-2 rounded border border-[var(--amber)] bg-[var(--amber)]/10 text-[var(--amber)] text-xs space-y-0.5">
+              <div className="mt-1 p-2 rounded border border-amber bg-amber/10 text-amber text-xs space-y-0.5">
                 {ldgTableValidation.warnings.map((w, i) => <div key={i}>⚠ {w}</div>)}
               </div>
             )}
@@ -555,7 +558,7 @@ export function AircraftEditorScreen({ editingAircraftId, prefillAircraft, onSav
         </Card>
 
         <div className="flex gap-3 justify-end pb-8">
-          <Button variant="ghost" onClick={onCancel}>Annuler</Button>
+          <Button variant="ghost" onClick={backToFleet}>Annuler</Button>
           <Button
             variant="primary"
             onClick={handleSave}

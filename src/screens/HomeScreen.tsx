@@ -1,21 +1,19 @@
 import { useState, useCallback, useMemo, useRef } from 'react'
-import { listDossiers, deleteDossier, duplicateDossier, downloadDossier, loadDossierFromFile } from '../lib/storage'
+import { useNavigate } from 'react-router'
+import { listDossiers, deleteDossier, duplicateDossier, downloadDossier, loadDossierFromFile, getAircraft, saveDossier } from '../lib/storage'
+import { createNewDossier } from '../lib/dossierTransforms'
 import type { FlightDossier } from '../types'
 import { Button } from '../components/ui/Button'
 import { DeleteIconButton } from '../components/ui/DeleteIconButton'
 import { Card } from '../components/ui/Card'
 import { NewDossierModal } from '../features/dossier/NewDossierModal'
 
-interface HomeScreenProps {
-  onOpenDossier: (dossier: FlightDossier) => void
-  onNewDossier: (aircraftId: string) => void
-}
-
 function dossierRowKey(d: FlightDossier): string {
   return `${d.name}|${d.date}`
 }
 
-export function HomeScreen({ onOpenDossier, onNewDossier }: HomeScreenProps) {
+export function HomeScreen() {
+  const navigate = useNavigate()
   const [dossiers, setDossiers] = useState(() => listDossiers())
   const [search, setSearch] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -24,23 +22,34 @@ export function HomeScreen({ onOpenDossier, onNewDossier }: HomeScreenProps) {
 
   const refresh = () => setDossiers(listDossiers())
 
+  const openDossier = useCallback((dossier: FlightDossier) => {
+    saveDossier(dossier)
+    navigate(`/dossier/${dossier.id}/branches`)
+  }, [navigate])
+
+  const startNewDossier = useCallback((aircraftId: string) => {
+    const aircraft = getAircraft(aircraftId)
+    if (!aircraft) return
+    openDossier(createNewDossier(aircraft, new Date()))
+  }, [openDossier])
+
   const handleDelete = useCallback((id: string) => {
     deleteDossier(id)
     refresh()
   }, [])
 
   const handleDuplicate = useCallback((dossier: FlightDossier) => {
-    onOpenDossier(duplicateDossier(dossier))
-  }, [onOpenDossier])
+    openDossier(duplicateDossier(dossier))
+  }, [openDossier])
 
   const handleOpenFile = useCallback(async (file: File) => {
     try {
       const dossier = await loadDossierFromFile(file)
-      onOpenDossier(dossier)
+      openDossier(dossier)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Fichier invalide')
     }
-  }, [onOpenDossier])
+  }, [openDossier])
 
   const collisionKeys = useMemo(() => {
     const counts = new Map<string, number>()
@@ -56,12 +65,12 @@ export function HomeScreen({ onOpenDossier, onNewDossier }: HomeScreenProps) {
   return (
     <div className="min-h-full p-6 max-w-4xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold text-[var(--text-1)] mb-1">dossier de vol</h1>
-        <p className="text-[var(--text-muted)] text-sm">Préparation de vol VFR</p>
+        <h1 className="text-2xl font-semibold text-ink mb-1">dossier de vol</h1>
+        <p className="text-muted text-sm">Préparation de vol VFR</p>
       </div>
 
       {error && (
-        <div className="mb-4 p-3 rounded border border-[var(--red)] bg-[var(--red)]/10 text-[var(--red)] text-sm">
+        <div className="mb-4 p-3 rounded border border-red bg-red/10 text-red text-sm">
           {error}
           <button className="ml-2 underline" onClick={() => setError(null)}>Fermer</button>
         </div>
@@ -89,24 +98,24 @@ export function HomeScreen({ onOpenDossier, onNewDossier }: HomeScreenProps) {
 
       <section>
         <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
-          <h2 className="text-sm font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+          <h2 className="text-sm font-semibold text-muted uppercase tracking-wider">
             Dossiers ({filtered.length})
           </h2>
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Rechercher un dossier..."
-            className="flex-1 min-w-48 max-w-xs text-sm bg-[var(--bg-card)] border border-[var(--border)] rounded px-3 py-1.5 text-[var(--text-1)] focus:border-[var(--amber)] focus:outline-none"
+            className="flex-1 min-w-48 max-w-xs text-sm bg-card border border-line rounded px-3 py-1.5 text-ink focus:border-amber focus:outline-none"
           />
         </div>
 
         {dossiers.length === 0 ? (
           <Card padding="lg" className="text-center">
-            <p className="text-[var(--text-muted)]">Aucun dossier pour l'instant</p>
+            <p className="text-muted">Aucun dossier pour l'instant</p>
           </Card>
         ) : filtered.length === 0 ? (
           <Card padding="lg" className="text-center">
-            <p className="text-[var(--text-muted)]">Aucun dossier ne correspond à la recherche</p>
+            <p className="text-muted">Aucun dossier ne correspond à la recherche</p>
           </Card>
         ) : (
           <div className="grid gap-3">
@@ -115,18 +124,18 @@ export function HomeScreen({ onOpenDossier, onNewDossier }: HomeScreenProps) {
                 key={d.id}
                 padding="md"
                 className="flex items-center gap-4 cursor-pointer"
-                onClick={() => onOpenDossier(d)}
+                onClick={() => openDossier(d)}
               >
                 <div className="flex-1">
-                  <div className="font-medium text-[var(--text-1)]">
+                  <div className="font-medium text-ink">
                     {d.name}
                     {collisionKeys.has(dossierRowKey(d)) && (
-                      <span className="ml-2 text-[var(--text-dim)] text-xs font-mono" title={`id: ${d.id}`}>
+                      <span className="ml-2 text-dim text-xs font-mono" title={`id: ${d.id}`}>
                         #{d.id.slice(0, 6)}
                       </span>
                     )}
                   </div>
-                  <div className="text-sm text-[var(--text-muted)]">{d.date}</div>
+                  <div className="text-sm text-muted">{d.date}</div>
                 </div>
                 <div className="flex gap-2" onClick={e => e.stopPropagation()}>
                   <Button variant="ghost" size="sm" onClick={() => downloadDossier(d)}>
@@ -151,7 +160,7 @@ export function HomeScreen({ onOpenDossier, onNewDossier }: HomeScreenProps) {
         <NewDossierModal
           onSelect={(aircraftId) => {
             setShowNewModal(false)
-            onNewDossier(aircraftId)
+            startNewDossier(aircraftId)
           }}
           onClose={() => setShowNewModal(false)}
         />

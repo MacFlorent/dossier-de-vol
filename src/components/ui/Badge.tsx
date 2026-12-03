@@ -12,11 +12,11 @@ interface BadgeProps {
 
 export function Badge({ variant = 'neutral', children, className = '', style, onClick }: BadgeProps) {
   const variants: Record<BadgeVariant, string> = {
-    success: 'bg-[var(--green)]/20 text-[var(--green)] border-[var(--green)]/40',
-    warning: 'bg-[var(--amber)]/20 text-[var(--amber)] border-[var(--amber)]/40',
-    error: 'bg-[var(--red)]/20 text-[var(--red)] border-[var(--red)]/40',
-    info: 'bg-[var(--blue)]/20 text-[var(--blue)] border-[var(--blue)]/40',
-    neutral: 'bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border)]',
+    success: 'bg-green/20 text-green border-green/40',
+    warning: 'bg-amber/20 text-amber border-amber/40',
+    error: 'bg-red/20 text-red border-red/40',
+    info: 'bg-blue/20 text-blue border-blue/40',
+    neutral: 'bg-card text-muted border-line',
   }
 
   return (
