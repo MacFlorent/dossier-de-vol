@@ -11,8 +11,12 @@ export function useAircraftList() {
   return useQuery({ queryKey: aircraftKeys.all, queryFn: () => aircraftRepository.list() })
 }
 
+/** `data` is `null` for an unknown id: TanStack Query forbids `undefined` as query data. */
 export function useAircraft(id: string) {
-  return useQuery({ queryKey: aircraftKeys.detail(id), queryFn: () => aircraftRepository.get(id) })
+  return useQuery({
+    queryKey: aircraftKeys.detail(id),
+    queryFn: async () => (await aircraftRepository.get(id)) ?? null,
+  })
 }
 
 export function useSaveAircraft() {

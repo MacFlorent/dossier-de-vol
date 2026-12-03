@@ -1,10 +1,11 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { HomeScreen } from '@/screens/HomeScreen'
 import { AircraftScreen } from '@/features/fleet/AircraftScreen'
+import { EditAircraftRoute, NewAircraftRoute } from '@/features/aircraft/AircraftEditorRoutes'
 import { AerodromeScreen } from '@/features/aerodromes/AerodromeScreen'
 import { AppLayout } from './AppLayout'
 import { DossierRoute } from './DossierRoute'
-import { DossierIndexRedirect, EditAircraftRoute, NewAircraftRoute, RethrowRouteError } from './routeElements'
+import { DossierIndexRedirect, RethrowRouteError } from './routeElements'
 
 export const routes: RouteObject[] = [
   {

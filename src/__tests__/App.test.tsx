@@ -3,6 +3,11 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../App'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { aircraftRepository } from '@/lib/database'
+import { createTestQueryClient } from './renderWithRouter'
+import { resetDatabase } from './fixtures/database'
+import { makeAircraft as makeAircraftV2 } from './fixtures/aircraft'
 import { saveAircraft, getDossier, listDossiers } from '../lib/storage'
 import type { Aircraft } from '../types'
 
@@ -121,7 +126,7 @@ describe('App — navigation', () => {
   })
 
   it('returns to the fleet screen (not home) after cancelling out of "+ Nouvel avion"', async () => {
-    render(<App />)
+    render(<QueryClientProvider client={createTestQueryClient()}><App /></QueryClientProvider>)
     await userEvent.click(screen.getByRole('button', { name: 'Avions' }))
     expect(screen.getByRole('heading', { name: 'Flotte' })).toBeInTheDocument()
 
@@ -135,17 +140,20 @@ describe('App — navigation', () => {
   })
 
   it('returns to the fleet screen with the aircraft still listed after editing and saving', async () => {
+    // The old fleet list still reads localStorage while the editor reads IndexedDB (until the fleet migration).
     saveAircraft(makeAircraft())
-    render(<App />)
+    await resetDatabase()
+    await aircraftRepository.save(makeAircraftV2({ id: 'ac-1' }))
+    render(<QueryClientProvider client={createTestQueryClient()}><App /></QueryClientProvider>)
     await userEvent.click(screen.getByRole('button', { name: 'Avions' }))
     expect(screen.getByText('DR400')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Modifier' }))
-    expect(screen.getByRole('heading', { name: "Modifier l'avion" })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: "Modifier l'avion" })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Sauvegarder' }))
 
-    expect(screen.getByRole('heading', { name: 'Flotte' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Flotte' })).toBeInTheDocument()
     expect(screen.getByText('DR400')).toBeInTheDocument()
   })
 })

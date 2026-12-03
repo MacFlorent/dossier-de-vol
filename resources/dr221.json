@@ -1,37 +1,74 @@
 {
-  "id": "template-dr221",
-  "name": "DR221",
-  "registration": "",
-  "sdReference": "",
-  "characteristics": {
-    "regimes": [
-      { "label": "75% puissance", "speed": 115, "fuelBurn": 25 }
-    ]
-  },
-  "massBalance": {
-    "emptyWeight": 521,
-    "emptyArm": 330,
-    "stations": [
-      { "name": "Pilote", "arm": 430, "kind": "dry" },
-      { "name": "Copilote", "arm": 430, "kind": "dry" },
-      { "name": "Passager Gauche", "arm": 1220, "kind": "dry" },
-      { "name": "Passager Droit", "arm": 1220, "kind": "dry" },
-      { "name": "Carburant", "arm": 1120, "kind": "fuel", "capacityL": 110 }
-    ],
+  "type": "DR221",
+  "regimes": [
+    {
+      "label": "75% puissance",
+      "tasKt": 115,
+      "fuelBurnLH": 25
+    }
+  ],
+  "wb": {
+    "emptyWeightPoint": {
+      "weightKg": 521,
+      "armMm": 330
+    },
     "envelopePoints": [
-      [440, 310],
-      [600, 310],
-      [840, 473],
-      [840, 590],
-      [440, 590]
+      {
+        "weightKg": 440,
+        "armMm": 310
+      },
+      {
+        "weightKg": 600,
+        "armMm": 310
+      },
+      {
+        "weightKg": 840,
+        "armMm": 473
+      },
+      {
+        "weightKg": 840,
+        "armMm": 590
+      },
+      {
+        "weightKg": 440,
+        "armMm": 590
+      }
+    ],
+    "stations": [
+      {
+        "name": "Pilote",
+        "armMm": 430,
+        "kind": "dry"
+      },
+      {
+        "name": "Copilote",
+        "armMm": 430,
+        "kind": "dry"
+      },
+      {
+        "name": "Passager Gauche",
+        "armMm": 1220,
+        "kind": "dry"
+      },
+      {
+        "name": "Passager Droit",
+        "armMm": 1220,
+        "kind": "dry"
+      },
+      {
+        "name": "Carburant",
+        "armMm": 1120,
+        "kind": "fuel",
+        "capacityL": 110
+      }
     ]
   },
   "performance": {
-    "toTable": {
-      "weights": [840],
-      "pressureAltitudes": [0, 1640, 3281, 4922],
-      "oats": [0, 15, 30, 45],
-      "values": [
+    "takeoff": {
+      "weightsKg": [840],
+      "pressureAltitudesFt": [0, 1640, 3281, 4922],
+      "oatsC": [0, 15, 30, 45],
+      "valuesM": [
         [
           [440, 470, 500, 540],
           [490, 540, 580, 630],
@@ -39,7 +76,7 @@
           [680, 740, 800, 880]
         ]
       ],
-      "grassValues": [
+      "grassValuesM": [
         [
           [520, 560, 600, 660],
           [600, 660, 730, 800],
@@ -48,26 +85,48 @@
         ]
       ],
       "windCorrections": [
-        { "speedKt": 10, "factor": 0.85 },
-        { "speedKt": 20, "factor": 0.67 },
-        { "speedKt": 30, "factor": 0.56 }
+        {
+          "speedKt": 10,
+          "factor": 0.85
+        },
+        {
+          "speedKt": 20,
+          "factor": 0.67
+        },
+        {
+          "speedKt": 30,
+          "factor": 0.56
+        }
       ],
       "weightCorrection": "quadratic",
-      "referenceWeight": 840,
-      "weightCorrectionDivisor": 830
+      "referenceWeightKg": 840,
+      "weightCorrectionDivisorKg": 830
     },
-    "ldgTable": {
-      "weights": [750, 840],
-      "pressureAltitudes": [0],
-      "oats": [15],
-      "values": [
-        [[510]],
-        [[550]]
+    "landing": {
+      "weightsKg": [750, 840],
+      "pressureAltitudesFt": [0],
+      "oatsC": [15],
+      "valuesM": [
+        [
+          [510]
+        ],
+        [
+          [550]
+        ]
       ],
       "windCorrections": [
-        { "speedKt": 10, "factor": 0.85 },
-        { "speedKt": 20, "factor": 0.67 },
-        { "speedKt": 30, "factor": 0.56 }
+        {
+          "speedKt": 10,
+          "factor": 0.85
+        },
+        {
+          "speedKt": 20,
+          "factor": 0.67
+        },
+        {
+          "speedKt": 30,
+          "factor": 0.56
+        }
       ]
     }
   }

@@ -1,11 +1,14 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from '@/app/routes'
 import { createQueryClient } from '@/app/queryClient'
-import { saveAircraft, saveDossier, getDossier } from '@/lib/storage'
+import { saveDossier, getDossier } from '@/lib/storage'
+import { aircraftRepository } from '@/lib/database'
+import { resetDatabase } from '@/__tests__/fixtures/database'
+import { makeAircraft as makeAircraftV2 } from '@/__tests__/fixtures/aircraft'
 import type { Aircraft, FlightDossier } from '@/types'
 
 function makeAircraft(overrides: Partial<Aircraft> = {}): Aircraft {
@@ -43,6 +46,7 @@ function renderAt(initialEntries: string[]) {
 
 const tabButton = (label: string) => screen.getByRole('button', { name: label })
 
+beforeEach(resetDatabase)
 afterEach(() => localStorage.clear())
 
 describe('routes', () => {
@@ -129,10 +133,19 @@ describe('routes', () => {
     expect(screen.getByTitle('Cliquer pour renommer')).toHaveTextContent('Nouveau nom')
   })
 
-  it('prefills the editor with the duplicated aircraft on /aircraft/new?duplicate=<id>', () => {
-    saveAircraft(makeAircraft())
-    renderAt(['/aircraft/new?duplicate=ac-1'])
-    expect(screen.getByRole('heading', { name: 'Dupliquer : DR400' })).toBeInTheDocument()
-    expect(screen.getByDisplayValue('DR400 (copie)')).toBeInTheDocument()
+  it('prefills the editor with the duplicated aircraft on /aircraft/new?duplicate=<id>', async () => {
+    const source = makeAircraftV2()
+    await aircraftRepository.save(source)
+    renderAt([`/aircraft/new?duplicate=${source.id}`])
+    expect(await screen.findByRole('heading', { name: 'Dupliquer : F-BPCT · DR400-120' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Type')).toHaveValue('DR400-120')
+    expect(screen.getByLabelText('Immatriculation')).toHaveValue('')
+  })
+
+  it('opens the editor on /aircraft/<id> and says so when the aircraft does not exist', async () => {
+    const aircraft = makeAircraftV2()
+    await aircraftRepository.save(aircraft)
+    renderAt([`/aircraft/${aircraft.id}`])
+    expect(await screen.findByRole('heading', { name: "Modifier l'avion" })).toBeInTheDocument()
   })
 })

@@ -1,9 +1,27 @@
 import { useMemo } from 'react'
-import type { AircraftSnapshot, PerfConditions } from '../../types'
+import type { AircraftSnapshot, PerfConditions, PerformanceTable } from '../../types'
 import { computePerf } from '../../lib/aviation/perfCalc'
 import { validatePerformanceTable } from '../../lib/aviation/perfTableValidation'
 import { Card } from '../../components/ui/Card'
 import { Badge } from '../../components/ui/Badge'
+
+/**
+ * Temporary bridge until the perf tab is migrated: the dossier still holds old-format tables
+ * (weights, oats, values...) while the validator now reads the new axis names (weightsKg...).
+ */
+function withNewAxisNames(table: PerformanceTable) {
+  const { weights, pressureAltitudes, oats, values, grassValues, referenceWeight, weightCorrectionDivisor, ...rest } = table
+  return {
+    ...rest,
+    weightsKg: weights,
+    pressureAltitudesFt: pressureAltitudes,
+    oatsC: oats,
+    valuesM: values,
+    grassValuesM: grassValues,
+    referenceWeightKg: referenceWeight,
+    weightCorrectionDivisorKg: weightCorrectionDivisor,
+  }
+}
 
 interface Props {
   label: string
@@ -17,7 +35,7 @@ interface Props {
 
 export function PerfResultCard({ label, tableKey, aircraft, cond, availableDistance, availableLabel, perfRegulatory }: Props) {
   const table = tableKey === 'to' ? aircraft.performance.toTable : aircraft.performance.ldgTable
-  const validation = useMemo(() => validatePerformanceTable(table), [table])
+  const validation = useMemo(() => validatePerformanceTable(withNewAxisNames(table)), [table])
   const canCompute = validation.errors.length === 0
 
   const distBase = canCompute ? computePerf(table, cond) : 0

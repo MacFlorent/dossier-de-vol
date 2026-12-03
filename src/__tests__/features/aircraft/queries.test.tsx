@@ -29,6 +29,11 @@ describe('aircraft queries', () => {
     await waitFor(() => expect(result.current.one.data).toEqual(aircraft))
   })
 
+  it('resolves to null for an unknown id', async () => {
+    const { result } = renderHook(() => useAircraft('inconnu'), { wrapper: wrapper() })
+    await waitFor(() => expect(result.current.data).toBeNull())
+  })
+
   it('removes a deleted aircraft from the list', async () => {
     const aircraft = makeAircraft()
     const { result } = renderHook(
