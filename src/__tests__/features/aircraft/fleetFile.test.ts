@@ -37,6 +37,27 @@ describe('fleetFile', () => {
     expect(parseFleetFile(text)).toEqual([valid])
   })
 
+  it('drops unknown keys of an entry', () => {
+    const valid = makeAircraft()
+    const text = JSON.stringify({ version: 2, aircraft: [{ ...valid, sdReference: 'x', extra: 1 }] })
+    expect(parseFleetFile(text)).toEqual([valid])
+  })
+
+  it('skips an entry that the editor would refuse (empty envelope)', () => {
+    const bad = makeAircraft({
+      registration: 'F-BAD1',
+      wb: { ...makeAircraft().wb!, envelopePoints: [] },
+    })
+    const valid = makeAircraft()
+    expect(parseFleetFile(serializeFleet([bad, valid]))).toEqual([valid])
+  })
+
+  it('skips an entry with an empty registration', () => {
+    const bad = makeAircraft({ registration: '  ' })
+    const valid = makeAircraft()
+    expect(parseFleetFile(serializeFleet([bad, valid]))).toEqual([valid])
+  })
+
   it('refuses a file without any valid aircraft', () => {
     const text = JSON.stringify({ version: 2, aircraft: [{ id: 'x' }] })
     expect(() => parseFleetFile(text)).toThrow('Fichier de flotte invalide — aucun avion valide dans le fichier')

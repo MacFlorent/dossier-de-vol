@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -170,5 +170,29 @@ describe('AircraftEditor — duplication', () => {
   it('shows Avion introuvable when the source does not exist', async () => {
     renderAt('/aircraft/new?duplicate=inconnu')
     expect(await screen.findByText('Avion introuvable')).toBeInTheDocument()
+  })
+})
+
+describe('AircraftEditor — loading error', () => {
+  it('shows a neutral message (not "introuvable") when the query fails, on edit and on duplicate', async () => {
+    vi.spyOn(aircraftRepository, 'get').mockRejectedValue(new Error('IndexedDB down'))
+    try {
+      renderAt('/aircraft/ac-1')
+      expect(await screen.findByText("Impossible de charger l'avion")).toBeInTheDocument()
+      expect(screen.queryByText('Avion introuvable')).not.toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Retour à la flotte' })).toBeInTheDocument()
+    } finally {
+      vi.restoreAllMocks()
+    }
+  })
+
+  it('shows the same neutral message for a duplicate source that fails to load', async () => {
+    vi.spyOn(aircraftRepository, 'get').mockRejectedValue(new Error('IndexedDB down'))
+    try {
+      renderAt('/aircraft/new?duplicate=ac-1')
+      expect(await screen.findByText("Impossible de charger l'avion")).toBeInTheDocument()
+    } finally {
+      vi.restoreAllMocks()
+    }
   })
 })

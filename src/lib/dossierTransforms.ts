@@ -8,16 +8,23 @@ function emptyLoading(aircraft: Aircraft): StationLoading {
   return Object.fromEntries((aircraft.wb?.stations ?? []).map(s => [s.name, 0]))
 }
 
+/** Stations that still exist keep their loading, new ones start at 0, removed ones are dropped. */
+function reloadedLoading(previous: StationLoading, aircraft: Aircraft): StationLoading {
+  return Object.fromEntries((aircraft.wb?.stations ?? []).map(s => [s.name, previous[s.name] ?? 0]))
+}
+
 export function applyAircraftChange(dossier: FlightDossier, newAircraft: Aircraft): FlightDossier {
   const snapshot: AircraftSnapshot = { ...newAircraft, snapshotAt: new Date().toISOString() }
+  // Reloading the same aircraft from the fleet keeps what the user entered; another aircraft starts clean.
+  const isReload = newAircraft.id === dossier.aircraft.id
   return {
     ...dossier,
     aircraft: snapshot,
     fuelInputs: Object.fromEntries(
       dossier.branches.map(b => [b.id, dossier.fuelInputs[b.id] ?? { ...DEFAULT_FUEL_INPUTS }])
     ),
-    loading: emptyLoading(newAircraft),
-    perfInputs: {},
+    loading: isReload ? reloadedLoading(dossier.loading, newAircraft) : emptyLoading(newAircraft),
+    perfInputs: isReload ? dossier.perfInputs : {},
     updatedAt: new Date().toISOString(),
   }
 }

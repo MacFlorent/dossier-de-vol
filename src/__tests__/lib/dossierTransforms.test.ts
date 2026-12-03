@@ -81,6 +81,39 @@ describe('applyAircraftChange', () => {
   })
 })
 
+describe('applyAircraftChange — reload of the same aircraft', () => {
+  const reloaded: Aircraft = makeAircraft({
+    id: 'ac-old',
+    wb: {
+      emptyWeightPoint: { weightKg: 700, armMm: 350 },
+      stations: [
+        { name: 'Pilote', armMm: 300, kind: 'dry' },
+        { name: 'Bagages', armMm: 900, kind: 'dry' },
+      ],
+      envelopePoints: [],
+    },
+  })
+
+  it('keeps the loading of stations that still exist, new stations at 0, removed ones dropped', () => {
+    const dossier = { ...baseDossier, loading: { Pilote: 80, Obsolete: 12 } }
+    expect(applyAircraftChange(dossier, reloaded).loading).toEqual({ Pilote: 80, Bagages: 0 })
+  })
+
+  it('keeps perfInputs', () => {
+    expect(applyAircraftChange(baseDossier, reloaded).perfInputs).toBe(baseDossier.perfInputs)
+  })
+
+  it('refreshes the snapshot with the fleet data', () => {
+    expect(applyAircraftChange(baseDossier, reloaded).aircraft.wb).toEqual(reloaded.wb)
+  })
+
+  it('still resets loading and perfInputs for a different aircraft', () => {
+    const result = applyAircraftChange(baseDossier, { ...reloaded, id: 'ac-other' })
+    expect(result.loading).toEqual({ Pilote: 0, Bagages: 0 })
+    expect(result.perfInputs).toEqual({})
+  })
+})
+
 describe('createNewDossier', () => {
   const twoStationAircraft: Aircraft = {
     ...newAircraft,

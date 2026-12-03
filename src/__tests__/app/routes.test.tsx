@@ -143,4 +143,20 @@ describe('routes', () => {
     renderAt([`/aircraft/${aircraft.id}`])
     expect(await screen.findByRole('heading', { name: "Modifier l'avion" })).toBeInTheDocument()
   })
+
+  it('reloads a dossier snapshot from the fleet after the aircraft was completed', async () => {
+    saveDossier(makeDossier({ aircraft: makeAircraftSnapshot({ id: 'ac-1', wb: undefined }) }))
+    renderAt(['/dossier/d-1/wb'])
+    // The WB tab and the print sheet both show the message.
+    expect((await screen.findAllByText('Données manquantes : masse et centrage.')).length).toBeGreaterThan(0)
+
+    // The user completed the aircraft in the editor: the fleet copy now has a wb.
+    await aircraftRepository.save(makeAircraft({ id: 'ac-1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Changer' }))
+    await userEvent.click(await screen.findByText('Recharger depuis la flotte'))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }))
+
+    expect(screen.queryAllByText('Données manquantes : masse et centrage.')).toHaveLength(0)
+    expect(getDossier('d-1')?.aircraft.wb).toBeDefined()
+  })
 })

@@ -13,17 +13,30 @@ const other = () => makeAircraft({ id: 'ac-2', registration: 'F-GXYZ', type: 'C1
 beforeEach(resetDatabase)
 
 describe('ChangeAircraftModal', () => {
-  it('lists fleet aircraft excluding the current one', async () => {
-    await aircraftRepository.saveMany([current(), other()])
+  it('lists the current aircraft first with « Recharger depuis la flotte », then the others', async () => {
+    await aircraftRepository.saveMany([other(), current()])
     renderWithRouter(<ChangeAircraftModal currentAircraftId="ac-1" onConfirm={vi.fn()} onClose={vi.fn()} />)
     expect(await screen.findByText('F-GXYZ · C172')).toBeInTheDocument()
-    expect(screen.queryByText('F-GABC · DR400')).not.toBeInTheDocument()
+    const buttons = screen.getAllByRole('button')
+    expect(buttons[0]).toHaveTextContent('F-GABC · DR400')
+    expect(buttons[0]).toHaveTextContent('Recharger depuis la flotte')
+    expect(buttons[1]).toHaveTextContent('F-GXYZ · C172')
+    expect(buttons[1]).not.toHaveTextContent('Recharger depuis la flotte')
   })
 
-  it('shows a message when the fleet has no other aircraft', async () => {
-    await aircraftRepository.save(current())
+  it('reloads the current aircraft: confirm calls onConfirm with the fleet copy', async () => {
+    const fleetCopy = makeAircraft({ id: 'ac-1', registration: 'F-GABC', type: 'DR400', regimes: [{ label: 'Eco', tasKt: 90, fuelBurnLH: 20 }] })
+    await aircraftRepository.save(fleetCopy)
+    const onConfirm = vi.fn()
+    renderWithRouter(<ChangeAircraftModal currentAircraftId="ac-1" onConfirm={onConfirm} onClose={vi.fn()} />)
+    await userEvent.click(await screen.findByText('Recharger depuis la flotte'))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }))
+    expect(onConfirm).toHaveBeenCalledWith(fleetCopy)
+  })
+
+  it('shows a message when the fleet is empty', async () => {
     renderWithRouter(<ChangeAircraftModal currentAircraftId="ac-1" onConfirm={vi.fn()} onClose={vi.fn()} />)
-    expect(await screen.findByText('Aucun autre avion dans la flotte.')).toBeInTheDocument()
+    expect(await screen.findByText('Aucun avion dans la flotte.')).toBeInTheDocument()
   })
 
   it('shows TAS and autonomie for each candidate aircraft', async () => {

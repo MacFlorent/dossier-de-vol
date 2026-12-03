@@ -15,6 +15,9 @@ function parseTable(json: string): PerformanceTable | undefined {
   return undefined
 }
 
+/** The JSON is user text: anything but a number is shown as a dash (never rendered as a React child). */
+const cell = (v: unknown) => (typeof v === 'number' ? v : '—')
+
 /** Read-only grid of a performance table (one OAT column at a time), drawn from its JSON text. */
 export function PerfTablePreview({ json }: { json: string }) {
   const [oatIdx, setOatIdx] = useState(0)
@@ -67,20 +70,20 @@ export function PerfTablePreview({ json }: { json: string }) {
         </thead>
         <tbody>
           {t.pressureAltitudesFt.map((pa, pi) => (
-            <tr key={pa} className="border-t border-line">
+            <tr key={pi} className="border-t border-line">
               <td className="text-right pr-4 py-1 text-muted">{pa}</td>
               {grass
                 ? t.weightsKg.flatMap((_, wi) => [
                     <td key={`${wi}-dur`} className="text-right px-2 py-1 text-ink">
-                      {t.valuesM[wi]?.[pi]?.[safeIdx] ?? '—'}
+                      {cell(t.valuesM[wi]?.[pi]?.[safeIdx])}
                     </td>,
                     <td key={`${wi}-herbe`} className="text-right px-2 py-1 text-dim">
-                      {grass[wi]?.[pi]?.[safeIdx] ?? '—'}
+                      {cell(grass[wi]?.[pi]?.[safeIdx])}
                     </td>,
                   ])
                 : t.weightsKg.map((_, wi) => (
                     <td key={wi} className="text-right px-3 py-1 text-ink">
-                      {t.valuesM[wi]?.[pi]?.[safeIdx] ?? '—'}
+                      {cell(t.valuesM[wi]?.[pi]?.[safeIdx])}
                     </td>
                   ))}
             </tr>

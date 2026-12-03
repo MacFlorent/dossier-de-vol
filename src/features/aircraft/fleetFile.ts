@@ -1,5 +1,6 @@
 import { isAircraft, normalizeRegistration } from '@/lib/aircraft'
-import type { Aircraft } from '@/types/aircraft'
+import { AircraftFactory, type Aircraft } from '@/types/aircraft'
+import { aircraftToForm, formToAircraft } from './aircraftForm'
 
 export const FLEET_FILE_VERSION = 2
 
@@ -31,9 +32,13 @@ export function parseFleetFile(text: string): Aircraft[] {
   const byRegistration = new Map<string, Aircraft>()
   for (const entry of file.aircraft as unknown[]) {
     if (!isAircraft(entry)) continue
-    const key = normalizeRegistration(entry.registration)
+    // Normalised (unknown keys dropped), then held to the editor's rules: an aircraft the
+    // editor would refuse to save does not enter the fleet through an import either.
+    const aircraft = AircraftFactory.fromObject(entry)
+    if (formToAircraft(aircraftToForm(aircraft), { id: aircraft.id, otherRegistrations: [] }).errors.length > 0) continue
+    const key = normalizeRegistration(aircraft.registration)
     byRegistration.delete(key) // re-insert so the surviving entry keeps its file position
-    byRegistration.set(key, entry)
+    byRegistration.set(key, aircraft)
   }
   if (byRegistration.size === 0) {
     throw new FleetFileError('Fichier de flotte invalide — aucun avion valide dans le fichier')

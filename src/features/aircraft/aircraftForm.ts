@@ -101,6 +101,10 @@ function parseRegimes(rows: RegimeForm[], errors: string[]): AircraftRegime[] {
       errors.push(`${where} : valeur numérique invalide`)
     } else if (tas.value === undefined || burn.value === undefined) {
       errors.push(`${where} : vitesse et consommation obligatoires`)
+    } else if (tas.value <= 0) {
+      errors.push(`${where} : la vitesse doit être positive`)
+    } else if (burn.value <= 0) {
+      errors.push(`${where} : la consommation doit être positive`)
     } else if (isBlank(row.label)) {
       errors.push(`${where} : libellé obligatoire`)
     } else {
@@ -110,9 +114,13 @@ function parseRegimes(rows: RegimeForm[], errors: string[]): AircraftRegime[] {
   return regimes
 }
 
+/** A row the user added but never filled: ignored, like a blank regime row. */
+const isBlankStation = (row: StationForm) => isBlank(row.name) && isBlank(row.armMm) && isBlank(row.capacityL)
+
 function parseStations(rows: StationForm[], errors: string[]): AircraftWbStation[] {
   const stations: AircraftWbStation[] = []
   rows.forEach((row, index) => {
+    if (isBlankStation(row)) return
     const where = `Station ${index + 1}`
     const arm = parseNumber(row.armMm)
     const capacity = parseNumber(row.capacityL)
@@ -123,6 +131,8 @@ function parseStations(rows: StationForm[], errors: string[]): AircraftWbStation
     } else if (row.kind === 'fuel') {
       if (capacity.value === undefined) {
         errors.push(`${where} : capacité obligatoire pour une station carburant`)
+      } else if (capacity.value <= 0) {
+        errors.push(`${where} : la capacité doit être positive`)
       } else {
         stations.push({ name: row.name.trim(), armMm: arm.value, kind: 'fuel', capacityL: capacity.value })
       }
@@ -152,6 +162,10 @@ export function isEnvelope(value: unknown): value is WbPoint[] {
 
 /** Envelope text → points. undefined (with an error pushed) when invalid. */
 function parseEnvelope(json: string, errors: string[]): WbPoint[] | undefined {
+  if (isEmptyEnvelope(json)) {
+    errors.push('Enveloppe obligatoire (au moins 3 points)')
+    return undefined
+  }
   let parsed: unknown
   try {
     parsed = JSON.parse(json)
@@ -180,7 +194,7 @@ function parseWb(form: AircraftForm, errors: string[]): AircraftWb | undefined {
   const allEmpty =
     isBlank(form.emptyWeightKg) &&
     isBlank(form.emptyArmMm) &&
-    form.stations.length === 0 &&
+    form.stations.every(isBlankStation) &&
     isEmptyEnvelope(form.envelopeJson)
   if (allEmpty) return undefined
 
@@ -189,6 +203,7 @@ function parseWb(form: AircraftForm, errors: string[]): AircraftWb | undefined {
   if ('invalid' in weight || 'invalid' in arm) errors.push('Masse et bras à vide : valeur numérique invalide')
   else {
     if (weight.value === undefined) errors.push('Masse à vide obligatoire')
+    else if (weight.value <= 0) errors.push('Masse à vide : doit être positive')
     if (arm.value === undefined) errors.push('Bras à vide obligatoire')
   }
   const stations = parseStations(form.stations, errors)

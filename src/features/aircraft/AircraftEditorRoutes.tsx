@@ -4,10 +4,11 @@ import { AircraftFactory } from '@/types/aircraft'
 import { AircraftEditor } from './AircraftEditor'
 import { useAircraft } from './queries'
 
-function NotFound() {
+function NotFound({ failed = false }: { failed?: boolean }) {
   return (
     <div className="p-6 max-w-3xl mx-auto">
-      <p className="text-muted mb-3">Avion introuvable</p>
+      {/* A failed query is not a missing aircraft: the global banner reports the error itself. */}
+      <p className="text-muted mb-3">{failed ? "Impossible de charger l'avion" : 'Avion introuvable'}</p>
       <Link to="/aircraft" className="text-amber text-sm">Retour à la flotte</Link>
     </div>
   )
@@ -30,8 +31,9 @@ export function NewAircraftRoute() {
 }
 
 function DuplicateAircraftEditor({ sourceId }: { sourceId: string }) {
-  const { data: source, isPending } = useAircraft(sourceId)
+  const { data: source, isPending, isError } = useAircraft(sourceId)
   if (isPending) return <Loading />
+  if (isError) return <NotFound failed />
   if (!source) return <NotFound />
   // Everything but the id and the registration.
   const copy = { ...source, id: crypto.randomUUID(), registration: '' }
@@ -41,8 +43,9 @@ function DuplicateAircraftEditor({ sourceId }: { sourceId: string }) {
 /** `/aircraft/:id`: edition of an existing aircraft. */
 export function EditAircraftRoute() {
   const { id = '' } = useParams()
-  const { data: aircraft, isPending } = useAircraft(id)
+  const { data: aircraft, isPending, isError } = useAircraft(id)
   if (isPending) return <Loading />
+  if (isError) return <NotFound failed />
   if (!aircraft) return <NotFound />
   return <AircraftEditor key={id} initial={aircraft} mode="edit" />
 }

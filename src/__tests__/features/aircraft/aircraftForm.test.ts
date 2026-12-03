@@ -70,8 +70,41 @@ describe('formToAircraft', () => {
   })
 
   it('refuses a station without name or arm', () => {
-    const form = validForm({ stations: [{ name: '', armMm: '', kind: 'dry', capacityL: '' }] })
+    const form = validForm({ stations: [{ name: '', armMm: '300', kind: 'dry', capacityL: '' }] })
     expect(errorsOf(form)).toContain('Station 1 : nom et bras obligatoires')
+  })
+
+  it('ignores a fully blank station row', () => {
+    const base = makeAircraft()
+    const form = validForm({
+      stations: [...aircraftToForm(base).stations, { name: ' ', armMm: '', kind: 'dry', capacityL: '' }],
+    })
+    expect(formToAircraft(form, options).aircraft?.wb?.stations).toEqual(base.wb?.stations)
+  })
+
+  it.each(['', '[]'])('reports a missing envelope (not invalid JSON) for %j when wb is started', (envelopeJson) => {
+    const errors = errorsOf(validForm({ envelopeJson }))
+    expect(errors).toContain('Enveloppe obligatoire (au moins 3 points)')
+    expect(errors).not.toContain('Enveloppe : JSON invalide')
+  })
+
+  it('refuses a regime speed of 0', () => {
+    const form = validForm({ regimes: [{ label: 'Eco', tasKt: '0', fuelBurnLH: '20' }] })
+    expect(errorsOf(form)).toContain('Régime 1 : la vitesse doit être positive')
+  })
+
+  it('refuses a regime fuel burn of 0', () => {
+    const form = validForm({ regimes: [{ label: 'Eco', tasKt: '100', fuelBurnLH: '0' }] })
+    expect(errorsOf(form)).toContain('Régime 1 : la consommation doit être positive')
+  })
+
+  it('refuses a fuel capacity of 0', () => {
+    const form = validForm({ stations: [{ name: 'Réservoir', armMm: '1000', kind: 'fuel', capacityL: '0' }] })
+    expect(errorsOf(form)).toContain('Station 1 : la capacité doit être positive')
+  })
+
+  it('refuses an empty weight of 0', () => {
+    expect(errorsOf(validForm({ emptyWeightKg: '0' }))).toContain('Masse à vide : doit être positive')
   })
 
   it('refuses an envelope of two points', () => {
