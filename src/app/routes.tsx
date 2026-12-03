@@ -1,6 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { HomeScreen } from '@/screens/HomeScreen'
-import { AircraftScreen } from '@/features/fleet/AircraftScreen'
+import { AircraftList } from '@/features/aircraft/AircraftList'
 import { EditAircraftRoute, NewAircraftRoute } from '@/features/aircraft/AircraftEditorRoutes'
 import { AerodromeScreen } from '@/features/aerodromes/AerodromeScreen'
 import { AppLayout } from './AppLayout'
@@ -18,7 +18,7 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { path: '/', element: <HomeScreen /> },
-          { path: '/aircraft', element: <AircraftScreen /> },
+          { path: '/aircraft', element: <AircraftList /> },
           { path: '/aircraft/new', element: <NewAircraftRoute /> },
           { path: '/aircraft/:id', element: <EditAircraftRoute /> },
           { path: '/aerodromes', element: <AerodromeScreen /> },

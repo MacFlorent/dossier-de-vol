@@ -11,8 +11,8 @@ import { subscribeToErrors, type ReportedError } from '@/app/errors/errorReporte
 import { logger } from '@/utils/logger'
 
 // The fleet screen throws during render: a real route, so the real route tree is under test.
-vi.mock('@/features/fleet/AircraftScreen', () => ({
-  AircraftScreen: () => {
+vi.mock('@/features/aircraft/AircraftList', () => ({
+  AircraftList: () => {
     throw new Error('flotte cassée')
   },
 }))

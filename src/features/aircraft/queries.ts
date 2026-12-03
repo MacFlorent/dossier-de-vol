@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { aircraftRepository } from '@/lib/database'
+import { mergeFleet } from '@/features/aircraft/fleetFile'
 import type { Aircraft } from '@/types/aircraft'
 
 export const aircraftKeys = {
@@ -31,6 +32,19 @@ export function useDeleteAircraft() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => aircraftRepository.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aircraftKeys.all }),
+  })
+}
+
+/** Merges the selected aircraft into the stored fleet (all-or-nothing). */
+export function useImportFleet() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (selected: Aircraft[]) => {
+      const { toSave, added, updated } = mergeFleet(await aircraftRepository.list(), selected)
+      await aircraftRepository.saveMany(toSave)
+      return { added, updated }
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: aircraftKeys.all }),
   })
 }

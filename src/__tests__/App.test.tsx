@@ -120,7 +120,7 @@ describe('App — dossier autosave', () => {
 
 describe('App — navigation', () => {
   it('navigates to the fleet screen when the "Avions" link is clicked', async () => {
-    render(<App />)
+    render(<QueryClientProvider client={createTestQueryClient()}><App /></QueryClientProvider>)
     await userEvent.click(screen.getByRole('button', { name: 'Avions' }))
     expect(screen.getByRole('heading', { name: 'Flotte' })).toBeInTheDocument()
   })
@@ -140,13 +140,11 @@ describe('App — navigation', () => {
   })
 
   it('returns to the fleet screen with the aircraft still listed after editing and saving', async () => {
-    // The old fleet list still reads localStorage while the editor reads IndexedDB (until the fleet migration).
-    saveAircraft(makeAircraft())
     await resetDatabase()
     await aircraftRepository.save(makeAircraftV2({ id: 'ac-1' }))
     render(<QueryClientProvider client={createTestQueryClient()}><App /></QueryClientProvider>)
     await userEvent.click(screen.getByRole('button', { name: 'Avions' }))
-    expect(screen.getByText('DR400')).toBeInTheDocument()
+    expect(await screen.findByText('F-BPCT · DR400-120')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Modifier' }))
     expect(await screen.findByRole('heading', { name: "Modifier l'avion" })).toBeInTheDocument()
@@ -154,13 +152,13 @@ describe('App — navigation', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sauvegarder' }))
 
     expect(await screen.findByRole('heading', { name: 'Flotte' })).toBeInTheDocument()
-    expect(screen.getByText('DR400')).toBeInTheDocument()
+    expect(await screen.findByText('F-BPCT · DR400-120')).toBeInTheDocument()
   })
 })
 
 describe('App — router lifecycle', () => {
   it('keeps the router in use alive under StrictMode (back button still works)', async () => {
-    render(<StrictMode><App /></StrictMode>)
+    render(<StrictMode><QueryClientProvider client={createTestQueryClient()}><App /></QueryClientProvider></StrictMode>)
     await userEvent.click(screen.getByRole('button', { name: 'Avions' }))
     expect(screen.getByRole('heading', { name: 'Flotte' })).toBeInTheDocument()
 
