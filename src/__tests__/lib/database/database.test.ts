@@ -11,7 +11,7 @@ function create(options: ConstructorParameters<typeof DdvDatabase>[0] = {}, name
   return database
 }
 
-// The schema is empty for now, so test migrations create stores by name.
+// Test migrations create stores by name, outside the typed schema.
 const createStore = (storeName: string): Migration => (db) => {
   ;(db as unknown as IDBDatabase).createObjectStore(storeName)
 }
@@ -22,9 +22,9 @@ afterEach(async () => {
 })
 
 describe('DdvDatabase', () => {
-  it('opens a new database at version 1 with MIGRATIONS', async () => {
+  it('opens a new database at version MIGRATIONS.length with MIGRATIONS', async () => {
     const database = create({ migrations: MIGRATIONS })
-    expect((await database.db).version).toBe(1)
+    expect((await database.db).version).toBe(MIGRATIONS.length)
   })
 
   it('applies every migration on a new database', async () => {
