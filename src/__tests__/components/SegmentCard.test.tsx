@@ -133,4 +133,17 @@ describe('SegmentCard', () => {
     render(<SegmentCard segment={seg} tas={20} isLastEnroute={false} onChange={vi.fn()} />)
     expect(screen.getByText(/⚠/)).toBeInTheDocument()
   })
+
+  it('shows "—" for GS, WCA and duration when the TAS is unknown', () => {
+    render(<SegmentCard segment={makeSegment({ name: 'Vol', distanceNm: 50 })} isLastEnroute={false} onChange={vi.fn()} />)
+    expect(screen.getByText('GS:').textContent).toBe('GS: —')
+    expect(screen.getByText('WCA:').textContent).toBe('WCA: —')
+    expect(screen.getByText('Durée:').textContent).toBe('Durée: —')
+  })
+
+  it('leaves speed and duration out of the collapsed summary when the TAS is unknown', async () => {
+    render(<SegmentCard segment={makeSegment({ name: 'Vol', distanceNm: 50 })} isLastEnroute={false} onChange={vi.fn()} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Replier segment' }))
+    expect(screen.getByText('Vol · 50 nm')).toBeInTheDocument()
+  })
 })

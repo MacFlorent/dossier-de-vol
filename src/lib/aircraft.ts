@@ -1,4 +1,6 @@
 import type { Aircraft } from '@/types/aircraft'
+import { totalFuelCapacityL } from '@/lib/aviation/wbCalc'
+import { formatDuration } from '@/lib/format'
 
 export function normalizeRegistration(registration: string): string {
   return registration.trim().toUpperCase()
@@ -8,6 +10,27 @@ export function normalizeRegistration(registration: string): string {
 export function aircraftLabel(aircraft: Pick<Aircraft, 'registration' | 'type'>): string {
   const parts = [aircraft.registration, aircraft.type].filter((part) => part !== '')
   return parts.length > 0 ? parts.join(' · ') : 'Avion sans immatriculation'
+}
+
+/**
+ * Endurance on full tanks at the first regime, in minutes. Absent when it cannot be known:
+ * no wb, no regime, no fuel station or a non-positive fuel burn.
+ */
+export function maxEnduranceMin(aircraft: Pick<Aircraft, 'regimes' | 'wb'>): number | undefined {
+  const regime = aircraft.regimes.at(0)
+  if (!aircraft.wb || !regime || regime.fuelBurnLH <= 0) return undefined
+  const capacityL = totalFuelCapacityL(aircraft.wb)
+  return capacityL > 0 ? (capacityL / regime.fuelBurnLH) * 60 : undefined
+}
+
+/** "115 kt · 4h24 autonomie": unknown parts are left out; empty when nothing is known. */
+export function aircraftCruiseSummary(aircraft: Pick<Aircraft, 'regimes' | 'wb'>): string {
+  const parts: string[] = []
+  const regime = aircraft.regimes.at(0)
+  if (regime) parts.push(`${regime.tasKt} kt`)
+  const enduranceMin = maxEnduranceMin(aircraft)
+  if (enduranceMin !== undefined) parts.push(`${formatDuration(enduranceMin)} autonomie`)
+  return parts.join(' · ')
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

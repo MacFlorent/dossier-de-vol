@@ -2,23 +2,20 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { AppChrome } from '../../components/AppChrome'
 import type { FlightDossier } from '../../types'
+import { makeAircraftSnapshot } from '../fixtures/aircraft'
 
 function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
   return {
     id: 'd-1', name: 'Nav Test', date: '2026-07-19', departureTime: '',
-    aircraft: {
-      id: 'ac-1', name: 'DR400', registration: 'F-GABC', snapshotAt: '2026-07-19T00:00:00.000Z',
-      characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
-      massBalance: {
-        emptyWeight: 600, emptyArm: 800,
-        stations: [{ name: 'Carburant', arm: 800, kind: 'fuel', capacityL: 120 }],
+    aircraft: makeAircraftSnapshot({
+      id: 'ac-1',
+      regimes: [{ label: '75%', tasKt: 120, fuelBurnLH: 30 }],
+      wb: {
+        emptyWeightPoint: { weightKg: 600, armMm: 800 },
+        stations: [{ name: 'Carburant', armMm: 800, kind: 'fuel', capacityL: 120 }],
         envelopePoints: [],
       },
-      performance: {
-        toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-        ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-      },
-    },
+    }),
     branches: [
       { id: 'b1', label: 'Aller', aerodromes: [], segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null }], notes: '' },
     ],
@@ -73,11 +70,22 @@ describe('AppChrome — date editing', () => {
 })
 
 describe('AppChrome — aircraft card', () => {
-  it('shows aircraft name, registration, TAS and autonomie', () => {
+  it('shows aircraft label, TAS and autonomie', () => {
     render(<AppChrome screen="dossier" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
-    expect(screen.getByText('DR400 · F-GABC')).toBeInTheDocument()
+    expect(screen.getByText('F-BPCT · DR400-120')).toBeInTheDocument()
     // 120L / 30L/h = 4h -> formatDuration(240) = "4h00"
     expect(screen.getByText(/120 kt · 4h00 autonomie/)).toBeInTheDocument()
+  })
+
+  it('shows the label without speed, autonomie nor times when the aircraft has no regime', () => {
+    const dossier = makeDossier({ aircraft: makeAircraftSnapshot({ regimes: [] }) })
+    const { container } = render(<AppChrome screen="dossier" dossier={dossier} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
+    expect(screen.getByText('F-BPCT · DR400-120')).toBeInTheDocument()
+    expect(screen.queryByText(/autonomie/)).not.toBeInTheDocument()
+    expect(screen.getByText('120 nm')).toBeInTheDocument()
+    expect(screen.getByText('Temps total').previousSibling).toHaveTextContent(/^—$/)
+    expect(screen.getByText('Autonomie requise').previousSibling).toHaveTextContent(/^—$/)
+    expect(container.textContent).not.toMatch(/NaN|undefined/)
   })
 })
 
@@ -173,7 +181,7 @@ describe('AppChrome — dossier block visibility', () => {
   it('does not render the dossier identity/synthèse block on a non-dossier screen even when a dossier is open', () => {
     render(<AppChrome screen="aerodrome-db" dossier={makeDossier()} dossierTab="branches" onGoHome={vi.fn()} onSetTab={vi.fn()} />)
     expect(screen.queryByText('Nav Test')).not.toBeInTheDocument()
-    expect(screen.queryByText('DR400 · F-GABC')).not.toBeInTheDocument()
+    expect(screen.queryByText('F-BPCT · DR400-120')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Changer' })).not.toBeInTheDocument()
   })
 

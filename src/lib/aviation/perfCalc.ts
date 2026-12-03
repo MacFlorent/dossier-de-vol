@@ -1,4 +1,5 @@
-import type { PerformanceTable, PerfConditions } from '../../types'
+import type { PerfConditions } from '../../types'
+import type { PerformanceTable } from '@/types/aircraft'
 
 function lerp(a: number, b: number, t: number): number { return a + (b - a) * t }
 
@@ -42,14 +43,14 @@ export function interpolatePerf(
   const lookupOat =
     table.oatAxis === 'isa_delta' ? oat - (15 - 2 * pa / 1000) : oat
 
-  const [wi, wt] = indexFraction(table.weights, weight)
-  const [pi, pt] = indexFraction(table.pressureAltitudes, pa)
-  const [oi, ot] = indexFraction(table.oats, lookupOat)
+  const [wi, wt] = indexFraction(table.weightsKg, weight)
+  const [pi, pt] = indexFraction(table.pressureAltitudesFt, pa)
+  const [oi, ot] = indexFraction(table.oatsC, lookupOat)
 
   const get = (w: number, p: number, o: number) =>
-    table.values[Math.min(w, table.weights.length - 1)]
-      ?.[Math.min(p, table.pressureAltitudes.length - 1)]
-      ?.[Math.min(o, table.oats.length - 1)] ?? 0
+    table.valuesM[Math.min(w, table.weightsKg.length - 1)]
+      ?.[Math.min(p, table.pressureAltitudesFt.length - 1)]
+      ?.[Math.min(o, table.oatsC.length - 1)] ?? 0
 
   const v000 = lerp(get(wi, pi, oi), get(wi, pi, oi + 1), ot)
   const v010 = lerp(get(wi, pi + 1, oi), get(wi, pi + 1, oi + 1), ot)
@@ -63,7 +64,7 @@ export function interpolatePerf(
 
   if (table.weightCorrection === 'quadratic') {
     const div =
-      table.weightCorrectionDivisor ?? table.referenceWeight ?? table.weights[0]
+      table.weightCorrectionDivisorKg ?? table.referenceWeightKg ?? table.weightsKg[0]
     d *= (weight / div) ** 2
   }
 
@@ -77,14 +78,14 @@ export function computePerf(
 ): number {
   // Select grass values if available, else use main values
   const effectiveTable =
-    cond.surfaceGrass && table.grassValues
-      ? { ...table, values: table.grassValues }
+    cond.surfaceGrass && table.grassValuesM
+      ? { ...table, valuesM: table.grassValuesM }
       : table
 
   let d = interpolatePerf(effectiveTable, cond.weight, cond.pa, cond.oat)
 
   // Grass fallback factor (only when no grassValues table)
-  if (cond.surfaceGrass && !table.grassValues && table.grassFactor) {
+  if (cond.surfaceGrass && !table.grassValuesM && table.grassFactor) {
     d *= table.grassFactor
   }
 

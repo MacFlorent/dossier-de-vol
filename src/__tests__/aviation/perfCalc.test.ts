@@ -1,11 +1,12 @@
 import { interpolatePerf, computePerf } from '../../lib/aviation/perfCalc'
-import type { PerformanceTable, PerfConditions } from '../../types'
+import type { PerfConditions } from '../../types'
+import type { PerformanceTable } from '@/types/aircraft'
 
 const table: PerformanceTable = {
-  weights: [800, 1000],
-  pressureAltitudes: [0, 2000],
-  oats: [0, 20],
-  values: [
+  weightsKg: [800, 1000],
+  pressureAltitudesFt: [0, 2000],
+  oatsC: [0, 20],
+  valuesM: [
     // weight=800
     [
       [200, 220],  // pa=0:    [oat=0, oat=20]
@@ -58,11 +59,11 @@ describe('interpolatePerf — existing corner/midpoint tests', () => {
 
 describe('interpolatePerf — oatAxis: isa_delta', () => {
   const isaTable: PerformanceTable = {
-    weights: [800],
-    pressureAltitudes: [0, 4000],
-    oats: [-20, 0, 20],  // ISA deltas
+    weightsKg: [800],
+    pressureAltitudesFt: [0, 4000],
+    oatsC: [-20, 0, 20],  // ISA deltas
     oatAxis: 'isa_delta',
-    values: [
+    valuesM: [
       [
         [150, 200, 260],  // pa=0
         [180, 240, 310],  // pa=4000
@@ -88,13 +89,13 @@ describe('interpolatePerf — oatAxis: isa_delta', () => {
 
 describe('interpolatePerf — weightCorrection: quadratic', () => {
   const quadTable: PerformanceTable = {
-    weights: [1000],
-    pressureAltitudes: [0],
-    oats: [15],
+    weightsKg: [1000],
+    pressureAltitudesFt: [0],
+    oatsC: [15],
     weightCorrection: 'quadratic',
-    referenceWeight: 1000,
-    weightCorrectionDivisor: 1000,
-    values: [[[200]]],
+    referenceWeightKg: 1000,
+    weightCorrectionDivisorKg: 1000,
+    valuesM: [[[200]]],
   }
 
   it('at referenceWeight, correction factor is (1000/1000)^2 = 1.0 → distance unchanged', () => {
@@ -108,9 +109,9 @@ describe('interpolatePerf — weightCorrection: quadratic', () => {
   it('uses weightCorrectionDivisor when different from referenceWeight', () => {
     const t: PerformanceTable = {
       ...quadTable,
-      referenceWeight: 840,
-      weightCorrectionDivisor: 830,
-      values: [[[440]]],
+      referenceWeightKg: 840,
+      weightCorrectionDivisorKg: 830,
+      valuesM: [[[440]]],
     }
     // (830/830)^2 = 1 → 440 unchanged
     expect(interpolatePerf(t, 830, 0, 15)).toBeCloseTo(440, 0)
@@ -147,7 +148,7 @@ describe('computePerf — existing corrections', () => {
 describe('computePerf — grassValues', () => {
   const tableWithGrass: PerformanceTable = {
     ...table,
-    grassValues: [
+    grassValuesM: [
       [
         [280, 310],
         [330, 370],
@@ -176,10 +177,10 @@ describe('computePerf — grassValues', () => {
 
 describe('computePerf — windCorrections', () => {
   const tableWind: PerformanceTable = {
-    weights: [800],
-    pressureAltitudes: [0],
-    oats: [0],
-    values: [[[200]]],
+    weightsKg: [800],
+    pressureAltitudesFt: [0],
+    oatsC: [0],
+    valuesM: [[[200]]],
     windCorrections: [
       { speedKt: 10, factor: 0.75 },
       { speedKt: 20, factor: 0.50 },

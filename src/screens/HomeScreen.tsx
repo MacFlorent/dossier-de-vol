@@ -1,8 +1,9 @@
 import { useState, useCallback, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router'
-import { listDossiers, deleteDossier, duplicateDossier, downloadDossier, loadDossierFromFile, getAircraft, saveDossier } from '../lib/storage'
+import { listDossiers, deleteDossier, duplicateDossier, downloadDossier, loadDossierFromFile, saveDossier } from '../lib/storage'
 import { createNewDossier } from '../lib/dossierTransforms'
 import type { FlightDossier } from '../types'
+import type { Aircraft } from '@/types/aircraft'
 import { Button } from '../components/ui/Button'
 import { DeleteIconButton } from '../components/ui/DeleteIconButton'
 import { Card } from '../components/ui/Card'
@@ -27,9 +28,7 @@ export function HomeScreen() {
     navigate(`/dossier/${dossier.id}/branches`)
   }, [navigate])
 
-  const startNewDossier = useCallback((aircraftId: string) => {
-    const aircraft = getAircraft(aircraftId)
-    if (!aircraft) return
+  const startNewDossier = useCallback((aircraft: Aircraft) => {
     openDossier(createNewDossier(aircraft, new Date()))
   }, [openDossier])
 
@@ -158,9 +157,9 @@ export function HomeScreen() {
 
       {showNewModal && (
         <NewDossierModal
-          onSelect={(aircraftId) => {
+          onSelect={(aircraft) => {
             setShowNewModal(false)
-            startNewDossier(aircraftId)
+            startNewDossier(aircraft)
           }}
           onClose={() => setShowNewModal(false)}
         />

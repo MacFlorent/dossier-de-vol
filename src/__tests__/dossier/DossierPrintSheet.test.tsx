@@ -2,23 +2,23 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { DossierPrintSheet } from '../../features/dossier/DossierPrintSheet'
 import type { FlightDossier } from '../../types'
+import { makeAircraftSnapshot } from '../fixtures/aircraft'
 
 function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
   return {
     id: 'd-1', name: 'Nav Test', date: '2026-07-19', departureTime: '09:00',
-    aircraft: {
-      id: 'ac-1', name: 'DR400', registration: 'F-GABC', snapshotAt: '2026-07-19T00:00:00.000Z',
-      characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
-      massBalance: {
-        emptyWeight: 600, emptyArm: 800,
-        stations: [{ name: 'Carburant', arm: 800, kind: 'fuel', capacityL: 120 }],
-        envelopePoints: [[600, 800], [900, 800], [900, 1000], [600, 1000]] as [number, number][],
+    aircraft: makeAircraftSnapshot({
+      id: 'ac-1',
+      regimes: [{ label: '75%', tasKt: 120, fuelBurnLH: 30 }],
+      wb: {
+        emptyWeightPoint: { weightKg: 600, armMm: 800 },
+        stations: [{ name: 'Carburant', armMm: 800, kind: 'fuel', capacityL: 120 }],
+        envelopePoints: [
+          { weightKg: 600, armMm: 800 }, { weightKg: 900, armMm: 800 },
+          { weightKg: 900, armMm: 1000 }, { weightKg: 600, armMm: 1000 },
+        ],
       },
-      performance: {
-        toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-        ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-      },
-    },
+    }),
     branches: [
       { id: 'b1', label: 'Aller', aerodromes: [], segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null }], notes: '' },
     ],
@@ -55,5 +55,25 @@ describe('DossierPrintSheet', () => {
     expect(screen.queryByRole('button', { name: 'Imprimer (A4)' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Télécharger JSON' })).not.toBeInTheDocument()
     expect(screen.queryByText('Distance totale')).not.toBeInTheDocument()
+  })
+
+  it('shows the aircraft label, speed and fuel burn in the header', () => {
+    render(<DossierPrintSheet dossier={makeDossier()} />)
+    expect(screen.getByText('F-BPCT · DR400-120')).toBeInTheDocument()
+    expect(screen.getByText('120 kt · 30 L/h')).toBeInTheDocument()
+  })
+
+  it('replaces the W&B loading with the missing-data message when the aircraft has no wb', () => {
+    const dossier = makeDossier({ aircraft: makeAircraftSnapshot({ id: 'ac-1', wb: undefined }) })
+    render(<DossierPrintSheet dossier={dossier} />)
+    expect(screen.getByText('Données manquantes : masse et centrage.')).toBeInTheDocument()
+    expect(screen.queryByText('TOTAL départ')).not.toBeInTheDocument()
+  })
+
+  it('replaces the fuel figures with the missing-data message when the aircraft has no regime', () => {
+    const dossier = makeDossier({ aircraft: makeAircraftSnapshot({ id: 'ac-1', regimes: [] }) })
+    const { container } = render(<DossierPrintSheet dossier={dossier} />)
+    expect(screen.getByText('Données manquantes : régime de croisière.')).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/ kt|L\/h|NaN|undefined/)
   })
 })

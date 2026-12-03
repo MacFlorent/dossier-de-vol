@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
-import type { FlightDossier, StationLoading, WBResult, WeightStation } from '../../types'
+import type { FlightDossier, StationLoading, WBResult } from '../../types'
+import type { AircraftWb, AircraftWbStation, WbPoint } from '@/types/aircraft'
 import { computeWB } from '../../lib/aviation/wbCalc'
 import { FUEL_DENSITY_KGL } from '../../lib/aviation/constants'
 import { niceTicks } from '../../lib/format/axisTicks'
 import { Card } from '../../components/ui/Card'
 import { Badge } from '../../components/ui/Badge'
+import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 
 interface Props {
   dossier: FlightDossier
@@ -19,7 +21,7 @@ function EnvelopeSVG({
   current,
   full,
 }: {
-  points: [number, number][]
+  points: WbPoint[]
   zeroFuel: { weight: number; cg: number } | null
   current: { weight: number; cg: number } | null
   full: { weight: number; cg: number } | null
@@ -34,10 +36,10 @@ function EnvelopeSVG({
   const height = 400
   const pad = 56
 
-  const allWeights = [points.map(p => p[0]), [zeroFuel?.weight, current?.weight, full?.weight]]
+  const allWeights = [points.map(p => p.weightKg), [zeroFuel?.weight, current?.weight, full?.weight]]
     .flat()
     .filter((w): w is number => w !== undefined && w !== null)
-  const allCgs = [points.map(p => p[1]), [zeroFuel?.cg, current?.cg, full?.cg]]
+  const allCgs = [points.map(p => p.armMm), [zeroFuel?.cg, current?.cg, full?.cg]]
     .flat()
     .filter((c): c is number => c !== undefined && c !== null)
 
@@ -61,7 +63,7 @@ function EnvelopeSVG({
 
   const pathD =
     points
-      .map((p, i) => `${i === 0 ? 'M' : 'L'} ${scaleX(p[1]).toFixed(1)} ${scaleY(p[0]).toFixed(1)}`)
+      .map((p, i) => `${i === 0 ? 'M' : 'L'} ${scaleX(p.armMm).toFixed(1)} ${scaleY(p.weightKg).toFixed(1)}`)
       .join(' ') + ' Z'
 
   return (
@@ -146,20 +148,31 @@ function zeroFuelLoading(fuelStationNames: string[]): StationLoading {
   return Object.fromEntries(fuelStationNames.map(n => [n, 0]))
 }
 
-function fullFuelLoading(fuelStations: WeightStation[]): StationLoading {
-  return Object.fromEntries(fuelStations.map(s => [s.name, s.capacityL]))
+function fullFuelLoading(stations: AircraftWbStation[]): StationLoading {
+  return Object.fromEntries(stations.flatMap(s => (s.kind === 'fuel' ? [[s.name, s.capacityL]] : [])))
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
 
 export function WBPanel({ dossier, onUpdate }: Props) {
-  const { aircraft, loading } = dossier
-  const { massBalance } = aircraft
-  const { stations, emptyWeight, envelopePoints } = massBalance
+  const { wb, id } = dossier.aircraft
+  if (!wb) {
+    return (
+      <div className="p-4">
+        <MissingAircraftData aircraftId={id} what="masse et centrage" />
+      </div>
+    )
+  }
+  return <WBPanelContent wb={wb} loading={dossier.loading} onUpdate={onUpdate} />
+}
+
+function WBPanelContent({ wb, loading, onUpdate }: { wb: AircraftWb; loading: StationLoading; onUpdate: Props['onUpdate'] }) {
+  const { stations, emptyWeightPoint, envelopePoints } = wb
+  const emptyWeight = emptyWeightPoint.weightKg
 
   // Derive MTOW from envelope points (max weight in envelope)
   const maxWeight = envelopePoints.length > 0
-    ? Math.max(...envelopePoints.map(([kg]) => kg))
+    ? Math.max(...envelopePoints.map(p => p.weightKg))
     : Infinity
 
   const fuelStations = stations.filter(s => s.kind === 'fuel')
@@ -167,19 +180,19 @@ export function WBPanel({ dossier, onUpdate }: Props) {
   const fuelStationNames = fuelStations.map(s => s.name)
 
   const curResult = useMemo(
-    () => computeWB(massBalance, loading),
-    [massBalance, loading],
+    () => computeWB(wb, loading),
+    [wb, loading],
   )
 
   const zfwResult = useMemo(
-    () => computeWB(massBalance, { ...loading, ...zeroFuelLoading(fuelStationNames) }),
-    [massBalance, loading, fuelStationNames],
+    () => computeWB(wb, { ...loading, ...zeroFuelLoading(fuelStationNames) }),
+    [wb, loading, fuelStationNames],
   )
 
   const fullResult = useMemo(
-    () => computeWB(massBalance, { ...loading, ...fullFuelLoading(fuelStations) }),
+    () => computeWB(wb, { ...loading, ...fullFuelLoading(fuelStations) }),
     // eslint-disable-next-line react-hooks/preserve-manual-memoization -- TODO(refactor): fuelStations is re-derived each render
-    [massBalance, loading, fuelStations],
+    [wb, loading, fuelStations],
   )
 
   const status = wbStatus([zfwResult, curResult, fullResult])

@@ -1,4 +1,5 @@
 import type { Aircraft, PerformanceTable } from '@/types/aircraft'
+import type { AircraftSnapshot } from '@/types'
 
 function makeTable(base: number): PerformanceTable {
   // weights x pressure altitudes x OATs = 2 x 2 x 2
@@ -43,4 +44,9 @@ export function makeAircraft(overrides: Partial<Aircraft> = {}): Aircraft {
     performance: { takeoff: makeTable(250), landing: makeTable(300) },
     ...overrides,
   }
+}
+
+/** The aircraft as embedded in a dossier: `makeAircraft` plus a fixed `snapshotAt`. */
+export function makeAircraftSnapshot(overrides: Partial<Aircraft> = {}): AircraftSnapshot {
+  return { ...makeAircraft(overrides), snapshotAt: '2026-01-01T00:00:00.000Z' }
 }

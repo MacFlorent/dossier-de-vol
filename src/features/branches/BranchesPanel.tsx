@@ -17,6 +17,7 @@ import { SegmentsSection } from '../../components/ui/SegmentsSection'
 import { TimelineDot } from '../../components/ui/TimelineDot'
 import { Modal } from '../../components/ui/Modal'
 import { MapPinIcon } from '../../components/ui/icons'
+import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 
 delete (L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIconUrl
 L.Icon.Default.mergeOptions({ iconUrl, iconRetinaUrl, shadowUrl })
@@ -127,7 +128,7 @@ function AddAerodromeModal({ onAdd, onClose }: AddAerodromeModalProps) {
 
 interface BranchViewProps {
   branch: FlightBranch
-  speedKt: number
+  speedKt: number | undefined
   onChange: (branch: FlightBranch) => void
 }
 
@@ -276,7 +277,7 @@ interface Props {
 }
 
 export function BranchesPanel({ branches, aircraft, onUpdate }: Props) {
-  const speedKt = aircraft.characteristics.regimes[0].speed
+  const speedKt = aircraft.regimes.at(0)?.tasKt
   const [activeId, setActiveId] = useState(() => branches[0]?.id ?? '')
   const activeBranch = branches.find(b => b.id === activeId) ?? branches[0]
 
@@ -320,6 +321,11 @@ export function BranchesPanel({ branches, aircraft, onUpdate }: Props) {
         onAdd={addBranch}
         onClose={branches.length > 1 ? deleteBranch : undefined}
       />
+      {speedKt === undefined && (
+        <div className="mx-4 mt-3">
+          <MissingAircraftData aircraftId={aircraft.id} what="régime de croisière" />
+        </div>
+      )}
       {activeBranch && (
         <BranchView branch={activeBranch} speedKt={speedKt} onChange={updateBranch} />
       )}

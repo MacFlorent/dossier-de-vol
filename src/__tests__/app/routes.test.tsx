@@ -8,26 +8,13 @@ import { createQueryClient } from '@/app/queryClient'
 import { saveDossier, getDossier } from '@/lib/storage'
 import { aircraftRepository } from '@/lib/database'
 import { resetDatabase } from '@/__tests__/fixtures/database'
-import { makeAircraft as makeAircraftV2 } from '@/__tests__/fixtures/aircraft'
-import type { Aircraft, FlightDossier } from '@/types'
-
-function makeAircraft(overrides: Partial<Aircraft> = {}): Aircraft {
-  return {
-    id: 'ac-1', name: 'DR400', registration: 'F-GABC',
-    characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
-    massBalance: { emptyWeight: 600, emptyArm: 800, stations: [], envelopePoints: [] },
-    performance: {
-      toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-      ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-    },
-    ...overrides,
-  }
-}
+import { makeAircraft, makeAircraftSnapshot } from '@/__tests__/fixtures/aircraft'
+import type { FlightDossier } from '@/types'
 
 function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
   return {
     id: 'd-1', name: 'Tour Bretagne', date: '2026-07-12', departureTime: '09:00',
-    aircraft: { ...makeAircraft(), snapshotAt: '2026-07-01T00:00:00.000Z' },
+    aircraft: makeAircraftSnapshot({ id: 'ac-1' }),
     branches: [], fuelInputs: {}, loading: {}, perfRegulatory: 1, perfInputs: {}, perfExtraAerodromes: [],
     notes: '', createdAt: '2026-07-01T00:00:00.000Z', updatedAt: '2026-07-01T00:00:00.000Z',
     ...overrides,
@@ -94,6 +81,14 @@ describe('routes', () => {
     expect(screen.getByRole('link', { name: "Retour à l'accueil" })).toHaveAttribute('href', '/')
   })
 
+  it('shows "Dossier introuvable" for a dossier whose aircraft snapshot has the old format', () => {
+    const old = { ...makeDossier(), aircraft: { id: 'ac-old', name: 'DR400', registration: 'F-GABC', characteristics: { regimes: [] } } }
+    localStorage.setItem('dossier-de-vol:dossier:d-1', JSON.stringify(old))
+    localStorage.setItem('dossier-de-vol:dossiers:index', JSON.stringify(['d-1']))
+    renderAt(['/dossier/d-1/branches'])
+    expect(screen.getByText('Dossier introuvable')).toBeInTheDocument()
+  })
+
   it('supports the back button across tab changes and back to home', async () => {
     saveDossier(makeDossier())
     const router = renderAt(['/', '/dossier/d-1/branches'])
@@ -134,7 +129,7 @@ describe('routes', () => {
   })
 
   it('prefills the editor with the duplicated aircraft on /aircraft/new?duplicate=<id>', async () => {
-    const source = makeAircraftV2()
+    const source = makeAircraft()
     await aircraftRepository.save(source)
     renderAt([`/aircraft/new?duplicate=${source.id}`])
     expect(await screen.findByRole('heading', { name: 'Dupliquer : F-BPCT · DR400-120' })).toBeInTheDocument()
@@ -143,7 +138,7 @@ describe('routes', () => {
   })
 
   it('opens the editor on /aircraft/<id> and says so when the aircraft does not exist', async () => {
-    const aircraft = makeAircraftV2()
+    const aircraft = makeAircraft()
     await aircraftRepository.save(aircraft)
     renderAt([`/aircraft/${aircraft.id}`])
     expect(await screen.findByRole('heading', { name: "Modifier l'avion" })).toBeInTheDocument()

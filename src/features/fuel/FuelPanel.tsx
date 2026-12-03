@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react'
 import type { FlightDossier, FuelInputs, FuelExtra, FlightBranch, FlightSegment } from '../../types'
 import { computeBranchFuel, DEFAULT_FUEL_INPUTS } from '../../lib/aviation/fuelCalc'
-import { totalFuelCapacity } from '../../lib/aviation/wbCalc'
+import { totalFuelCapacityL } from '../../lib/aviation/wbCalc'
+import { aircraftLabel, maxEnduranceMin } from '@/lib/aircraft'
+import type { Aircraft } from '@/types/aircraft'
+import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 import { getAerodrome } from '../../lib/icao/aerodromeDb'
 import { formatAlternateLabel } from '../../lib/aviation/aerodromeRoles'
 import { FlightTabStrip } from '../../components/ui/FlightTabStrip'
@@ -20,13 +23,15 @@ interface Props {
   dossier: FlightDossier
   onUpdate: (fuelInputs: Record<string, FuelInputs>) => void
   onUpdateBranches: (branches: FlightBranch[]) => void
-  onChangeAircraft?: (newAircraftId: string) => void
+  onChangeAircraft?: (aircraft: Aircraft) => void
 }
 
 export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraft }: Props) {
   const { branches, fuelInputs, aircraft } = dossier
-  const regime = aircraft.characteristics.regimes[0]
-  const fuelCapacity = totalFuelCapacity(aircraft.massBalance)
+  const regime = aircraft.regimes.at(0)
+  // Unknown (absent) without weight and balance: never shown as 0.
+  const fuelCapacity = aircraft.wb ? totalFuelCapacityL(aircraft.wb) : undefined
+  const enduranceMin = maxEnduranceMin(aircraft)
 
   const [activeBranchId, setActiveBranchId] = useState(() => branches[0]?.id ?? '')
   const [showChangeModal, setShowChangeModal] = useState(false)
@@ -35,7 +40,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
   const fi: FuelInputs = fuelInputs[validId] ?? DEFAULT_FUEL_INPUTS
 
   const result = useMemo(
-    () => activeBranch ? computeBranchFuel(activeBranch, fi, regime) : null,
+    () => activeBranch && regime ? computeBranchFuel(activeBranch, fi, regime) : null,
     [activeBranch, fi, regime]
   )
 
@@ -51,8 +56,9 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
     update({ extras: fi.extras.map(e => e.id === id ? { ...e, ...changes } : e) })
 
   const hasNegativeGs = result?.segmentDetails.some(d => d.gs <= 0) ?? false
-  const insufficient = (result?.requiredFuelL ?? 0) > fuelCapacity
-  const tight = !insufficient && (result?.requiredFuelL ?? 0) > fuelCapacity * 0.9
+  const requiredFuelL = result?.requiredFuelL ?? 0
+  const insufficient = fuelCapacity !== undefined && requiredFuelL > fuelCapacity
+  const tight = !insufficient && fuelCapacity !== undefined && requiredFuelL > fuelCapacity * 0.9
   const statusVariant = hasNegativeGs || insufficient ? 'error' : tight ? 'warning' : 'success'
   const statusLabel = hasNegativeGs ? 'INVALIDE' : insufficient ? 'INSUFFISANT' : tight ? 'ATTENTION' : 'OK'
 
@@ -66,6 +72,14 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
       <span className="font-mono text-sm font-semibold text-ink">{value}</span>
     </div>
   )
+
+  if (!regime) {
+    return (
+      <div className="p-4">
+        <MissingAircraftData aircraftId={aircraft.id} what="régime de croisière" />
+      </div>
+    )
+  }
 
   if (!activeBranch || !result) return null
 
@@ -113,12 +127,14 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
           </div>
           <div className="flex justify-between items-center border-t border-line pt-2 text-sm">
             <dt className="text-muted">Capacité</dt>
-            <dd className="font-mono text-ink-2">{fuelCapacity} L</dd>
+            <dd className="font-mono text-ink-2">{fuelCapacity === undefined ? '—' : `${fuelCapacity} L`}</dd>
           </div>
         </dl>
-        <div className="mt-3">
-          <Badge variant={statusVariant}>{statusLabel}</Badge>
-        </div>
+        {(fuelCapacity !== undefined || hasNegativeGs) && (
+          <div className="mt-3">
+            <Badge variant={statusVariant}>{statusLabel}</Badge>
+          </div>
+        )}
       </Card>
 
       {/* Bloc 1 — Appareil */}
@@ -126,7 +142,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-xs font-semibold text-muted uppercase tracking-wider">Appareil</h2>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-ink">{aircraft.name}</span>
+            <span className="text-sm font-medium text-ink">{aircraftLabel(aircraft)}</span>
             {onChangeAircraft && (
               <Button variant="ghost" size="sm" onClick={() => setShowChangeModal(true)}>Changer</Button>
             )}
@@ -134,11 +150,11 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
         </div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm mb-4">
           {([
-            ['TAS', `${regime.speed} kt`],
-            ['FB', (60 / regime.speed).toFixed(2)],
-            ['Conso', `${regime.fuelBurn} L/h`],
-            ['Capacité', `${fuelCapacity} L`],
-            ['Autonomie max', formatDuration((fuelCapacity / regime.fuelBurn) * 60)],
+            ['TAS', `${regime.tasKt} kt`],
+            ['FB', (60 / regime.tasKt).toFixed(2)],
+            ['Conso', `${regime.fuelBurnLH} L/h`],
+            ['Capacité', fuelCapacity === undefined ? '—' : `${fuelCapacity} L`],
+            ['Autonomie max', enduranceMin === undefined ? '—' : formatDuration(enduranceMin)],
           ] as [string, string][]).map(([label, value]) => (
             <div key={label} className="flex justify-between">
               <dt className="text-muted">{label}</dt>
@@ -156,7 +172,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
       <Card padding="md">
         <SegmentsSection
           branch={activeBranch}
-          tas={regime.speed}
+          tas={regime.tasKt}
           onChange={updatedBranch => onUpdateBranches(branches.map(b => b.id === validId ? updatedBranch : b))}
         />
         {subtotalRow('Temps vol brut', formatDuration(result.rawFlightTimeMin))}
@@ -197,7 +213,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
             <TimelineDot color="var(--color-amber)" connected={false} />
             <div className="flex-1">
               <SegmentCard
-                segment={alternateSegment} tas={regime.speed}
+                segment={alternateSegment} tas={regime.tasKt}
                 isLastEnroute={false}
                 onChange={updateSegment}
                 canMoveUp={false} canMoveDown={false}

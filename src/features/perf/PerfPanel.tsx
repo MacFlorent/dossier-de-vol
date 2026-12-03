@@ -10,6 +10,7 @@ import { FlightTabStrip } from '../../components/ui/FlightTabStrip'
 import { AerodromeWeatherCard } from './AerodromeWeatherCard'
 import { AerodromeTerrainCard } from './AerodromeTerrainCard'
 import { PerfResultCard } from './PerfResultCard'
+import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 import { AddPerfAerodromeModal } from './AddPerfAerodromeModal'
 import { AerodromeQuickEditModal } from './AerodromeQuickEditModal'
 
@@ -35,11 +36,12 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
   const [showAdd, setShowAdd] = useState(false)
   const [editingIcao, setEditingIcao] = useState<string | null>(null)
 
-  const maxWeight = Math.max(...aircraft.massBalance.envelopePoints.map(([kg]) => kg))
+  // Departure weight, capped at the MTOW; unknown without weight and balance.
   const depWeight = useMemo(() => {
-    const wb = computeWB(aircraft.massBalance, loading)
-    return Math.min(wb.totalWeight, maxWeight)
-  }, [aircraft, loading, maxWeight])
+    if (!aircraft.wb) return undefined
+    const maxWeight = Math.max(...aircraft.wb.envelopePoints.map(p => p.weightKg))
+    return Math.min(computeWB(aircraft.wb, loading).totalWeight, maxWeight)
+  }, [aircraft, loading])
 
   const aerodromeTabs = useMemo<AerodromeTab[]>(() => {
     const byIcao = new Map<string, Set<AeroRole>>()
@@ -96,6 +98,8 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
       />
 
       <div className="flex-1 overflow-auto p-4 space-y-5">
+        {depWeight === undefined && <MissingAircraftData aircraftId={aircraft.id} what="masse et centrage" />}
+
         <Card padding="sm">
           <div className="flex items-center gap-4">
             <label className="text-xs font-medium text-muted uppercase tracking-wide whitespace-nowrap">
@@ -126,7 +130,9 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
           const temp = inputs.temp ?? 15
           const pa = pressureAltitude(elevation, qnh)
           const da = densityAltitude(pa, temp)
-          const cond: PerfConditions = { weight: depWeight, pa, oat: temp, surfaceGrass: inputs.surface === 'grass', windKt: inputs.windKt }
+          const cond: PerfConditions | undefined = depWeight === undefined
+            ? undefined
+            : { weight: depWeight, pa, oat: temp, surfaceGrass: inputs.surface === 'grass', windKt: inputs.windKt }
           const title = aero ? `${icao} — ${aero.name}` : icao
 
           return (
@@ -148,12 +154,14 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
                 onUpdate={changes => handleUpdate(icao, changes)}
                 onEditReferential={() => setEditingIcao(icao)}
               />
+              {cond && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <PerfResultCard label="Décollage" tableKey="to" aircraft={aircraft} cond={cond}
                   availableDistance={inputs.toda} availableLabel="TODA" perfRegulatory={perfRegulatory ?? 1.0} />
                 <PerfResultCard label="Atterrissage" tableKey="ldg" aircraft={aircraft} cond={cond}
                   availableDistance={inputs.lda} availableLabel="LDA" perfRegulatory={perfRegulatory ?? 1.0} />
               </div>
+              )}
             </div>
           )
         })()}

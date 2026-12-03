@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { computeDossierTotals } from '../../lib/aviation/dossierTotals'
 import type { FlightDossier, FlightBranch, FlightSegment, FuelInputs } from '../../types'
+import type { AircraftRegime } from '@/types/aircraft'
+import { makeAircraftSnapshot } from '../fixtures/aircraft'
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
   return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null, ...overrides }
@@ -10,18 +12,16 @@ function makeBranch(overrides: Partial<FlightBranch> = {}): FlightBranch {
   return { id: 'b1', label: 'Aller', aerodromes: [], segments: [makeSegment()], notes: '', ...overrides }
 }
 
-function makeDossier(branches: FlightBranch[], fuelInputs: Record<string, FuelInputs> = {}): FlightDossier {
+const REGIMES: AircraftRegime[] = [{ label: '75%', tasKt: 120, fuelBurnLH: 30 }]
+
+function makeDossier(
+  branches: FlightBranch[],
+  fuelInputs: Record<string, FuelInputs> = {},
+  regimes: AircraftRegime[] = REGIMES,
+): FlightDossier {
   return {
     id: 'd-1', name: 'Test', date: '2026-07-19', departureTime: '',
-    aircraft: {
-      id: 'ac-1', name: 'DR400', registration: 'F-GABC', snapshotAt: '2026-07-19T00:00:00.000Z',
-      characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
-      massBalance: { emptyWeight: 600, emptyArm: 800, stations: [], envelopePoints: [] },
-      performance: {
-        toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-        ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-      },
-    },
+    aircraft: makeAircraftSnapshot({ regimes }),
     branches,
     fuelInputs,
     loading: {},
@@ -96,5 +96,15 @@ describe('computeDossierTotals', () => {
     expect(computeDossierTotals(dossier)).toEqual({
       branchCount: 0, totalDistanceNm: 0, totalFlightTimeMin: 0, totalRequiredEnduranceMin: 0,
     })
+  })
+
+  it('still sums the distance but leaves times absent when the aircraft has no regime', () => {
+    const b1 = makeBranch({ id: 'b1', segments: [makeSegment({ distanceNm: 60 })] })
+    const b2 = makeBranch({ id: 'b2', segments: [makeSegment({ distanceNm: 40 })] })
+    const totals = computeDossierTotals(makeDossier([b1, b2], {}, []))
+    expect(totals.branchCount).toBe(2)
+    expect(totals.totalDistanceNm).toBe(100)
+    expect(totals.totalFlightTimeMin).toBeUndefined()
+    expect(totals.totalRequiredEnduranceMin).toBeUndefined()
   })
 })

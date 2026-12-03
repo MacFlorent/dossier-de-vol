@@ -1,48 +1,41 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { NewDossierModal } from '../../features/dossier/NewDossierModal'
-import { saveAircraft } from '../../lib/storage'
-import type { Aircraft } from '../../types'
+import { aircraftRepository } from '@/lib/database'
+import { NewDossierModal } from '@/features/dossier/NewDossierModal'
+import { renderWithRouter } from '../renderWithRouter'
+import { resetDatabase } from '../fixtures/database'
+import { makeAircraft } from '../fixtures/aircraft'
 
-function makeAircraft(overrides: Partial<Aircraft> = {}): Aircraft {
-  return {
-    id: 'ac-1', name: 'DR400', registration: 'F-GABC',
-    characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
-    massBalance: {
-      emptyWeight: 600, emptyArm: 800,
-      stations: [{ name: 'Carburant', arm: 800, kind: 'fuel', capacityL: 120 }],
-      envelopePoints: [],
-    },
-    performance: {
-      toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-      ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-    },
-    ...overrides,
-  }
-}
-
-afterEach(() => localStorage.clear())
+beforeEach(resetDatabase)
 
 describe('NewDossierModal', () => {
-  it('lists all fleet aircraft with speed and autonomie', () => {
-    saveAircraft(makeAircraft())
-    render(<NewDossierModal onSelect={vi.fn()} onClose={vi.fn()} />)
-    expect(screen.getByText('DR400')).toBeInTheDocument()
-    // 120L / 30L/h = 4h -> formatDuration(240) = "4h00"
-    expect(screen.getByText(/120 kt · 4h00 autonomie/)).toBeInTheDocument()
+  it('lists the stored fleet with label, speed and autonomie', async () => {
+    await aircraftRepository.save(makeAircraft())
+    renderWithRouter(<NewDossierModal onSelect={vi.fn()} onClose={vi.fn()} />)
+    expect(await screen.findByText('F-BPCT · DR400-120')).toBeInTheDocument()
+    // 110 L / 25 L/h = 4.4 h -> formatDuration(264) = "4h24"
+    expect(screen.getByText(/115 kt · 4h24 autonomie/)).toBeInTheDocument()
   })
 
-  it('calls onSelect immediately when an aircraft is clicked — no confirm step', async () => {
-    saveAircraft(makeAircraft())
+  it('shows only the label when speed and autonomie are unknown', async () => {
+    await aircraftRepository.save(makeAircraft({ regimes: [], wb: undefined }))
+    renderWithRouter(<NewDossierModal onSelect={vi.fn()} onClose={vi.fn()} />)
+    expect(await screen.findByText('F-BPCT · DR400-120')).toBeInTheDocument()
+    expect(screen.queryByText(/autonomie|kt/)).not.toBeInTheDocument()
+  })
+
+  it('calls onSelect with the aircraft object when clicked — no confirm step', async () => {
+    const aircraft = makeAircraft()
+    await aircraftRepository.save(aircraft)
     const onSelect = vi.fn()
-    render(<NewDossierModal onSelect={onSelect} onClose={vi.fn()} />)
-    await userEvent.click(screen.getByText('DR400'))
-    expect(onSelect).toHaveBeenCalledWith('ac-1')
+    renderWithRouter(<NewDossierModal onSelect={onSelect} onClose={vi.fn()} />)
+    await userEvent.click(await screen.findByText('F-BPCT · DR400-120'))
+    expect(onSelect).toHaveBeenCalledWith(aircraft)
   })
 
-  it('shows an empty-fleet message when there is no aircraft', () => {
-    render(<NewDossierModal onSelect={vi.fn()} onClose={vi.fn()} />)
-    expect(screen.getByText(/Aucun avion dans la flotte/)).toBeInTheDocument()
+  it('shows an empty-fleet message when there is no aircraft', async () => {
+    renderWithRouter(<NewDossierModal onSelect={vi.fn()} onClose={vi.fn()} />)
+    expect(await screen.findByText(/Aucun avion dans la flotte/)).toBeInTheDocument()
   })
 })

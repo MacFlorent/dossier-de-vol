@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aircraftLabel, isAircraft, normalizeRegistration } from '@/lib/aircraft'
+import { aircraftCruiseSummary, aircraftLabel, isAircraft, maxEnduranceMin, normalizeRegistration } from '@/lib/aircraft'
 import { makeAircraft } from '@/__tests__/fixtures/aircraft'
 
 describe('normalizeRegistration', () => {
@@ -20,6 +20,30 @@ describe('aircraftLabel', () => {
   })
   it('falls back when both are empty', () => {
     expect(aircraftLabel({ registration: '', type: '' })).toBe('Avion sans immatriculation')
+  })
+})
+
+describe('maxEnduranceMin', () => {
+  it('divides the total fuel capacity by the first regime fuel burn', () => {
+    // 110 L / 25 L/h = 4.4 h
+    expect(maxEnduranceMin(makeAircraft())).toBeCloseTo(264, 6)
+  })
+  it('is absent without wb, regime or fuel station', () => {
+    expect(maxEnduranceMin(makeAircraft({ wb: undefined }))).toBeUndefined()
+    expect(maxEnduranceMin(makeAircraft({ regimes: [] }))).toBeUndefined()
+    const dryOnly = makeAircraft()
+    dryOnly.wb!.stations = dryOnly.wb!.stations.filter((s) => s.kind === 'dry')
+    expect(maxEnduranceMin(dryOnly)).toBeUndefined()
+  })
+})
+
+describe('aircraftCruiseSummary', () => {
+  it('shows speed and endurance', () => {
+    expect(aircraftCruiseSummary(makeAircraft())).toBe('115 kt · 4h24 autonomie')
+  })
+  it('leaves out what is unknown', () => {
+    expect(aircraftCruiseSummary(makeAircraft({ wb: undefined }))).toBe('115 kt')
+    expect(aircraftCruiseSummary(makeAircraft({ regimes: [] }))).toBe('')
   })
 })
 

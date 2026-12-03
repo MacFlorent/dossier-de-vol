@@ -67,7 +67,7 @@ export interface SegmentTimingResult {
 
 /**
  * Calcule GS, WCA et durée pour un segment depuis son cap/distance et le vent saisi.
- * Ne dépend d'aucune donnée carburant — utilisable sans FuelInputs/CruiseRegime.
+ * Ne dépend d'aucune donnée carburant — utilisable sans FuelInputs/AircraftRegime.
  */
 export function computeSegmentTiming(segment: FlightSegment, tas: number): SegmentTimingResult {
   let gs = tas

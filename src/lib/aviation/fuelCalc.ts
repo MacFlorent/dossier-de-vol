@@ -1,6 +1,7 @@
 import { computeSegmentTiming } from './windTriangle'
 import { FUEL_DENSITY_KGL } from './constants'
-import type { FlightBranch, FuelInputs, CruiseRegime, FlightSegment } from '../../types'
+import type { FlightBranch, FuelInputs, FlightSegment } from '../../types'
+import type { AircraftRegime } from '@/types/aircraft'
 
 export const DEFAULT_FUEL_INPUTS: FuelInputs = {
   pilotFactor: 0,
@@ -45,9 +46,9 @@ function computeSegmentDetail(segment: FlightSegment, tas: number): SegmentFuelD
 export function computeBranchFuel(
   branch: FlightBranch,
   fi: FuelInputs,
-  regime: CruiseRegime,
+  regime: AircraftRegime,
 ): BranchFuelResult {
-  const segmentDetails = branch.segments.map(seg => computeSegmentDetail(seg, regime.speed))
+  const segmentDetails = branch.segments.map(seg => computeSegmentDetail(seg, regime.tasKt))
   const enroute = segmentDetails.filter(s => s.role === 'ENROUTE')
   const alternate = segmentDetails.find(s => s.role === 'ALTERNATE')
 
@@ -58,17 +59,17 @@ export function computeBranchFuel(
 
   const factor = 1 + fi.pilotFactor / 100
   const totalFlightTimeMin = (rawFlightTimeMin + fi.taxiMin + fi.landingMin) * factor + extrasMin
-  const flightFuelL = (totalFlightTimeMin / 60) * regime.fuelBurn
+  const flightFuelL = (totalFlightTimeMin / 60) * regime.fuelBurnLH
 
   const totalAlternateTimeMin = alternate
     ? (alternateTimeMin + fi.alternateLandingMin) * factor
     : 0
-  const alternateFuelL = (totalAlternateTimeMin / 60) * regime.fuelBurn
+  const alternateFuelL = (totalAlternateTimeMin / 60) * regime.fuelBurnLH
 
   const reserveMin = fi.reserveMode === 'day' ? 30 : 45
 
   const requiredEnduranceMin = totalFlightTimeMin + totalAlternateTimeMin + reserveMin
-  const requiredFuelL = (requiredEnduranceMin / 60) * regime.fuelBurn
+  const requiredFuelL = (requiredEnduranceMin / 60) * regime.fuelBurnLH
   const requiredFuelKg = requiredFuelL * FUEL_DENSITY_KGL
 
   return {

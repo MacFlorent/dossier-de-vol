@@ -1,5 +1,12 @@
-import type { Aircraft, AircraftSnapshot, FlightDossier } from '../types'
+import type { AircraftSnapshot, FlightDossier, StationLoading } from '../types'
+import type { Aircraft } from '@/types/aircraft'
+import { aircraftLabel } from '@/lib/aircraft'
 import { DEFAULT_FUEL_INPUTS } from './aviation/fuelCalc'
+
+/** Every station of the aircraft at 0; empty when the aircraft has no weight and balance. */
+function emptyLoading(aircraft: Aircraft): StationLoading {
+  return Object.fromEntries((aircraft.wb?.stations ?? []).map(s => [s.name, 0]))
+}
 
 export function applyAircraftChange(dossier: FlightDossier, newAircraft: Aircraft): FlightDossier {
   const snapshot: AircraftSnapshot = { ...newAircraft, snapshotAt: new Date().toISOString() }
@@ -9,9 +16,7 @@ export function applyAircraftChange(dossier: FlightDossier, newAircraft: Aircraf
     fuelInputs: Object.fromEntries(
       dossier.branches.map(b => [b.id, dossier.fuelInputs[b.id] ?? { ...DEFAULT_FUEL_INPUTS }])
     ),
-    loading: Object.fromEntries(
-      newAircraft.massBalance.stations.map(s => [s.name, 0])
-    ),
+    loading: emptyLoading(newAircraft),
     perfInputs: {},
     updatedAt: new Date().toISOString(),
   }
@@ -21,7 +26,7 @@ export function createNewDossier(aircraft: Aircraft, now: Date): FlightDossier {
   const branchId = crypto.randomUUID()
   return {
     id: crypto.randomUUID(),
-    name: `${aircraft.name} ${now.toISOString().slice(0, 10)}`,
+    name: `${aircraftLabel(aircraft)} ${now.toISOString().slice(0, 10)}`,
     date: now.toISOString().slice(0, 10),
     departureTime: '',
     aircraft: { ...aircraft, snapshotAt: now.toISOString() },
@@ -35,7 +40,7 @@ export function createNewDossier(aircraft: Aircraft, now: Date): FlightDossier {
     fuelInputs: {
       [branchId]: { ...DEFAULT_FUEL_INPUTS },
     },
-    loading: Object.fromEntries(aircraft.massBalance.stations.map(s => [s.name, 0])),
+    loading: emptyLoading(aircraft),
     perfRegulatory: 1.0,
     perfInputs: {},
     perfExtraAerodromes: [],

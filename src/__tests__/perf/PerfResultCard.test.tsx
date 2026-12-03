@@ -2,18 +2,15 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { PerfResultCard } from '../../features/perf/PerfResultCard'
 import type { AircraftSnapshot, PerfConditions } from '../../types'
+import type { AircraftPerformance, PerformanceTable } from '@/types/aircraft'
+import { makeAircraftSnapshot } from '../fixtures/aircraft'
 
-function makeAircraft(overrides: Partial<AircraftSnapshot['performance']> = {}): AircraftSnapshot {
-  return {
-    id: 'ac-1', name: 'DR400', registration: 'F-GABC', snapshotAt: '2026-01-01T00:00:00Z',
-    characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
-    massBalance: { emptyWeight: 600, emptyArm: 800, stations: [], envelopePoints: [] },
-    performance: {
-      toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[400]]] },
-      ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[350]]] },
-      ...overrides,
-    },
-  }
+function table(value: number): PerformanceTable {
+  return { weightsKg: [750], pressureAltitudesFt: [0], oatsC: [15], valuesM: [[[value]]] }
+}
+
+function makeAircraft(performance: Partial<AircraftPerformance> = {}): AircraftSnapshot {
+  return makeAircraftSnapshot({ id: 'ac-1', performance: { takeoff: table(400), landing: table(350), ...performance } })
 }
 
 function makeCond(overrides: Partial<PerfConditions> = {}): PerfConditions {
@@ -43,7 +40,7 @@ describe('PerfResultCard', () => {
   })
 
   it('shows an invalid-config badge and no distance when the table is malformed', () => {
-    const aircraft = makeAircraft({ toTable: { weights: [], pressureAltitudes: [0], oats: [15], values: [] } })
+    const aircraft = makeAircraft({ takeoff: { weightsKg: [], pressureAltitudesFt: [0], oatsC: [15], valuesM: [] } })
     render(<PerfResultCard label="Décollage" tableKey="to" aircraft={aircraft} cond={makeCond()} availableLabel="TODA" perfRegulatory={1} />)
     expect(screen.getByText('Config invalide')).toBeInTheDocument()
     expect(screen.getByText(/Calcul indisponible/)).toBeInTheDocument()
@@ -54,5 +51,18 @@ describe('PerfResultCard', () => {
     // text ("350 m" vs "402 m") — with a ×1 factor they'd collide and getByText would be ambiguous.
     render(<PerfResultCard label="Atterrissage" tableKey="ldg" aircraft={makeAircraft()} cond={makeCond()} availableLabel="LDA" perfRegulatory={1.15} />)
     expect(screen.getByText('350 m')).toBeInTheDocument()
+  })
+
+  it('shows the missing-data message when the aircraft has no performance', () => {
+    const aircraft = makeAircraftSnapshot({ id: 'ac-1', performance: undefined })
+    render(<PerfResultCard label="Décollage" tableKey="to" aircraft={aircraft} cond={makeCond()} availableLabel="TODA" perfRegulatory={1} />)
+    expect(screen.getByText('Données manquantes : table de décollage.')).toBeInTheDocument()
+    expect(screen.queryByText(/ m$/)).not.toBeInTheDocument()
+  })
+
+  it('names the landing table when only the landing table is missing', () => {
+    const aircraft = makeAircraftSnapshot({ id: 'ac-1', performance: { takeoff: table(400) } })
+    render(<PerfResultCard label="Atterrissage" tableKey="ldg" aircraft={aircraft} cond={makeCond()} availableLabel="LDA" perfRegulatory={1} />)
+    expect(screen.getByText("Données manquantes : table d'atterrissage.")).toBeInTheDocument()
   })
 })

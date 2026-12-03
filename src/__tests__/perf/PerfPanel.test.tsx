@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { FlightDossier, FlightBranch, FlightAerodrome, FlightSegment } from '../../types'
+import type { AircraftSnapshot, FlightDossier, FlightBranch, FlightAerodrome, FlightSegment } from '../../types'
+import type { Aircraft } from '@/types/aircraft'
+import { makeAircraftSnapshot } from '../fixtures/aircraft'
 
 const mockDb = [
   { icao: 'LFPN', name: 'Toussus', lat: 48.75, lng: 2.11, elevationFt: 538, runways: [
@@ -18,20 +20,23 @@ vi.mock('../../lib/icao/aerodromeDb', () => ({
 
 import { PerfPanel } from '../../features/perf/PerfPanel'
 
-function makeAircraft() {
-  return {
-    id: 'ac-1', name: 'DR400', registration: 'F-GABC', snapshotAt: '2026-01-01T00:00:00Z',
-    characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
-    massBalance: {
-      emptyWeight: 600, emptyArm: 800,
-      stations: [{ name: 'Carburant', arm: 800, kind: 'fuel' as const, capacityL: 110 }],
-      envelopePoints: [[600, 800], [900, 800], [900, 1000], [600, 1000]] as [number, number][],
+function makeAircraft(overrides: Partial<Aircraft> = {}): AircraftSnapshot {
+  return makeAircraftSnapshot({
+    id: 'ac-1',
+    wb: {
+      emptyWeightPoint: { weightKg: 600, armMm: 800 },
+      stations: [{ name: 'Carburant', armMm: 800, kind: 'fuel', capacityL: 110 }],
+      envelopePoints: [
+        { weightKg: 600, armMm: 800 }, { weightKg: 900, armMm: 800 },
+        { weightKg: 900, armMm: 1000 }, { weightKg: 600, armMm: 1000 },
+      ],
     },
     performance: {
-      toTable: { weights: [900], pressureAltitudes: [0], oats: [15], values: [[[400]]] },
-      ldgTable: { weights: [900], pressureAltitudes: [0], oats: [15], values: [[[350]]] },
+      takeoff: { weightsKg: [900], pressureAltitudesFt: [0], oatsC: [15], valuesM: [[[400]]] },
+      landing: { weightsKg: [900], pressureAltitudesFt: [0], oatsC: [15], valuesM: [[[350]]] },
     },
-  }
+    ...overrides,
+  })
 }
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
@@ -46,7 +51,7 @@ function makeBranch(overrides: Partial<FlightBranch> = {}): FlightBranch {
 function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
   return {
     id: 'd-1', name: 'Test', date: '2026-01-01', departureTime: '09:00',
-    aircraft: makeAircraft() as FlightDossier['aircraft'],
+    aircraft: makeAircraft(),
     branches: [makeBranch()], fuelInputs: {},
     loading: {}, perfRegulatory: 1.0, perfInputs: {}, perfExtraAerodromes: [], notes: '',
     createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
@@ -146,5 +151,14 @@ describe('PerfPanel', () => {
   it('titles the aerodrome card with the ICAO alone when the aerodrome is not in the referential', () => {
     render(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LFXX'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     expect(screen.getByRole('heading', { name: 'LFXX' })).toBeInTheDocument()
+  })
+
+  it('shows the missing-data message and no result card when the aircraft has no wb', () => {
+    const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
+    const dossier = makeDossier({ branches: [branch], aircraft: makeAircraft({ wb: undefined }) })
+    render(<PerfPanel dossier={dossier} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    expect(screen.getByText('Données manquantes : masse et centrage.')).toBeInTheDocument()
+    expect(screen.queryByText('Décollage')).not.toBeInTheDocument()
+    expect(screen.queryByText('Atterrissage')).not.toBeInTheDocument()
   })
 })

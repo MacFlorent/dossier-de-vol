@@ -1,33 +1,25 @@
 import { describe, it, expect } from 'vitest'
 import { applyAircraftChange, createNewDossier } from '../../lib/dossierTransforms'
 import { DEFAULT_FUEL_INPUTS } from '../../lib/aviation/fuelCalc'
-import type { FlightDossier, Aircraft, FlightSegment } from '../../types'
+import type { FlightDossier, FlightSegment } from '../../types'
+import type { Aircraft } from '@/types/aircraft'
+import { makeAircraft, makeAircraftSnapshot } from '../fixtures/aircraft'
 
 const defaultSegment: FlightSegment = {
   id: 's1', role: 'ENROUTE', name: 'Vol',
   distanceNm: 0, headingMag: 0, wind: null,
 }
 
-const oldAircraft = {
-  id: 'ac-old', name: 'DR221', registration: 'F-BPCT',
-  snapshotAt: '2026-01-01T00:00:00.000Z',
-  characteristics: { regimes: [{ label: '75%', speed: 108, fuelBurn: 22 }] },
-  massBalance: { emptyWeight: 615, emptyArm: 345, stations: [{ name: 'Pilote', arm: 300, kind: 'dry' as const, capacityL: 0 }], envelopePoints: [] },
-  performance: {
-    toTable: { weights: [840], pressureAltitudes: [0], oats: [15], values: [[[440]]] },
-    ldgTable: { weights: [840], pressureAltitudes: [0], oats: [15], values: [[[510]]] },
-  },
-}
+const oldAircraft = makeAircraftSnapshot({ id: 'ac-old' })
 
-const newAircraft: Aircraft = {
-  id: 'ac-new', name: 'DR42', registration: 'F-WXYZ',
-  characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 25 }] },
-  massBalance: { emptyWeight: 700, emptyArm: 350, stations: [{ name: 'Passager', arm: 320, kind: 'dry' as const, capacityL: 0 }], envelopePoints: [] },
-  performance: {
-    toTable: { weights: [900], pressureAltitudes: [0], oats: [15], values: [[[450]]] },
-    ldgTable: { weights: [900], pressureAltitudes: [0], oats: [15], values: [[[520]]] },
+const newAircraft: Aircraft = makeAircraft({
+  id: 'ac-new', registration: 'F-WXYZ', type: 'DR42',
+  wb: {
+    emptyWeightPoint: { weightKg: 700, armMm: 350 },
+    stations: [{ name: 'Passager', armMm: 320, kind: 'dry' }],
+    envelopePoints: [],
   },
-}
+})
 
 const baseDossier: FlightDossier = {
   id: 'd-1', name: 'Test', date: '2026-06-18', departureTime: '',
@@ -69,6 +61,10 @@ describe('applyAircraftChange', () => {
     expect(result.loading).toEqual({ 'Passager': 0 })
   })
 
+  it('resets loading to an empty record when the new aircraft has no wb', () => {
+    expect(applyAircraftChange(baseDossier, makeAircraft({ wb: undefined })).loading).toEqual({})
+  })
+
   it('clears perfInputs', () => {
     expect(applyAircraftChange(baseDossier, newAircraft).perfInputs).toEqual({})
   })
@@ -88,11 +84,11 @@ describe('applyAircraftChange', () => {
 describe('createNewDossier', () => {
   const twoStationAircraft: Aircraft = {
     ...newAircraft,
-    massBalance: {
-      ...newAircraft.massBalance,
+    wb: {
+      ...newAircraft.wb!,
       stations: [
-        { name: 'Pilote', arm: 300, kind: 'dry', capacityL: 0 },
-        { name: 'Bagages', arm: 500, kind: 'dry', capacityL: 0 },
+        { name: 'Pilote', armMm: 300, kind: 'dry' },
+        { name: 'Bagages', armMm: 500, kind: 'dry' },
       ],
     },
   }
@@ -101,7 +97,7 @@ describe('createNewDossier', () => {
   it('builds a fresh dossier from the aircraft at the given date', () => {
     const result = createNewDossier(twoStationAircraft, now)
     expect(result.date).toBe('2026-12-02')
-    expect(result.name).toBe('DR42 2026-12-02')
+    expect(result.name).toBe('F-WXYZ · DR42 2026-12-02')
     expect(result.branches).toHaveLength(1)
     const [branch] = result.branches
     expect(branch.label).toBe('Aller')
@@ -113,5 +109,9 @@ describe('createNewDossier', () => {
     expect(result.aircraft.snapshotAt).toBe(now.toISOString())
     expect(result.createdAt).toBe(now.toISOString())
     expect(result.updatedAt).toBe(now.toISOString())
+  })
+
+  it('starts with an empty loading when the aircraft has no wb', () => {
+    expect(createNewDossier(makeAircraft({ wb: undefined }), now).loading).toEqual({})
   })
 })

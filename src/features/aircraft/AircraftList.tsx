@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { aircraftLabel } from '@/lib/aircraft'
+import { totalFuelCapacityL } from '@/lib/aviation/wbCalc'
 import { downloadJson } from '@/utils/downloadJson'
 import { TEMPLATES } from '@/features/aircraft/templates'
 import { FleetImportModal } from '@/features/aircraft/FleetImportModal'
@@ -14,11 +15,10 @@ import type { Aircraft } from '@/types/aircraft'
 /** "115 kt · 25 L/h · 110 L": absent data is left out, never shown as 0. */
 function aircraftSummary(aircraft: Aircraft): string {
   const parts: string[] = []
-  const regime = aircraft.regimes[0]
+  const regime = aircraft.regimes.at(0)
   if (regime) parts.push(`${regime.tasKt} kt · ${regime.fuelBurnLH} L/h`)
-  const fuelStations = (aircraft.wb?.stations ?? []).filter((s) => s.kind === 'fuel')
-  if (fuelStations.length > 0) {
-    parts.push(`${fuelStations.reduce((sum, s) => sum + s.capacityL, 0)} L`)
+  if (aircraft.wb?.stations.some((s) => s.kind === 'fuel')) {
+    parts.push(`${totalFuelCapacityL(aircraft.wb)} L`)
   }
   return parts.join(' · ')
 }
