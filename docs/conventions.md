@@ -127,14 +127,17 @@ Tout nombre saisi par l'utilisateur qui peut ne pas encore être connu est **opt
 **Sous-objets « complets ou absents ».** L'absence s'applique au niveau d'un *groupe* : `Aircraft.wb`, `performance.takeoff` et `performance.landing` sont optionnels, mais quand le groupe existe, tous ses nombres sont présents. Un régime a toujours `tasKt` et `fuelBurnLH` ; une station carburant a toujours `capacityL`. C'est l'éditeur qui refuse d'enregistrer un groupe à moitié rempli, avec un message. *Pourquoi :* les moteurs de calcul reçoivent des données complètes (TypeScript le garantit : pas de `if (x === undefined)` à chaque champ), et la vérification « données manquantes » se fait une seule fois, à l'entrée de l'écran (`MissingAircraftData`), au lieu d'être dispersée dans les calculs.
 
 - Les factories n'inventent pas de zéro : `empty()` et `fromObject()` laissent ces champs absents.
-- Un calcul qui dépend d'une valeur absente renvoie un résultat explicite « données manquantes », que l'écran affiche.
+- Une valeur ou un groupe absent est détecté **à la frontière de l'écran**, qui affiche explicitement « Données manquantes » ; les moteurs de calcul ne sont appelés qu'avec des données complètes.
 - Les tableaux restent des tableaux vides (`[]`), pas `undefined`.
 - Exception : un champ où 0 est une vraie valeur par défaut métier (ex. un facteur de correction à 0 %) garde ce défaut, documenté par un commentaire dans la factory.
 
-```ts
-if (aircraft.emptyWeightKg === undefined) {
-  return { status: 'missing', missing: ['emptyWeightKg'] }
-}
+```tsx
+// features/dossier/DossierPrintSheet.tsx (simplifié)
+{!wb || !wbDep ? (
+  <MissingAircraftData aircraftId={aircraft.id} what="masse et centrage" />
+) : (
+  /* wb est complet : on peut calculer */
+)}
 ```
 
 *Pourquoi :* un zéro silencieux produit un calcul faux mais plausible (une masse à vide de 0 kg donne un centrage « dans l'enveloppe »). Une absence se voit : TypeScript oblige à la traiter (`strict`), et l'écran peut dire ce qui manque.
@@ -190,7 +193,7 @@ composant  →  hook TanStack Query (features/<x>/queries.ts)  →  repository (
 - **Versions et migrations** : le schéma évolue par migrations dans `lib/database/migrations.ts`. `MIGRATIONS[i]` fait passer la base de la version `i` à `i + 1` ; la version de la base est `MIGRATIONS.length`. À l'ouverture, `DdvDatabase` n'exécute que les migrations manquantes. On n'ouvre la base qu'au premier accès à `ddvDatabase.db` (ouverture paresseuse). Ne jamais modifier une migration déjà publiée : on en ajoute une.
 - **Ajouter un store** : (1) déclarer le store dans `DdvSchema` (`schema.ts`) ; (2) ajouter une migration à la fin de `MIGRATIONS` qui le crée (`db.createObjectStore(...)`) ; (3) écrire le repository dans `lib/database/` à partir de `ddvDatabase.db` ; (4) créer son singleton dans `lib/database/index.ts` (ex. `aircraftRepository`, store ajouté par la migration v2), le point d'entrée du module (exception à la règle « pas de barrel », section 2) ; (5) tester avec une base de nom unique (`fake-indexeddb` est chargé dans `setup.ts`).
 - **Hooks de requête** dans `features/<x>/queries.ts` : `useAircraftList()`, `useSaveAircraft()`, … Ils appellent le repository et invalident le cache après une mutation. Les clés de cache sont déclarées une fois (`aircraftKeys`).
-- **`queries.ts` est l'API de données de sa feature** : une autre feature peut l'importer (`NewDossierModal` et `ChangeAircraftModal`, côté dossier, utilisent `useAircraftList` pour proposer la flotte). Elle n'importe jamais le repository ni la base directement. *Pourquoi :* le cache TanStack Query est partagé ; passer par les mêmes hooks et les mêmes clés garantit qu'une modification faite dans l'éditeur d'avion met à jour la liste affichée dans le dossier. Un second chemin d'accès aux données aurait son propre cache, qui se périmerait.
+- **`queries.ts` est l'API de données de sa feature** : une autre feature peut l'importer (`NewDossierModal` (`features/dossier/`) et `ChangeAircraftModal` (`components/ui/`) utilisent `useAircraftList` pour proposer la flotte). Une feature ne passe jamais par le repository ni par la base de l'autre feature : seulement par ses hooks. *Pourquoi :* le cache TanStack Query est partagé ; passer par les mêmes hooks et les mêmes clés garantit qu'une modification faite dans l'éditeur d'avion met à jour la liste affichée dans le dossier. Un second chemin d'accès aux données aurait son propre cache, qui se périmerait.
 - **Un composant n'accède jamais directement à la base.**
 - **Une entité absente donne `null`, pas `undefined`** : TanStack Query interdit `undefined` comme donnée de requête. Le hook convertit (`?? null`) et l'écran affiche « introuvable ».
 
