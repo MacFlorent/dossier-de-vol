@@ -4,7 +4,7 @@ Ce document décrit comment le code est organisé et pourquoi. Chaque règle est
 
 Il est écrit pour être repris tel quel dans un autre projet React + Vite + TypeScript (par exemple `heure-de-vol`). Les noms propres au métier (avion, dossier, aérodrome) n'apparaissent que comme exemples.
 
-Ce document décrit la **cible** de la refonte en cours. Trois parties ne sont pas encore appliquées dans le code : les repositories et les hooks `features/<x>/queries.ts` (section 3 ; le stockage passe encore par `src/lib/storage.ts`), les factories de types par domaine (section 2 ; les types sont encore dans `src/types/index.ts`), et le passage des écrans de `src/screens/` vers `src/features/` (section 1). Le reste décrit l'état actuel du code.
+Ce document décrit la **cible** de la refonte en cours. La fonctionnalité **avion** (`features/aircraft/`) est migrée et sert de référence : repository IndexedDB, hooks `queries.ts` et factory de type (sections 2 et 3). Les **dossiers** et les **aérodromes** sont encore sur l'ancien chemin : stockage par `src/lib/storage.ts` (localStorage), types dans `src/types/index.ts`, écrans dans `src/screens/` (section 1). Le reste décrit l'état actuel du code.
 
 ## Sommaire
 
@@ -65,22 +65,35 @@ import { AircraftFactory } from '../../../types/aircraft'
 
 ### Interface + factory, pas de classe pour les données
 
-Chaque type de donnée stockée est une `interface` accompagnée d'un objet *factory* :
+Chaque type de donnée stockée **à la racine** (celui qu'un repository enregistre sous un `id`) est une `interface` accompagnée d'un objet *factory* :
 
 ```ts
 // src/types/aircraft.ts
 export interface Aircraft {
   id: string
   registration: string
-  emptyWeightKg?: number
+  type: string
+  regimes: AircraftRegime[]
+  wb?: AircraftWb
+  performance?: AircraftPerformance
 }
 
 export const AircraftFactory = {
   empty(): Aircraft {
-    return { id: crypto.randomUUID(), registration: '' }
+    return { id: crypto.randomUUID(), registration: '', type: '', regimes: [] }
   },
+
+  /** Picks known fields only; optional groups stay absent when not provided. */
   fromObject(partial: Partial<Aircraft>): Aircraft {
-    return { ...AircraftFactory.empty(), ...partial }
+    const aircraft: Aircraft = {
+      id: partial.id ?? crypto.randomUUID(),
+      registration: partial.registration ?? '',
+      type: partial.type ?? '',
+      regimes: partial.regimes ?? [],
+    }
+    if (partial.wb !== undefined) aircraft.wb = partial.wb
+    if (partial.performance !== undefined) aircraft.performance = partial.performance
+    return aircraft
   },
 }
 ```
@@ -92,6 +105,10 @@ Le comportement vit dans des fonctions pures séparées : `computeWB(aircraft, l
 - **JSON.** Les données vont en base et dans des fichiers d'export sous forme JSON. Un objet littéral fait l'aller-retour sans perte ; une instance de classe revient de `JSON.parse` comme un objet nu, sans ses méthodes ni son prototype. Il faudrait réhydrater partout.
 - **État React par référence.** React détecte un changement d'état en comparant les références (`Object.is`), pas le contenu. On ne modifie donc jamais un objet en place, on en crée un nouveau : `setAircraft({ ...aircraft, registration: 'F-ABCD' })`. Les classes à méthodes mutantes (`aircraft.setRegistration()`) vont à l'encontre de ce modèle et produisent des écrans qui ne se mettent pas à jour.
 - **`interface` décrit, ne construit pas.** En TypeScript une interface n'existe qu'à la compilation (typage structurel) ; la factory joue le rôle du constructeur et centralise les valeurs par défaut.
+
+**Pas de factory pour les sous-types.** `WbPoint`, `AircraftRegime`, `PerformanceTable`… n'ont que l'interface. *Pourquoi :* sans nombres inventés (règle « inconnu = absent », ci-dessous), un sous-type n'a pas de valeur « vide » raisonnable : une factory ne pourrait que fabriquer un zéro.
+
+**Données non fiables : une garde structurelle, pas la factory.** Un fichier importé, un modèle JSON ou l'ancien snapshot d'un dossier peuvent avoir n'importe quelle forme. `fromObject` ne vérifie rien (elle recopie les champs connus). La garde `isAircraft(value: unknown): value is Aircraft` (`lib/aircraft.ts`) contrôle la forme de toute la structure ; une donnée qui échoue est refusée avec un message ou ignorée, jamais traitée. *Pourquoi :* TypeScript ne vérifie que le code qu'on écrit, pas ce qui arrive au runtime. Un `JSON.parse(...) as Aircraft` ment au compilateur ; la garde est le seul endroit où le type est réellement prouvé, et tout le reste du code peut alors lui faire confiance.
 
 ### Les classes, seulement pour les objets techniques
 
@@ -107,6 +124,8 @@ Toute grandeur numérique porte son unité dans son nom : `armMm`, `weightKg`, `
 
 Tout nombre saisi par l'utilisateur qui peut ne pas encore être connu est **optionnel** (`weightKg?: number`, donc `undefined` tant qu'il n'est pas saisi).
 
+**Sous-objets « complets ou absents ».** L'absence s'applique au niveau d'un *groupe* : `Aircraft.wb`, `performance.takeoff` et `performance.landing` sont optionnels, mais quand le groupe existe, tous ses nombres sont présents. Un régime a toujours `tasKt` et `fuelBurnLH` ; une station carburant a toujours `capacityL`. C'est l'éditeur qui refuse d'enregistrer un groupe à moitié rempli, avec un message. *Pourquoi :* les moteurs de calcul reçoivent des données complètes (TypeScript le garantit : pas de `if (x === undefined)` à chaque champ), et la vérification « données manquantes » se fait une seule fois, à l'entrée de l'écran (`MissingAircraftData`), au lieu d'être dispersée dans les calculs.
+
 - Les factories n'inventent pas de zéro : `empty()` et `fromObject()` laissent ces champs absents.
 - Un calcul qui dépend d'une valeur absente renvoie un résultat explicite « données manquantes », que l'écran affiche.
 - Les tableaux restent des tableaux vides (`[]`), pas `undefined`.
@@ -119,6 +138,26 @@ if (aircraft.emptyWeightKg === undefined) {
 ```
 
 *Pourquoi :* un zéro silencieux produit un calcul faux mais plausible (une masse à vide de 0 kg donne un centrage « dans l'enveloppe »). Une absence se voit : TypeScript oblige à la traiter (`strict`), et l'écran peut dire ce qui manque.
+
+### Union discriminée pour les variantes
+
+Quand un objet existe en plusieurs variantes qui n'ont pas les mêmes champs, on l'écrit comme une union discriminée par un champ littéral (`kind`), pas comme un type unique avec des champs optionnels :
+
+```ts
+export type AircraftWbStation =
+  | { name: string; armMm: number; kind: 'dry' }
+  | { name: string; armMm: number; kind: 'fuel'; capacityL: number }
+
+if (station.kind === 'fuel') {
+  station.capacityL // number : TypeScript sait que le champ existe ici
+}
+```
+
+*Pourquoi :* avec `capacityL?: number` partout, rien n'empêche une station carburant sans capacité, et chaque lecteur doit se demander si l'absence est normale. Avec l'union, la variante `fuel` *garantit* `capacityL`, et TypeScript n'autorise l'accès qu'après le test sur `kind` (équivalent d'un `std::variant` / d'un type somme).
+
+### Un seul libellé calculé
+
+Ce qui s'affiche pour désigner un objet est calculé par **une seule fonction**, jamais stocké ni recomposé à la main dans les écrans : `aircraftLabel(aircraft)` (`lib/aircraft.ts`) renvoie `F-BPCT · DR400-120`. Il n'existe pas de champ `name`. *Pourquoi :* un libellé stocké se désynchronise de l'immatriculation et du type qu'il résume ; un libellé calculé est toujours juste, et le format se change en un seul endroit.
 
 ### Où déclarer quoi
 
@@ -133,7 +172,7 @@ On importe le fichier précis : `import { Aircraft } from '@/types/aircraft'`. P
 
 *Pourquoi :* un barrel crée facilement des imports circulaires (A importe l'index, qui importe B, qui importe l'index…), masque la provenance réelle d'un type et peut alourdir le chargement. Un import direct dit exactement d'où vient le code.
 
-**Seule exception : le point d'entrée d'un module d'infrastructure qui détient un singleton.** `lib/database/index.ts` crée l'instance unique `ddvDatabase` (et, plus tard, les repositories singletons) et réexporte `DdvDatabase`. Le reste de l'app importe la base depuis `@/lib/database`, jamais depuis `database.ts` ou un repository directement.
+**Seule exception : le point d'entrée d'un module d'infrastructure qui détient un singleton.** `lib/database/index.ts` crée l'instance unique `ddvDatabase` et les repositories singletons (`aircraftRepository`), et réexporte leurs classes (`DdvDatabase`, `AircraftRepository`). Le reste de l'app importe la base depuis `@/lib/database`, jamais depuis `database.ts` ou un repository directement.
 
 *Pourquoi cette exception :* un singleton doit être créé en un seul endroit. Si chaque appelant importait la classe et l'instanciait, ou si le singleton vivait à côté de la classe, les tests ne pourraient plus créer une `DdvDatabase` isolée (nom de base unique) sans ouvrir aussi la base réelle. Ce fichier est un point d'entrée explicite, court et sans `export *`, pas un barrel qui réexporte tout un dossier.
 
@@ -149,21 +188,36 @@ composant  →  hook TanStack Query (features/<x>/queries.ts)  →  repository (
 
 - **Repositories** dans `lib/database/` : un par entité, API **asynchrone** (`list`, `get`, `save`, `delete`, …), exportés comme singleton. Le schéma et l'ouverture de la base (via `idb`) sont dans `schema.ts` et `database.ts`.
 - **Versions et migrations** : le schéma évolue par migrations dans `lib/database/migrations.ts`. `MIGRATIONS[i]` fait passer la base de la version `i` à `i + 1` ; la version de la base est `MIGRATIONS.length`. À l'ouverture, `DdvDatabase` n'exécute que les migrations manquantes. On n'ouvre la base qu'au premier accès à `ddvDatabase.db` (ouverture paresseuse). Ne jamais modifier une migration déjà publiée : on en ajoute une.
-- **Ajouter un store** : (1) déclarer le store dans `DdvSchema` (`schema.ts`) ; (2) ajouter une migration à la fin de `MIGRATIONS` qui le crée (`db.createObjectStore(...)`) ; (3) écrire le repository dans `lib/database/` à partir de `ddvDatabase.db` ; (4) créer son singleton dans `lib/database/index.ts`, le point d'entrée du module (exception à la règle « pas de barrel », section 2) ; (5) tester avec une base de nom unique (`fake-indexeddb` est chargé dans `setup.ts`).
-- **Hooks de requête** dans `features/<x>/queries.ts` : `useAircraftList()`, `useSaveAircraft()`, … Ils appellent le repository et invalident le cache après une mutation.
+- **Ajouter un store** : (1) déclarer le store dans `DdvSchema` (`schema.ts`) ; (2) ajouter une migration à la fin de `MIGRATIONS` qui le crée (`db.createObjectStore(...)`) ; (3) écrire le repository dans `lib/database/` à partir de `ddvDatabase.db` ; (4) créer son singleton dans `lib/database/index.ts` (ex. `aircraftRepository`, store ajouté par la migration v2), le point d'entrée du module (exception à la règle « pas de barrel », section 2) ; (5) tester avec une base de nom unique (`fake-indexeddb` est chargé dans `setup.ts`).
+- **Hooks de requête** dans `features/<x>/queries.ts` : `useAircraftList()`, `useSaveAircraft()`, … Ils appellent le repository et invalident le cache après une mutation. Les clés de cache sont déclarées une fois (`aircraftKeys`).
+- **`queries.ts` est l'API de données de sa feature** : une autre feature peut l'importer (`NewDossierModal` et `ChangeAircraftModal`, côté dossier, utilisent `useAircraftList` pour proposer la flotte). Elle n'importe jamais le repository ni la base directement. *Pourquoi :* le cache TanStack Query est partagé ; passer par les mêmes hooks et les mêmes clés garantit qu'une modification faite dans l'éditeur d'avion met à jour la liste affichée dans le dossier. Un second chemin d'accès aux données aurait son propre cache, qui se périmerait.
 - **Un composant n'accède jamais directement à la base.**
+- **Une entité absente donne `null`, pas `undefined`** : TanStack Query interdit `undefined` comme donnée de requête. Le hook convertit (`?? null`) et l'écran affiche « introuvable ».
 
 ```ts
 // features/aircraft/queries.ts
+export const aircraftKeys = {
+  all: ['aircraft'] as const,
+  detail: (id: string) => ['aircraft', id] as const,
+}
+
 export function useAircraftList() {
-  return useQuery({ queryKey: ['aircraft'], queryFn: () => aircraftRepository.list() })
+  return useQuery({ queryKey: aircraftKeys.all, queryFn: () => aircraftRepository.list() })
+}
+
+/** `data` is `null` for an unknown id: TanStack Query forbids `undefined` as query data. */
+export function useAircraft(id: string) {
+  return useQuery({
+    queryKey: aircraftKeys.detail(id),
+    queryFn: async () => (await aircraftRepository.get(id)) ?? null,
+  })
 }
 
 export function useSaveAircraft() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (a: Aircraft) => aircraftRepository.save(a),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['aircraft'] }),
+    mutationFn: (aircraft: Aircraft) => aircraftRepository.save(aircraft),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aircraftKeys.all }),
   })
 }
 ```
@@ -185,9 +239,9 @@ export function useSaveAircraft() {
 | Chemin | Écran |
 |---|---|
 | `/` | `HomeScreen` (accueil, liste des dossiers) |
-| `/aircraft` | `AircraftScreen` (flotte) |
-| `/aircraft/new` | `AircraftEditorScreen` en création ; `?duplicate=<id>` le pré-remplit avec une copie de l'avion `<id>` |
-| `/aircraft/:id` | `AircraftEditorScreen` en édition |
+| `/aircraft` | `AircraftList` (flotte, `features/aircraft/`) |
+| `/aircraft/new` | `AircraftEditor` en création (via `NewAircraftRoute`) ; `?duplicate=<id>` le pré-remplit avec une copie de l'avion `<id>` |
+| `/aircraft/:id` | `AircraftEditor` en édition (via `EditAircraftRoute`) |
 | `/aerodromes` | `AerodromeScreen` |
 | `/dossier/:id` | redirige vers `/dossier/:id/branches` |
 | `/dossier/:id/:tab` | `DossierRoute` ; `tab` ∈ `branches`, `fuel`, `wb`, `perf`, sinon redirige vers `branches` ; dossier absent → « Dossier introuvable » |
