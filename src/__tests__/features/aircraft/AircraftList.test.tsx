@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { screen, waitForElementToBeRemoved } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { aircraftRepository } from '@/lib/database'
 import { AircraftList } from '@/features/aircraft/AircraftList'
@@ -92,7 +92,7 @@ describe('AircraftList', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Importer 1 avion' }))
 
     // The label also appears in the modal row: wait for the modal to close first.
-    await waitForElementToBeRemoved(() => screen.queryByText('Existant ⚠'))
+    await waitFor(() => expect(screen.queryByText('Existant ⚠')).not.toBeInTheDocument())
     expect(await screen.findByText('F-NEW1 · DR400-120')).toBeInTheDocument()
     expect(await aircraftRepository.list()).toHaveLength(2)
   })
