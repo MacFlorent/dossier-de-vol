@@ -1,185 +1,13 @@
-import { importFleet, duplicateAircraft, saveAircraft, listAircraft, getAircraft, saveDossier, getDossier, listDossiers, deleteDossier, duplicateDossier } from '../../lib/storage'
-import type { Aircraft, FlightDossier } from '../../types'
-
-const makeAircraft = (overrides: Partial<Aircraft> = {}): Aircraft => ({
-  id: 'test-id-1',
-  name: 'DR221',
-  registration: 'F-BPCT',
-  characteristics: {
-    regimes: [{ label: '75%', speed: 108, fuelBurn: 22 }],
-  },
-  massBalance: {
-    emptyWeight: 615,
-    emptyArm: 345,
-    stations: [],
-    envelopePoints: [],
-  },
-  performance: {
-    toTable: { weights: [840], pressureAltitudes: [0], oats: [15], values: [[[440]]] },
-    ldgTable: { weights: [840], pressureAltitudes: [0], oats: [15], values: [[[510]]] },
-  },
-  ...overrides,
-})
-
-beforeEach(() => {
-  localStorage.clear()
-})
-
-describe('importFleet', () => {
-  it('adds a new aircraft when registration does not exist', () => {
-    const ac = makeAircraft()
-    const result = importFleet([ac])
-    expect(result.added).toBe(1)
-    expect(result.updated).toBe(0)
-    const fleet = listAircraft()
-    expect(fleet).toHaveLength(1)
-    expect(fleet[0].registration).toBe('F-BPCT')
-  })
-
-  it('generates a new UUID for added aircraft (does not use imported id)', () => {
-    const ac = makeAircraft({ id: 'imported-id' })
-    importFleet([ac])
-    const fleet = listAircraft()
-    expect(fleet[0].id).not.toBe('imported-id')
-  })
-
-  it('updates existing aircraft when registration already exists, preserving id', () => {
-    const existing = makeAircraft({ id: 'original-id', name: 'Old Name' })
-    saveAircraft(existing)
-
-    const updated = makeAircraft({ id: 'different-id', name: 'New Name' })
-    const result = importFleet([updated])
-
-    expect(result.added).toBe(0)
-    expect(result.updated).toBe(1)
-    const fleet = listAircraft()
-    expect(fleet).toHaveLength(1)
-    expect(fleet[0].name).toBe('New Name')
-    expect(fleet[0].id).toBe('original-id')   // existing id preserved
-  })
-
-  it('handles a mix of new and existing aircraft', () => {
-    const existing = makeAircraft({ id: 'id-1', registration: 'F-BPCT' })
-    saveAircraft(existing)
-
-    const newAc = makeAircraft({ id: 'id-2', registration: 'F-GHKJ' })
-    const result = importFleet([existing, newAc])
-
-    expect(result.added).toBe(1)
-    expect(result.updated).toBe(1)
-    expect(listAircraft()).toHaveLength(2)
-  })
-
-  it('returns { added: 0, updated: 0 } for empty array', () => {
-    const result = importFleet([])
-    expect(result).toEqual({ added: 0, updated: 0 })
-  })
-
-  it('handles duplicate registrations in input — last entry wins', () => {
-    const first = makeAircraft({ id: 'id-1', name: 'First' })
-    const second = makeAircraft({ id: 'id-2', name: 'Second', registration: 'F-BPCT' })
-    const result = importFleet([first, second])
-    expect(result.added).toBe(1)
-    const fleet = listAircraft()
-    expect(fleet).toHaveLength(1)
-    expect(fleet[0].name).toBe('Second')
-  })
-})
-
-describe('duplicateAircraft', () => {
-  it('returns a copy with a new id', () => {
-    const ac = makeAircraft({ id: 'original-id' })
-    const copy = duplicateAircraft(ac)
-    expect(copy.id).not.toBe('original-id')
-  })
-
-  it('clears registration on the copy', () => {
-    const ac = makeAircraft({ registration: 'F-BPCT' })
-    const copy = duplicateAircraft(ac)
-    expect(copy.registration).toBe('')
-  })
-
-  it('appends " (copie)" to the name', () => {
-    const ac = makeAircraft({ name: 'DR221' })
-    const copy = duplicateAircraft(ac)
-    expect(copy.name).toBe('DR221 (copie)')
-  })
-
-  it('does NOT save to localStorage', () => {
-    const ac = makeAircraft()
-    duplicateAircraft(ac)
-    expect(listAircraft()).toHaveLength(0)
-  })
-
-  it('preserves all other fields', () => {
-    const ac = makeAircraft()
-    const copy = duplicateAircraft(ac)
-    expect(copy.massBalance).toEqual(ac.massBalance)
-    expect(copy.performance).toEqual(ac.performance)
-    expect(copy.characteristics).toEqual(ac.characteristics)
-  })
-})
-
-describe('getAircraft — fuelCapacity migration', () => {
-  afterEach(() => localStorage.clear())
-
-  it('splits a legacy global fuelCapacity evenly across fuel stations without capacityL', () => {
-    const legacy = {
-      id: 'legacy-1', name: 'DR221', registration: 'F-BPCT',
-      characteristics: { regimes: [{ label: '75%', speed: 108, fuelBurn: 22 }], fuelCapacity: 190 },
-      massBalance: {
-        emptyWeight: 615, emptyArm: 345,
-        stations: [
-          { name: 'Avant', arm: 100, kind: 'fuel' },
-          { name: 'Arrière', arm: 1120, kind: 'fuel' },
-        ],
-        envelopePoints: [],
-      },
-      performance: {
-        toTable: { weights: [840], pressureAltitudes: [0], oats: [15], values: [[[440]]] },
-        ldgTable: { weights: [840], pressureAltitudes: [0], oats: [15], values: [[[510]]] },
-      },
-    }
-    saveAircraft(legacy as unknown as Aircraft)
-
-    const migrated = getAircraft('legacy-1')!
-
-    expect(migrated.massBalance.stations[0].capacityL).toBe(95)
-    expect(migrated.massBalance.stations[1].capacityL).toBe(95)
-    expect((migrated.characteristics as { fuelCapacity?: number }).fuelCapacity).toBeUndefined()
-  })
-
-  it('leaves an aircraft that already has capacityL unchanged', () => {
-    const modern = makeAircraft({
-      id: 'modern-1',
-      massBalance: {
-        emptyWeight: 615, emptyArm: 345,
-        stations: [{ name: 'Carburant', arm: 350, kind: 'fuel', capacityL: 116 }],
-        envelopePoints: [],
-      },
-    })
-    saveAircraft(modern)
-
-    const result = getAircraft('modern-1')!
-
-    expect(result.massBalance.stations[0].capacityL).toBe(116)
-  })
-})
+import { saveDossier, getDossier, listDossiers, deleteDossier, duplicateDossier, loadDossierFromFile } from '../../lib/storage'
+import type { FlightDossier } from '../../types'
+import { makeAircraftSnapshot } from '../fixtures/aircraft'
 
 const makeDossier = (overrides: Partial<FlightDossier> = {}): FlightDossier => ({
   id: 'dossier-1',
   name: 'Tour Bretagne',
   date: '2026-07-12',
   departureTime: '09:00',
-  aircraft: {
-    id: 'ac-1', name: 'DR400', registration: 'F-GABC', snapshotAt: '2026-07-01T00:00:00.000Z',
-    characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
-    massBalance: { emptyWeight: 600, emptyArm: 800, stations: [], envelopePoints: [] },
-    performance: {
-      toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-      ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-    },
-  },
+  aircraft: makeAircraftSnapshot({ id: 'ac-1' }),
   branches: [],
   fuelInputs: {},
   loading: {},
@@ -192,8 +20,33 @@ const makeDossier = (overrides: Partial<FlightDossier> = {}): FlightDossier => (
   ...overrides,
 })
 
+/** A dossier as stored before the aircraft model change: its snapshot has `characteristics`. */
+function oldFormatDossier(id: string) {
+  return {
+    ...makeDossier({ id }),
+    aircraft: {
+      id: 'ac-old', name: 'DR400', registration: 'F-GABC', snapshotAt: '2026-07-01T00:00:00.000Z',
+      characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
+      massBalance: { emptyWeight: 600, emptyArm: 800, stations: [], envelopePoints: [] },
+    },
+  }
+}
+
 describe('dossier storage (localStorage)', () => {
   afterEach(() => localStorage.clear())
+
+  it('getDossier returns null for a dossier whose aircraft snapshot has the old format', () => {
+    localStorage.setItem('dossier-de-vol:dossier:old-1', JSON.stringify(oldFormatDossier('old-1')))
+    localStorage.setItem('dossier-de-vol:dossiers:index', JSON.stringify(['old-1']))
+    expect(getDossier('old-1')).toBeNull()
+  })
+
+  it('listDossiers omits dossiers whose aircraft snapshot has the old format', () => {
+    saveDossier(makeDossier({ id: 'd-new' }))
+    localStorage.setItem('dossier-de-vol:dossier:old-1', JSON.stringify(oldFormatDossier('old-1')))
+    localStorage.setItem('dossier-de-vol:dossiers:index', JSON.stringify(['d-new', 'old-1']))
+    expect(listDossiers().map(d => d.id)).toEqual(['d-new'])
+  })
 
   it('saveDossier then getDossier round-trips the dossier', () => {
     const d = makeDossier()
@@ -271,5 +124,21 @@ describe('dossier storage (localStorage)', () => {
     expect(copy.branches).toEqual(d.branches)
     expect(copy.fuelInputs).toEqual(d.fuelInputs)
     expect(copy.aircraft).toEqual(d.aircraft)
+  })
+})
+
+describe('loadDossierFromFile', () => {
+  const file = (content: unknown) =>
+    new File([JSON.stringify(content)], 'dossier.json', { type: 'application/json' })
+
+  it('resolves a dossier on the current format', async () => {
+    const d = makeDossier()
+    await expect(loadDossierFromFile(file(d))).resolves.toEqual(d)
+  })
+
+  it('rejects a dossier whose aircraft snapshot has the old format', async () => {
+    await expect(loadDossierFromFile(file(oldFormatDossier('old-1')))).rejects.toThrow(
+      "Fichier de dossier d'un ancien format — avion non reconnu",
+    )
   })
 })

@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { computeBranchFuel } from '../../lib/aviation/fuelCalc'
-import type { FlightBranch, FuelInputs, CruiseRegime, FlightSegment } from '../../types'
+import type { FlightBranch, FuelInputs, FlightSegment } from '../../types'
+import type { AircraftRegime } from '@/types/aircraft'
 
-const regime: CruiseRegime = { label: '75%', speed: 120, fuelBurn: 30 }
+const regime: AircraftRegime = { label: '75%', tasKt: 120, fuelBurnLH: 30 }
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
   return {

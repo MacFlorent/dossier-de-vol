@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import type { DossierTab, FlightDossier } from '@/types'
-import { downloadDossier, getAircraft, getDossier, saveDossier } from '@/lib/storage'
+import { downloadDossier, getDossier, saveDossier } from '@/lib/storage'
 import { applyAircraftChange } from '@/lib/dossierTransforms'
 import { AppChrome } from '@/components/AppChrome'
 import { DossierScreen } from '@/screens/DossierScreen'
@@ -55,11 +55,7 @@ export function DossierRoute() {
         onDownload={() => downloadDossier(dossier)}
         onUpdateName={(name) => onUpdate({ ...dossier, name, updatedAt: new Date().toISOString() })}
         onUpdateDate={(date) => onUpdate({ ...dossier, date, updatedAt: new Date().toISOString() })}
-        onChangeAircraft={(newAircraftId) => {
-          const newAircraft = getAircraft(newAircraftId)
-          if (!newAircraft) return
-          onUpdate(applyAircraftChange(dossier, newAircraft))
-        }}
+        onChangeAircraft={(newAircraft) => onUpdate(applyAircraftChange(dossier, newAircraft))}
       />
       <main className="flex-1 overflow-auto w-full max-w-7xl mx-auto pb-16 md:pb-0">
         <DossierScreen dossier={dossier} activeTab={tab} onUpdate={onUpdate} />

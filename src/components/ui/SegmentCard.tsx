@@ -11,7 +11,8 @@ import { DeleteIconButton } from './DeleteIconButton'
 
 interface SegmentCardProps {
   segment: FlightSegment
-  tas: number
+  /** True airspeed; absent when the aircraft has no cruise regime (no GS, WCA nor duration). */
+  tas?: number
   isLastEnroute: boolean
   onChange: (seg: FlightSegment) => void
   onRemove?: () => void
@@ -28,7 +29,7 @@ export function SegmentCard({
   const [collapsed, setCollapsed] = useState(false)
   const isAlternate = segment.role === 'ALTERNATE'
   const displayName = isAlternate ? (alternateLabel ?? segment.name) : segment.name
-  const { gs, wca, timeMin } = computeSegmentTiming(segment, tas)
+  const timing = tas === undefined ? undefined : computeSegmentTiming(segment, tas)
 
   return (
     <Card padding="sm" className={isAlternate ? 'border-amber/50 bg-amber/5' : ''}>
@@ -43,7 +44,11 @@ export function SegmentCard({
         {isAlternate && <Badge variant="warning">ALT</Badge>}
         {collapsed ? (
           <span className="flex-1 text-sm text-ink truncate">
-            {displayName || 'Segment'} · {segment.distanceNm} nm · {gs.toFixed(0)} kt · {formatDuration(timeMin)}
+            {[
+              displayName || 'Segment',
+              `${segment.distanceNm} nm`,
+              ...(timing ? [`${timing.gs.toFixed(0)} kt`, formatDuration(timing.timeMin)] : []),
+            ].join(' · ')}
           </span>
         ) : isAlternate ? (
           <span className="flex-1 text-sm font-medium text-ink truncate">{displayName}</span>
@@ -76,9 +81,19 @@ export function SegmentCard({
             <WindInput value={segment.wind} onChange={wind => onChange({ ...segment, wind })} />
           </div>
           <div className="flex gap-4 text-xs text-dim">
-            <span>GS: <span className={`font-mono ${gs <= 0 ? 'text-red' : 'text-ink-2'}`}>{gs.toFixed(0)} kt{gs <= 0 && ' ⚠'}</span></span>
-            <span>WCA: <span className="font-mono text-ink-2">{wca > 0 ? '+' : ''}{wca.toFixed(1)}°</span></span>
-            <span>Durée: <span className="font-mono text-ink-2">{formatDuration(timeMin)}</span></span>
+            {timing ? (
+              <>
+                <span>GS: <span className={`font-mono ${timing.gs <= 0 ? 'text-red' : 'text-ink-2'}`}>{timing.gs.toFixed(0)} kt{timing.gs <= 0 && ' ⚠'}</span></span>
+                <span>WCA: <span className="font-mono text-ink-2">{timing.wca > 0 ? '+' : ''}{timing.wca.toFixed(1)}°</span></span>
+                <span>Durée: <span className="font-mono text-ink-2">{formatDuration(timing.timeMin)}</span></span>
+              </>
+            ) : (
+              <>
+                <span>GS: <span className="font-mono text-ink-2">—</span></span>
+                <span>WCA: <span className="font-mono text-ink-2">—</span></span>
+                <span>Durée: <span className="font-mono text-ink-2">—</span></span>
+              </>
+            )}
           </div>
         </>
       )}

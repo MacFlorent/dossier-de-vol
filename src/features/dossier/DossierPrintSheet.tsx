@@ -1,5 +1,7 @@
 import type { FlightDossier } from '../../types'
-import { computeWB, totalFuelCapacity } from '../../lib/aviation/wbCalc'
+import { computeWB, totalFuelCapacityL } from '../../lib/aviation/wbCalc'
+import { aircraftLabel } from '@/lib/aircraft'
+import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 import { FUEL_DENSITY_KGL } from '../../lib/aviation/constants'
 import { computeBranchFuel } from '../../lib/aviation/fuelCalc'
 import { Badge } from '../../components/ui/Badge'
@@ -9,7 +11,8 @@ interface Props { dossier: FlightDossier }
 export function DossierPrintSheet({ dossier }: Props) {
   const { aircraft, branches, loading, fuelInputs } = dossier
 
-  const wbDep = computeWB(aircraft.massBalance, loading)
+  const { wb } = aircraft
+  const wbDep = wb ? computeWB(wb, loading) : undefined
 
   const fmtTime = (min: number) => {
     const h = Math.floor(min / 60)
@@ -17,7 +20,7 @@ export function DossierPrintSheet({ dossier }: Props) {
     return `${h}h${String(m).padStart(2, '0')}`
   }
 
-  const regime = aircraft.characteristics.regimes[0]
+  const regime = aircraft.regimes.at(0)
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -28,12 +31,12 @@ export function DossierPrintSheet({ dossier }: Props) {
             <div>
               <h1 className="text-2xl font-bold text-ink">{dossier.name}</h1>
               <p className="text-sm text-muted">
-                {dossier.date} · {dossier.departureTime} UTC · {aircraft.registration}
+                {dossier.date} · {dossier.departureTime} UTC
               </p>
             </div>
             <div className="text-right text-sm font-mono text-muted">
-              <p>{aircraft.name}</p>
-              <p>{regime.speed} kt · {regime.fuelBurn} L/h</p>
+              <p>{aircraftLabel(aircraft)}</p>
+              {regime && <p>{regime.tasKt} kt · {regime.fuelBurnLH} L/h</p>}
             </div>
           </div>
         </header>
@@ -54,7 +57,7 @@ export function DossierPrintSheet({ dossier }: Props) {
               <tbody>
                 {branches.map(branch => {
                   const fi = fuelInputs[branch.id]
-                  const fuelResult = fi ? computeBranchFuel(branch, fi, regime) : null
+                  const fuelResult = fi && regime ? computeBranchFuel(branch, fi, regime) : null
                   const fuelMinL = fuelResult?.requiredFuelL ?? null
                   const distNm = branch.segments.filter(seg => seg.role === 'ENROUTE').reduce((s, seg) => s + seg.distanceNm, 0)
                   const aeroStr = branch.aerodromes
@@ -92,48 +95,56 @@ export function DossierPrintSheet({ dossier }: Props) {
         <div className="grid gap-6 sm:grid-cols-2">
           <section>
             <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Chargement</h3>
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="text-dim border-b border-line">
-                  <th className="text-left py-1">Station</th>
-                  <th className="text-right py-1">Bras (mm)</th>
-                  <th className="text-right py-1">Masse (kg)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-b border-line/30">
-                  <td className="py-1 text-ink-2">À vide</td>
-                  <td className="text-right py-1 font-mono">{aircraft.massBalance.emptyArm}</td>
-                  <td className="text-right py-1 font-mono">{aircraft.massBalance.emptyWeight}</td>
-                </tr>
-                {aircraft.massBalance.stations.map(st => (
-                  <tr key={st.name} className="border-b border-line/30">
-                    <td className="py-1 text-ink-2">{st.name}</td>
-                    <td className="text-right py-1 font-mono">{st.arm}</td>
-                    <td className="text-right py-1 font-mono">
-                      {st.kind === 'fuel'
-                        ? ((loading[st.name] ?? 0) * FUEL_DENSITY_KGL).toFixed(1)
-                        : (loading[st.name] ?? 0).toFixed(1)}
-                    </td>
-                  </tr>
-                ))}
-                <tr className="border-t border-line font-semibold">
-                  <td className="py-1">TOTAL départ</td>
-                  <td className="text-right py-1 font-mono">{wbDep.cg.toFixed(0)}</td>
-                  <td className="text-right py-1 font-mono">{wbDep.totalWeight.toFixed(0)}</td>
-                </tr>
-              </tbody>
-            </table>
-            <div className="mt-2">
-              <Badge variant={wbDep.inEnvelope ? 'success' : 'error'}>
-                {wbDep.inEnvelope ? 'Dans l\'enveloppe' : 'HORS ENVELOPPE'}
-              </Badge>
-            </div>
+            {!wb || !wbDep ? (
+              <MissingAircraftData aircraftId={aircraft.id} what="masse et centrage" />
+            ) : (
+              <>
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="text-dim border-b border-line">
+                      <th className="text-left py-1">Station</th>
+                      <th className="text-right py-1">Bras (mm)</th>
+                      <th className="text-right py-1">Masse (kg)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="border-b border-line/30">
+                      <td className="py-1 text-ink-2">À vide</td>
+                      <td className="text-right py-1 font-mono">{wb.emptyWeightPoint.armMm}</td>
+                      <td className="text-right py-1 font-mono">{wb.emptyWeightPoint.weightKg}</td>
+                    </tr>
+                    {wb.stations.map(st => (
+                      <tr key={st.name} className="border-b border-line/30">
+                        <td className="py-1 text-ink-2">{st.name}</td>
+                        <td className="text-right py-1 font-mono">{st.armMm}</td>
+                        <td className="text-right py-1 font-mono">
+                          {st.kind === 'fuel'
+                            ? ((loading[st.name] ?? 0) * FUEL_DENSITY_KGL).toFixed(1)
+                            : (loading[st.name] ?? 0).toFixed(1)}
+                        </td>
+                      </tr>
+                    ))}
+                    <tr className="border-t border-line font-semibold">
+                      <td className="py-1">TOTAL départ</td>
+                      <td className="text-right py-1 font-mono">{wbDep.cg.toFixed(0)}</td>
+                      <td className="text-right py-1 font-mono">{wbDep.totalWeight.toFixed(0)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div className="mt-2">
+                  <Badge variant={wbDep.inEnvelope ? 'success' : 'error'}>
+                    {wbDep.inEnvelope ? 'Dans l\'enveloppe' : 'HORS ENVELOPPE'}
+                  </Badge>
+                </div>
+              </>
+            )}
           </section>
 
           <section>
             <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Carburant par branche</h3>
-            {branches.length === 0 ? (
+            {!regime ? (
+              <MissingAircraftData aircraftId={aircraft.id} what="régime de croisière" />
+            ) : branches.length === 0 ? (
               <p className="text-xs text-muted">Aucune branche.</p>
             ) : (
               <dl className="space-y-2 text-xs">
@@ -161,7 +172,7 @@ export function DossierPrintSheet({ dossier }: Props) {
                 })}
                 <div className="flex justify-between text-dim">
                   <dt>Capacité avion</dt>
-                  <dd className="font-mono">{totalFuelCapacity(aircraft.massBalance)} L</dd>
+                  <dd className="font-mono">{wb ? `${totalFuelCapacityL(wb)} L` : '—'}</dd>
                 </div>
               </dl>
             )}

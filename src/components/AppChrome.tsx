@@ -4,7 +4,8 @@ import { TabBar } from './ui/Tabs'
 import { Button } from './ui/Button'
 import { ChangeAircraftModal } from './ui/ChangeAircraftModal'
 import { computeDossierTotals } from '../lib/aviation/dossierTotals'
-import { totalFuelCapacity } from '../lib/aviation/wbCalc'
+import { aircraftCruiseSummary, aircraftLabel } from '@/lib/aircraft'
+import type { Aircraft } from '@/types/aircraft'
 import { formatDuration } from '../lib/format'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { PrintIcon, DownloadIcon } from './ui/icons'
@@ -25,9 +26,14 @@ interface AppChromeProps {
   onDownload?: () => void
   onUpdateName?: (name: string) => void
   onUpdateDate?: (date: string) => void
-  onChangeAircraft?: (newAircraftId: string) => void
+  onChangeAircraft?: (aircraft: Aircraft) => void
   onOpenAerodromeDb?: () => void
   onOpenAircraftDb?: () => void
+}
+
+/** "—" when the duration is unknown (aircraft without cruise regime). */
+function formatOptionalDuration(min: number | undefined): string {
+  return min === undefined ? '—' : formatDuration(min)
 }
 
 function StatBadge({ label, value }: { label: string; value: string }) {
@@ -63,6 +69,7 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
   const totals = dossier ? computeDossierTotals(dossier) : null
+  const cruiseSummary = dossier ? aircraftCruiseSummary(dossier.aircraft) : ''
   const showDossierChrome = screen === 'dossier' && dossier !== null
 
   const handleNameClick = () => {
@@ -177,16 +184,8 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
             )}
 
             <div className="flex flex-col shrink-0 leading-tight">
-              <span className="text-ink-2 text-xs">
-                {dossier.aircraft.name} · {dossier.aircraft.registration}
-              </span>
-              <span className="text-dim text-[10px] font-mono">
-                {dossier.aircraft.characteristics.regimes[0].speed} kt ·{' '}
-                {formatDuration(
-                  (totalFuelCapacity(dossier.aircraft.massBalance) / dossier.aircraft.characteristics.regimes[0].fuelBurn) * 60
-                )}{' '}
-                autonomie
-              </span>
+              <span className="text-ink-2 text-xs">{aircraftLabel(dossier.aircraft)}</span>
+              {cruiseSummary && <span className="text-dim text-[10px] font-mono">{cruiseSummary}</span>}
             </div>
             {onChangeAircraft && (
               <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setShowChangeModal(true)}>
@@ -200,8 +199,8 @@ export function AppChrome({ screen, dossier, dossierTab, onGoHome, onSetTab, onD
           <div className="flex items-center gap-2 flex-wrap">
             <StatBadge label="Branches" value={String(totals.branchCount)} />
             <StatBadge label="Distance" value={`${totals.totalDistanceNm.toFixed(0)} nm`} />
-            <StatBadge label="Temps total" value={formatDuration(totals.totalFlightTimeMin)} />
-            <StatBadge label="Autonomie requise" value={formatDuration(totals.totalRequiredEnduranceMin)} />
+            <StatBadge label="Temps total" value={formatOptionalDuration(totals.totalFlightTimeMin)} />
+            <StatBadge label="Autonomie requise" value={formatOptionalDuration(totals.totalRequiredEnduranceMin)} />
             {isDesktop && <div className="ml-auto"><PrintJsonActions onDownload={onDownload} /></div>}
           </div>
         </div>

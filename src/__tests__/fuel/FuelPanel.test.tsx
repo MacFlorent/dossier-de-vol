@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -10,39 +10,34 @@ vi.mock('../../lib/icao/aerodromeDb', () => ({
 }))
 
 import { FuelPanel } from '../../features/fuel/FuelPanel'
-import type { FlightDossier, FlightBranch, FuelInputs, FlightSegment, Aircraft } from '../../types'
-import { saveAircraft } from '../../lib/storage'
+import type { AircraftSnapshot, FlightDossier, FlightBranch, FuelInputs, FlightSegment } from '../../types'
+import type { Aircraft } from '@/types/aircraft'
+import { aircraftRepository } from '@/lib/database'
+import { makeAircraft as makeAircraftFixture, makeAircraftSnapshot } from '../fixtures/aircraft'
+import { resetDatabase } from '../fixtures/database'
+import { renderWithRouter } from '../renderWithRouter'
 
-function makeAircraft() {
-  return {
-    id: 'ac-1', name: 'DR400', registration: 'F-GABC', snapshotAt: '2026-06-17T00:00:00Z',
-    characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
-    massBalance: {
-      emptyWeight: 600, emptyArm: 800,
-      stations: [{ name: 'Carburant', arm: 800, kind: 'fuel' as const, capacityL: 110 }],
-      envelopePoints: [[600, 800], [900, 800], [900, 1000], [600, 1000]] as [number, number][],
+function makeAircraft(overrides: Partial<Aircraft> = {}): AircraftSnapshot {
+  return makeAircraftSnapshot({
+    id: 'ac-1',
+    regimes: [{ label: '75%', tasKt: 120, fuelBurnLH: 30 }],
+    wb: {
+      emptyWeightPoint: { weightKg: 600, armMm: 800 },
+      stations: [{ name: 'Carburant', armMm: 800, kind: 'fuel', capacityL: 110 }],
+      envelopePoints: [
+        { weightKg: 600, armMm: 800 }, { weightKg: 900, armMm: 800 },
+        { weightKg: 900, armMm: 1000 }, { weightKg: 600, armMm: 1000 },
+      ],
     },
-    performance: {
-      toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-      ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-    },
-  }
+    ...overrides,
+  })
 }
 
 function makeOtherAircraft(): Aircraft {
-  return {
-    id: 'ac-2', name: 'Cessna 172', registration: 'F-GXYZ',
-    characteristics: { regimes: [{ label: '75%', speed: 110, fuelBurn: 28 }] },
-    massBalance: {
-      emptyWeight: 620, emptyArm: 810,
-      stations: [{ name: 'Carburant', arm: 810, kind: 'fuel', capacityL: 100 }],
-      envelopePoints: [],
-    },
-    performance: {
-      toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-      ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-    },
-  }
+  return makeAircraftFixture({
+    id: 'ac-2', registration: 'F-GXYZ', type: 'C172',
+    regimes: [{ label: '75%', tasKt: 110, fuelBurnLH: 28 }],
+  })
 }
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
@@ -61,10 +56,14 @@ function makeFuelInputs(overrides: Partial<FuelInputs> = {}): FuelInputs {
   }
 }
 
-function makeDossier(branches: FlightBranch[], fuelInputs: Record<string, FuelInputs> = {}): FlightDossier {
+function makeDossier(
+  branches: FlightBranch[],
+  fuelInputs: Record<string, FuelInputs> = {},
+  aircraft: AircraftSnapshot = makeAircraft(),
+): FlightDossier {
   return {
     id: 'dos-1', name: 'Test', date: '2026-06-17', departureTime: '09:00',
-    aircraft: makeAircraft() as FlightDossier['aircraft'],
+    aircraft,
     branches, fuelInputs,
     loading: {}, perfRegulatory: 1.0, perfInputs: {}, perfExtraAerodromes: [], notes: '',
     createdAt: '2026-06-17T00:00:00Z', updatedAt: '2026-06-17T00:00:00Z',
@@ -103,8 +102,25 @@ describe('FuelPanel', () => {
     })
   })
 
+  describe('missing aircraft data', () => {
+    it('shows the missing-regime message instead of the results when the aircraft has no regime', () => {
+      const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() }, makeAircraft({ regimes: [] }))
+      const { container } = render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      expect(screen.getByText('Données manquantes : régime de croisière.')).toBeInTheDocument()
+      expect(screen.queryByText('Autonomie requise')).not.toBeInTheDocument()
+      expect(container.textContent).not.toMatch(/NaN|undefined/)
+    })
+
+    it('shows an unknown capacity and max endurance as "—" when the aircraft has no wb', () => {
+      const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() }, makeAircraft({ wb: undefined }))
+      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      expect(screen.getByText('Autonomie max').nextSibling).toHaveTextContent(/^—$/)
+      for (const label of screen.getAllByText('Capacité')) expect(label.nextSibling).toHaveTextContent(/^—$/)
+    })
+  })
+
   describe('Bloc 1 — Appareil', () => {
-    afterEach(() => localStorage.clear())
+    beforeEach(resetDatabase)
 
     it('shows Facteur pilote input', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
@@ -112,10 +128,10 @@ describe('FuelPanel', () => {
       expect(screen.getByLabelText(/Facteur pilote/i)).toBeInTheDocument()
     })
 
-    it('shows the aircraft name', () => {
+    it('shows the aircraft label', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
       render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
-      expect(screen.getByText('DR400')).toBeInTheDocument()
+      expect(screen.getByText('F-BPCT · DR400-120')).toBeInTheDocument()
     })
 
     it('does not show a "Changer" button when onChangeAircraft is not provided', () => {
@@ -125,23 +141,24 @@ describe('FuelPanel', () => {
     })
 
     it('opens the change-aircraft modal listing the fleet when "Changer" is clicked', async () => {
-      saveAircraft(makeOtherAircraft())
+      await aircraftRepository.save(makeOtherAircraft())
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} onChangeAircraft={vi.fn()} />)
+      renderWithRouter(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} onChangeAircraft={vi.fn()} />)
       await userEvent.click(screen.getByRole('button', { name: 'Changer' }))
       expect(screen.getByText("Changer d'avion")).toBeInTheDocument()
-      expect(screen.getByText('Cessna 172')).toBeInTheDocument()
+      expect(await screen.findByText('F-GXYZ · C172')).toBeInTheDocument()
     })
 
-    it('calls onChangeAircraft with the selected aircraft id after confirmation', async () => {
-      saveAircraft(makeOtherAircraft())
+    it('calls onChangeAircraft with the selected aircraft after confirmation', async () => {
+      const other = makeOtherAircraft()
+      await aircraftRepository.save(other)
       const onChangeAircraft = vi.fn()
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} onChangeAircraft={onChangeAircraft} />)
+      renderWithRouter(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} onChangeAircraft={onChangeAircraft} />)
       await userEvent.click(screen.getByRole('button', { name: 'Changer' }))
-      await userEvent.click(screen.getByText('Cessna 172'))
+      await userEvent.click(await screen.findByText('F-GXYZ · C172'))
       await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }))
-      expect(onChangeAircraft).toHaveBeenCalledWith('ac-2')
+      expect(onChangeAircraft).toHaveBeenCalledWith(other)
     })
   })
 

@@ -14,7 +14,7 @@ export function validatePerformanceTable(table: unknown): PerfTableValidation {
 
   const t = table as Record<string, unknown>
 
-  const axes = ['weights', 'pressureAltitudes', 'oats'] as const
+  const axes = ['weightsKg', 'pressureAltitudesFt', 'oatsC'] as const
   for (const ax of axes) {
     const val = t[ax]
     if (!Array.isArray(val) || val.length === 0) {
@@ -31,28 +31,28 @@ export function validatePerformanceTable(table: unknown): PerfTableValidation {
 
   if (errors.length > 0) return { errors, warnings }
 
-  const weights = t.weights as number[]
-  const pas = t.pressureAltitudes as number[]
-  const oats = t.oats as number[]
+  const weights = t.weightsKg as number[]
+  const pas = t.pressureAltitudesFt as number[]
+  const oats = t.oatsC as number[]
 
-  if (!Array.isArray(t.values)) {
-    errors.push('values manquant')
+  if (!Array.isArray(t.valuesM)) {
+    errors.push('valuesM manquant')
     return { errors, warnings }
   }
 
-  const values = t.values as number[][][]
+  const values = t.valuesM as number[][][]
   if (values.length !== weights.length) {
     errors.push(
-      `values : dimension poids incohérente (attendu ${weights.length}, reçu ${values.length})`
+      `valuesM : dimension poids incohérente (attendu ${weights.length}, reçu ${values.length})`
     )
   } else {
     for (let wi = 0; wi < weights.length; wi++) {
       if (!Array.isArray(values[wi]) || values[wi].length !== pas.length) {
-        errors.push(`values[${wi}] : dimension PA incohérente`)
+        errors.push(`valuesM[${wi}] : dimension PA incohérente`)
       } else {
         for (let pi = 0; pi < pas.length; pi++) {
           if (!Array.isArray(values[wi][pi]) || values[wi][pi].length !== oats.length) {
-            errors.push(`values[${wi}][${pi}] : dimension OAT incohérente`)
+            errors.push(`valuesM[${wi}][${pi}] : dimension OAT incohérente`)
           } else {
             for (let oi = 0; oi < oats.length; oi++) {
               if (values[wi][pi][oi] <= 0) {
@@ -65,8 +65,8 @@ export function validatePerformanceTable(table: unknown): PerfTableValidation {
     }
   }
 
-  if (Array.isArray(t.grassValues)) {
-    const gv = t.grassValues as number[][][]
+  if (Array.isArray(t.grassValuesM)) {
+    const gv = t.grassValuesM as number[][][]
     let dimensionsOk = gv.length === weights.length
     if (dimensionsOk) {
       for (let wi = 0; wi < weights.length && dimensionsOk; wi++) {
@@ -79,7 +79,7 @@ export function validatePerformanceTable(table: unknown): PerfTableValidation {
             } else {
               for (let oi = 0; oi < oats.length; oi++) {
                 if (gv[wi][pi][oi] <= 0) {
-                  errors.push(`Distance invalide à grassValues[${wi}][${pi}][${oi}] : doit être > 0`)
+                  errors.push(`Distance invalide à grassValuesM[${wi}][${pi}][${oi}] : doit être > 0`)
                 }
               }
             }
@@ -87,12 +87,12 @@ export function validatePerformanceTable(table: unknown): PerfTableValidation {
         }
       }
     }
-    if (!dimensionsOk) errors.push('grassValues : dimensions différentes de values')
+    if (!dimensionsOk) errors.push('grassValuesM : dimensions différentes de valuesM')
   }
 
   if (t.weightCorrection === 'quadratic') {
-    if (t.referenceWeight === undefined || t.referenceWeight === null) {
-      errors.push('referenceWeight requis avec weightCorrection: quadratic')
+    if (t.referenceWeightKg === undefined || t.referenceWeightKg === null) {
+      errors.push('referenceWeightKg requis avec weightCorrection: quadratic')
     }
     if (weights.length > 1) {
       errors.push('quadratic attend un seul poids — utiliser interpolate pour plusieurs poids')
@@ -100,8 +100,8 @@ export function validatePerformanceTable(table: unknown): PerfTableValidation {
   }
 
   // Warnings
-  if (Array.isArray(t.grassValues) && t.grassFactor !== undefined) {
-    warnings.push('grassFactor ignoré — grassValues est prioritaire')
+  if (Array.isArray(t.grassValuesM) && t.grassFactor !== undefined) {
+    warnings.push('grassFactor ignoré — grassValuesM est prioritaire')
   }
 
   if (Array.isArray(t.windCorrections)) {
@@ -121,11 +121,11 @@ export function validatePerformanceTable(table: unknown): PerfTableValidation {
     }
   }
 
-  if (t.referenceWeight !== undefined && t.weightCorrection !== 'quadratic') {
-    warnings.push("referenceWeight ignoré — weightCorrection n'est pas quadratic")
+  if (t.referenceWeightKg !== undefined && t.weightCorrection !== 'quadratic') {
+    warnings.push("referenceWeightKg ignoré — weightCorrection n'est pas quadratic")
   }
-  if (t.weightCorrectionDivisor !== undefined && t.weightCorrection !== 'quadratic') {
-    warnings.push("weightCorrectionDivisor ignoré — weightCorrection n'est pas quadratic")
+  if (t.weightCorrectionDivisorKg !== undefined && t.weightCorrection !== 'quadratic') {
+    warnings.push("weightCorrectionDivisorKg ignoré — weightCorrection n'est pas quadratic")
   }
 
   return { errors, warnings }

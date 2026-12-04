@@ -10,4 +10,8 @@ export type Migration = (
 export const MIGRATIONS: Migration[] = [
   // v1 : schéma initial (aucun store)
   () => {},
+  // v2 : flotte d'avions
+  (db) => {
+    db.createObjectStore('aircraft', { keyPath: 'id' })
+  },
 ]

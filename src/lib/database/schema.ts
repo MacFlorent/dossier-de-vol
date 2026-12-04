@@ -1,5 +1,6 @@
 import type { DBSchema } from 'idb'
+import type { Aircraft } from '@/types/aircraft'
 
-// Les stores arrivent avec chaque fonctionnalité.
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface DdvSchema extends DBSchema {}
+export interface DdvSchema extends DBSchema {
+  aircraft: { key: string; value: Aircraft }
+}

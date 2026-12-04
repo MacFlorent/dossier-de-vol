@@ -1,39 +1,36 @@
-import { useMemo } from 'react'
-import { listAircraft } from '../../lib/storage'
-import { totalFuelCapacity } from '../../lib/aviation/wbCalc'
-import { formatDuration } from '../../lib/format'
-import { Modal } from '../../components/ui/Modal'
+import type { Aircraft } from '@/types/aircraft'
+import { aircraftCruiseSummary, aircraftLabel } from '@/lib/aircraft'
+import { useAircraftList } from '@/features/aircraft/queries'
+import { Modal } from '@/components/ui/Modal'
 
 interface Props {
-  onSelect: (aircraftId: string) => void
+  onSelect: (aircraft: Aircraft) => void
   onClose: () => void
 }
 
 export function NewDossierModal({ onSelect, onClose }: Props) {
-  const fleet = useMemo(() => listAircraft(), [])
+  const { data: fleet, isPending } = useAircraftList()
 
   return (
     <Modal open={true} onClose={onClose} title="Nouveau dossier — choisir un avion">
-      {fleet.length === 0 ? (
+      {isPending ? (
+        <p className="text-sm text-muted">Chargement…</p>
+      ) : !fleet || fleet.length === 0 ? (
         <p className="text-sm text-muted">
           Aucun avion dans la flotte. Configurez-en un depuis l'écran « Avions » avant de créer un dossier.
         </p>
       ) : (
         <div className="space-y-1">
           {fleet.map(a => {
-            const regime = a.characteristics.regimes[0]
-            const autonomyMin = (totalFuelCapacity(a.massBalance) / regime.fuelBurn) * 60
+            const summary = aircraftCruiseSummary(a)
             return (
               <button
                 key={a.id}
-                onClick={() => onSelect(a.id)}
+                onClick={() => onSelect(a)}
                 className="w-full text-left px-3 py-2 rounded hover:bg-inset transition-colors"
               >
-                <div className="text-sm font-medium text-ink">{a.name}</div>
-                <div className="text-xs text-muted">{a.registration}</div>
-                <div className="text-xs text-dim font-mono mt-0.5">
-                  {regime.speed} kt · {formatDuration(autonomyMin)} autonomie
-                </div>
+                <div className="text-sm font-medium text-ink">{aircraftLabel(a)}</div>
+                {summary && <div className="text-xs text-dim font-mono mt-0.5">{summary}</div>}
               </button>
             )
           })}

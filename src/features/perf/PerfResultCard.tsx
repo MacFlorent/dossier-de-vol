@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
 import type { AircraftSnapshot, PerfConditions } from '../../types'
+import type { PerformanceTable } from '@/types/aircraft'
 import { computePerf } from '../../lib/aviation/perfCalc'
 import { validatePerformanceTable } from '../../lib/aviation/perfTableValidation'
 import { Card } from '../../components/ui/Card'
 import { Badge } from '../../components/ui/Badge'
+import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 
 interface Props {
   label: string
@@ -15,8 +17,25 @@ interface Props {
   perfRegulatory: number
 }
 
-export function PerfResultCard({ label, tableKey, aircraft, cond, availableDistance, availableLabel, perfRegulatory }: Props) {
-  const table = tableKey === 'to' ? aircraft.performance.toTable : aircraft.performance.ldgTable
+export function PerfResultCard({ label, tableKey, aircraft, ...rest }: Props) {
+  const table = tableKey === 'to' ? aircraft.performance?.takeoff : aircraft.performance?.landing
+  if (!table) {
+    return (
+      <Card padding="md">
+        <h3 className="text-sm font-semibold text-muted uppercase tracking-wider mb-3">{label}</h3>
+        <MissingAircraftData
+          aircraftId={aircraft.id}
+          what={tableKey === 'to' ? 'table de décollage' : "table d'atterrissage"}
+        />
+      </Card>
+    )
+  }
+  return <PerfResult label={label} table={table} {...rest} />
+}
+
+type PerfResultProps = Omit<Props, 'tableKey' | 'aircraft'> & { table: PerformanceTable }
+
+function PerfResult({ label, table, cond, availableDistance, availableLabel, perfRegulatory }: PerfResultProps) {
   const validation = useMemo(() => validatePerformanceTable(table), [table])
   const canCompute = validation.errors.length === 0
 

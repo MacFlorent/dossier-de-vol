@@ -1,178 +1,117 @@
 {
-  "id": "template-dr48",
-  "name": "DR48",
-  "registration": "FGGJL",
-  "characteristics": {
-    "regimes": [
+  "type": "DR48",
+  "regimes": [
+    {
+      "label": "75% @ 4000ft",
+      "tasKt": 139,
+      "fuelBurnLH": 39
+    },
+    {
+      "label": "75% @ 0ft",
+      "tasKt": 134,
+      "fuelBurnLH": 39
+    },
+    {
+      "label": "75% @ 8000ft",
+      "tasKt": 144,
+      "fuelBurnLH": 39
+    }
+  ],
+  "wb": {
+    "emptyWeightPoint": {
+      "weightKg": 634,
+      "armMm": 330
+    },
+    "envelopePoints": [
       {
-        "label": "75% @ 4000ft",
-        "speed": 139,
-        "fuelBurn": 39
+        "weightKg": 500,
+        "armMm": 205
       },
       {
-        "label": "75% @ 0ft",
-        "speed": 134,
-        "fuelBurn": 39
+        "weightKg": 750,
+        "armMm": 205
       },
       {
-        "label": "75% @ 8000ft",
-        "speed": 144,
-        "fuelBurn": 39
+        "weightKg": 1100,
+        "armMm": 428
+      },
+      {
+        "weightKg": 1100,
+        "armMm": 564
+      },
+      {
+        "weightKg": 500,
+        "armMm": 564
       }
-    ]
-  },
-  "massBalance": {
-    "emptyWeight": 634,
-    "emptyArm": 330,
+    ],
     "stations": [
       {
         "name": "Pilote",
-        "arm": 410,
+        "armMm": 410,
         "kind": "dry"
       },
       {
         "name": "Copilote",
-        "arm": 410,
+        "armMm": 410,
         "kind": "dry"
       },
       {
         "name": "Passager 1",
-        "arm": 1190,
+        "armMm": 1190,
         "kind": "dry"
       },
       {
         "name": "Passager 2",
-        "arm": 1190,
+        "armMm": 1190,
         "kind": "dry"
       },
       {
         "name": "Soute (60kg max)",
-        "arm": 1900,
+        "armMm": 1900,
         "kind": "dry"
       },
       {
         "name": "Essence Avant (80L max)",
-        "arm": 100,
+        "armMm": 100,
         "kind": "fuel",
         "capacityL": 80
       },
       {
         "name": "Essence Arrière (110L max)",
-        "arm": 1120,
+        "armMm": 1120,
         "kind": "fuel",
         "capacityL": 110
       }
-    ],
-    "envelopePoints": [
-      [
-        500,
-        205
-      ],
-      [
-        750,
-        205
-      ],
-      [
-        1100,
-        428
-      ],
-      [
-        1100,
-        564
-      ],
-      [
-        500,
-        564
-      ]
     ]
   },
   "performance": {
-    "toTable": {
-      "weights": [
-        900,
-        1100
-      ],
-      "pressureAltitudes": [
-        0,
-        4000,
-        8000
-      ],
-      "oats": [
-        -20,
-        0,
-        20
-      ],
+    "takeoff": {
+      "weightsKg": [900, 1100],
+      "pressureAltitudesFt": [0, 4000, 8000],
+      "oatsC": [-20, 0, 20],
       "oatAxis": "isa_delta",
-      "values": [
+      "valuesM": [
         [
-          [
-            360,
-            400,
-            440
-          ],
-          [
-            475,
-            530,
-            585
-          ],
-          [
-            635,
-            715,
-            795
-          ]
+          [360, 400, 440],
+          [475, 530, 585],
+          [635, 715, 795]
         ],
         [
-          [
-            550,
-            610,
-            675
-          ],
-          [
-            735,
-            825,
-            920
-          ],
-          [
-            1010,
-            1140,
-            1280
-          ]
+          [550, 610, 675],
+          [735, 825, 920],
+          [1010, 1140, 1280]
         ]
       ],
-      "grassValues": [
+      "grassValuesM": [
         [
-          [
-            405,
-            455,
-            500
-          ],
-          [
-            550,
-            620,
-            690
-          ],
-          [
-            765,
-            870,
-            980
-          ]
+          [405, 455, 500],
+          [550, 620, 690],
+          [765, 870, 980]
         ],
         [
-          [
-            645,
-            725,
-            810
-          ],
-          [
-            900,
-            1025,
-            1155
-          ],
-          [
-            1310,
-            1505,
-            1730
-          ]
+          [645, 725, 810],
+          [900, 1025, 1155],
+          [1310, 1505, 1730]
         ]
       ],
       "windCorrections": [
@@ -190,56 +129,21 @@
         }
       ]
     },
-    "ldgTable": {
-      "weights": [
-        845,
-        1045
-      ],
-      "pressureAltitudes": [
-        0,
-        4000,
-        8000
-      ],
-      "oats": [
-        -20,
-        0,
-        20
-      ],
+    "landing": {
+      "weightsKg": [845, 1045],
+      "pressureAltitudesFt": [0, 4000, 8000],
+      "oatsC": [-20, 0, 20],
       "oatAxis": "isa_delta",
-      "values": [
+      "valuesM": [
         [
-          [
-            425,
-            450,
-            475
-          ],
-          [
-            465,
-            495,
-            520
-          ],
-          [
-            510,
-            545,
-            575
-          ]
+          [425, 450, 475],
+          [465, 495, 520],
+          [510, 545, 575]
         ],
         [
-          [
-            500,
-            530,
-            560
-          ],
-          [
-            550,
-            585,
-            620
-          ],
-          [
-            610,
-            650,
-            690
-          ]
+          [500, 530, 560],
+          [550, 585, 620],
+          [610, 650, 690]
         ]
       ],
       "windCorrections": [

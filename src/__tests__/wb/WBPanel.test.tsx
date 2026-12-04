@@ -2,26 +2,25 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within, fireEvent } from '@testing-library/react'
 import { WBPanel } from '../../features/wb/WBPanel'
 import type { FlightDossier } from '../../types'
+import type { AircraftWb } from '@/types/aircraft'
+import { makeAircraftSnapshot } from '../fixtures/aircraft'
+
+const WB: AircraftWb = {
+  emptyWeightPoint: { weightKg: 600, armMm: 800 },
+  stations: [
+    { name: 'Pilote', armMm: 700, kind: 'dry' },
+    { name: 'Carburant', armMm: 850, kind: 'fuel', capacityL: 100 },
+  ],
+  envelopePoints: [
+    { weightKg: 600, armMm: 700 }, { weightKg: 900, armMm: 700 },
+    { weightKg: 900, armMm: 900 }, { weightKg: 600, armMm: 900 },
+  ],
+}
 
 function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
   return {
     id: 'd-1', name: 'Test', date: '2026-01-01', departureTime: '09:00',
-    aircraft: {
-      id: 'ac-1', name: 'DR400', registration: 'F-GABC', snapshotAt: '2026-01-01T00:00:00Z',
-      characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
-      massBalance: {
-        emptyWeight: 600, emptyArm: 800,
-        stations: [
-          { name: 'Pilote', arm: 700, kind: 'dry', capacityL: 0 },
-          { name: 'Carburant', arm: 850, kind: 'fuel', capacityL: 100 },
-        ],
-        envelopePoints: [[600, 700], [900, 700], [900, 900], [600, 900]],
-      },
-      performance: {
-        toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-        ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-      },
-    },
+    aircraft: makeAircraftSnapshot({ id: 'ac-1', wb: structuredClone(WB) }),
     branches: [], fuelInputs: {},
     loading: { Pilote: 80, Carburant: 50 },
     perfRegulatory: 1, perfInputs: {}, perfExtraAerodromes: [], notes: '',
@@ -29,6 +28,15 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
     ...overrides,
   }
 }
+
+describe('WBPanel — missing data', () => {
+  it('shows the missing-data message and no figure when the aircraft has no wb', () => {
+    const { container } = render(<WBPanel dossier={makeDossier({ aircraft: makeAircraftSnapshot({ id: 'ac-1', wb: undefined }) })} onUpdate={vi.fn()} />)
+    expect(screen.getByText('Données manquantes : masse et centrage.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: "Compléter l'avion" })).toHaveAttribute('href', '#/aircraft/ac-1')
+    expect(container.textContent).not.toMatch(/0 kg/)
+  })
+})
 
 describe('WBPanel — layout', () => {
   it('does not constrain the page width (homogenized with Carbu/Vols)', () => {
@@ -81,17 +89,17 @@ describe('WBPanel — three W&B points', () => {
 
   it('shows an informational note and coincident points when there are no fuel stations', () => {
     const dossier = makeDossier()
-    dossier.aircraft.massBalance.stations = dossier.aircraft.massBalance.stations.filter(s => s.kind !== 'fuel')
+    dossier.aircraft.wb!.stations = dossier.aircraft.wb!.stations.filter(s => s.kind !== 'fuel')
     render(<WBPanel dossier={dossier} onUpdate={vi.fn()} />)
     expect(screen.getByText('Aucune station carburant — le centrage ne varie pas avec le carburant')).toBeInTheDocument()
   })
 
   it('bounds each fuel station input by its own capacityL, not a shared figure', () => {
     const dossier = makeDossier()
-    dossier.aircraft.massBalance.stations = [
-      { name: 'Pilote', arm: 700, kind: 'dry', capacityL: 0 },
-      { name: 'Avant', arm: 100, kind: 'fuel', capacityL: 80 },
-      { name: 'Arrière', arm: 1120, kind: 'fuel', capacityL: 110 },
+    dossier.aircraft.wb!.stations = [
+      { name: 'Pilote', armMm: 700, kind: 'dry' },
+      { name: 'Avant', armMm: 100, kind: 'fuel', capacityL: 80 },
+      { name: 'Arrière', armMm: 1120, kind: 'fuel', capacityL: 110 },
     ]
     render(<WBPanel dossier={dossier} onUpdate={vi.fn()} />)
     expect(screen.getByRole('spinbutton', { name: 'Avant (L)' })).toHaveAttribute('max', '80')

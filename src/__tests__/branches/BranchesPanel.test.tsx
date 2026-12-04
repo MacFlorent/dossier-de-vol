@@ -28,16 +28,12 @@ vi.mock('../../lib/icao/aerodromeDb', () => ({
 
 import { BranchesPanel } from '../../features/branches/BranchesPanel'
 import type { AircraftSnapshot, FlightBranch, FlightSegment, FlightAerodrome } from '../../types'
+import { makeAircraftSnapshot } from '../fixtures/aircraft'
 
-const aircraftStub: AircraftSnapshot = {
-  id: 'ac-1', name: 'DR221', registration: 'F-BPCT', snapshotAt: '2026-01-01T00:00:00.000Z',
-  characteristics: { regimes: [{ label: '75%', speed: 108, fuelBurn: 22 }] },
-  massBalance: { emptyWeight: 615, emptyArm: 345, stations: [], envelopePoints: [] },
-  performance: {
-    toTable: { weights: [840], pressureAltitudes: [0], oats: [15], values: [[[440]]] },
-    ldgTable: { weights: [840], pressureAltitudes: [0], oats: [15], values: [[[510]]] },
-  },
-}
+const aircraftStub: AircraftSnapshot = makeAircraftSnapshot({
+  id: 'ac-1',
+  regimes: [{ label: '75%', tasKt: 108, fuelBurnLH: 22 }],
+})
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
   return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 0, headingMag: 0, wind: null, ...overrides }
@@ -264,6 +260,17 @@ describe('BranchesPanel', () => {
       fireEvent.change(screen.getByPlaceholderText(/Commentaires libres/i), { target: { value: 'Test note' } })
       const updated: FlightBranch[] = onUpdate.mock.calls[0][0]
       expect(updated[0].notes).toBe('Test note')
+    })
+  })
+
+  describe('aircraft without cruise regime', () => {
+    it('shows the missing-regime message and keeps the segments editable, without speed or time', () => {
+      const aircraft = makeAircraftSnapshot({ id: 'ac-1', regimes: [] })
+      const branch = makeBranch({ segments: [makeSegment({ distanceNm: 50 })] })
+      const { container } = render(<BranchesPanel branches={[branch]} aircraft={aircraft} onUpdate={vi.fn()} />)
+      expect(screen.getByText('Données manquantes : régime de croisière.')).toBeInTheDocument()
+      expect(screen.getByPlaceholderText('Nom du segment')).toBeInTheDocument()
+      expect(container.textContent).not.toMatch(/\d+ kt|NaN|undefined|∞/)
     })
   })
 })

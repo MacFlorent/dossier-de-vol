@@ -1,29 +1,25 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HomeScreen } from '../../screens/HomeScreen'
 import { saveDossier, listDossiers } from '../../lib/storage'
 import { renderWithRouter } from '../renderWithRouter'
 import type { FlightDossier } from '../../types'
+import { makeAircraft, makeAircraftSnapshot } from '../fixtures/aircraft'
+import { resetDatabase } from '../fixtures/database'
+import { aircraftRepository } from '@/lib/database'
 
 function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
   return {
     id: 'd-1', name: 'Tour Bretagne', date: '2026-07-12', departureTime: '09:00',
-    aircraft: {
-      id: 'ac-1', name: 'DR400', registration: 'F-GABC', snapshotAt: '2026-07-01T00:00:00.000Z',
-      characteristics: { regimes: [{ label: '75%', speed: 120, fuelBurn: 30 }] },
-      massBalance: { emptyWeight: 600, emptyArm: 800, stations: [], envelopePoints: [] },
-      performance: {
-        toTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-        ldgTable: { weights: [750], pressureAltitudes: [0], oats: [15], values: [[[300]]] },
-      },
-    },
+    aircraft: makeAircraftSnapshot({ id: 'ac-1' }),
     branches: [], fuelInputs: {}, loading: {}, perfRegulatory: 1, perfInputs: {}, perfExtraAerodromes: [],
     notes: '', createdAt: '2026-07-01T00:00:00.000Z', updatedAt: '2026-07-01T00:00:00.000Z',
     ...overrides,
   }
 }
 
+beforeEach(resetDatabase)
 afterEach(() => { localStorage.clear(); vi.restoreAllMocks() })
 
 describe('HomeScreen — dossiers', () => {
@@ -106,5 +102,18 @@ describe('HomeScreen — dossiers', () => {
     renderWithRouter(<HomeScreen />)
     await userEvent.click(screen.getByRole('button', { name: '+ Nouveau dossier' }))
     expect(screen.getByText(/Nouveau dossier — choisir un avion/)).toBeInTheDocument()
+    expect(await screen.findByText(/Aucun avion dans la flotte/)).toBeInTheDocument()
+  })
+
+  it('creates, saves and opens a dossier for the aircraft picked in the modal', async () => {
+    const aircraft = makeAircraft()
+    await aircraftRepository.save(aircraft)
+    const { location } = renderWithRouter(<HomeScreen />)
+    await userEvent.click(screen.getByRole('button', { name: '+ Nouveau dossier' }))
+    await userEvent.click(await screen.findByText('F-BPCT · DR400-120'))
+    const [created] = listDossiers()
+    expect(created.aircraft).toMatchObject(aircraft)
+    expect(created.name).toMatch(/^F-BPCT · DR400-120 \d{4}-\d{2}-\d{2}$/)
+    expect(location()).toBe(`/dossier/${created.id}/branches`)
   })
 })

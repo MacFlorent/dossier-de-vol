@@ -1,60 +1,8 @@
+import type { Aircraft } from '@/types/aircraft'
+
 // ── Avion ─────────────────────────────────────────────────────────────────────
 
-export interface WeightStation {
-  name: string
-  arm: number   // mm depuis le datum
-  kind: 'dry' | 'fuel'
-  capacityL: number   // capacité utilisable, pertinent seulement si kind === 'fuel'
-}
-
-export interface PerformanceTable {
-  weights: number[]           // kg, triés croissant
-  pressureAltitudes: number[] // ft, triés croissant
-  oats: number[]              // °C absolus ou écart ISA, triés croissant
-  oatAxis?: 'absolute' | 'isa_delta'  // défaut 'absolute'
-  values: number[][][]        // [weight_idx][pa_idx][oat_idx] = distance en mètres
-  grassValues?: number[][][]  // table herbe (mêmes dimensions) — prioritaire sur grassFactor
-  grassFactor?: number
-  weightCorrection?: 'interpolate' | 'quadratic'  // défaut 'interpolate'
-  referenceWeight?: number    // requis si quadratic
-  weightCorrectionDivisor?: number  // défaut = referenceWeight
-  windCorrections?: Array<{ speedKt: number; factor: number }>
-  headwindFactor?: number
-  tailwindFactor?: number
-}
-
-export interface CruiseRegime {
-  label: string    // ex: "75% puissance"
-  speed: number    // kt TAS — utilisé directement comme vitesse de croisière
-  fuelBurn: number // L/h
-}
-
-export interface AircraftCharacteristics {
-  regimes: CruiseRegime[]  // premier = régime par défaut du navlog
-}
-
-export interface AircraftMassBalance {
-  emptyWeight: number
-  emptyArm: number                    // mm depuis le datum
-  stations: WeightStation[]
-  envelopePoints: [number, number][]  // [kg, mm][]
-}
-
-export interface AircraftPerformance {
-  toTable: PerformanceTable
-  ldgTable: PerformanceTable
-}
-
-export interface Aircraft {
-  id: string
-  name: string
-  registration: string
-  sdReference?: string
-  characteristics: AircraftCharacteristics
-  massBalance: AircraftMassBalance
-  performance: AircraftPerformance
-}
-
+/** Copy of the aircraft frozen into a dossier when it is created or the aircraft changed. */
 export type AircraftSnapshot = Aircraft & { snapshotAt: string }
 
 // ── Base aérodromes ────────────────────────────────────────────────────────────

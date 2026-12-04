@@ -5,7 +5,7 @@ import { Button } from './Button'
 
 interface SegmentsSectionProps {
   branch: FlightBranch
-  tas: number
+  tas?: number
   onChange: (branch: FlightBranch) => void
   connectToAlternate?: boolean
 }

@@ -1,19 +1,21 @@
-import { useState, useMemo } from 'react'
-import type { Aircraft } from '../../types'
-import { listAircraft } from '../../lib/storage'
-import { totalFuelCapacity } from '../../lib/aviation/wbCalc'
-import { formatDuration } from '../../lib/format'
+import { useState } from 'react'
+import type { Aircraft } from '@/types/aircraft'
+import { aircraftCruiseSummary, aircraftLabel } from '@/lib/aircraft'
+import { useAircraftList } from '@/features/aircraft/queries'
 import { Button } from './Button'
 
 interface ChangeAircraftModalProps {
   currentAircraftId: string
-  onConfirm: (id: string) => void
+  onConfirm: (aircraft: Aircraft) => void
   onClose: () => void
 }
 
 export function ChangeAircraftModal({ currentAircraftId, onConfirm, onClose }: ChangeAircraftModalProps) {
   const [pending, setPending] = useState<Aircraft | null>(null)
-  const fleet = useMemo(() => listAircraft().filter(a => a.id !== currentAircraftId), [currentAircraftId])
+  const { data, isPending } = useAircraftList()
+  // The current aircraft comes first: picking it reloads its snapshot from the fleet.
+  const all = data ?? []
+  const fleet = [...all.filter(a => a.id === currentAircraftId), ...all.filter(a => a.id !== currentAircraftId)]
 
   return (
     <div
@@ -27,34 +29,37 @@ export function ChangeAircraftModal({ currentAircraftId, onConfirm, onClose }: C
         {pending ? (
           <>
             <p className="text-sm text-ink mb-4">
-              Changer l'avion pour <strong>{pending.name}</strong> ? Les données carburant (GS de base), masse &amp; centrage et performances seront réinitialisées.
+              {pending.id === currentAircraftId ? (
+                <>Recharger <strong>{aircraftLabel(pending)}</strong> depuis la flotte ? Le chargement et les performances saisis sont conservés quand c'est possible.</>
+              ) : (
+                <>Changer l'avion pour <strong>{aircraftLabel(pending)}</strong> ? Les données carburant (GS de base), masse &amp; centrage et performances seront réinitialisées.</>
+              )}
             </p>
             <div className="flex gap-2 justify-end">
               <Button variant="ghost" size="sm" onClick={() => setPending(null)}>Annuler</Button>
-              <Button variant="danger" size="sm" onClick={() => { onConfirm(pending.id); onClose() }}>Confirmer</Button>
+              <Button variant="danger" size="sm" onClick={() => { onConfirm(pending); onClose() }}>Confirmer</Button>
             </div>
           </>
         ) : (
           <>
             <h3 className="text-sm font-semibold text-ink mb-3">Changer d'avion</h3>
-            {fleet.length === 0 ? (
-              <p className="text-sm text-muted">Aucun autre avion dans la flotte.</p>
+            {isPending ? (
+              <p className="text-sm text-muted">Chargement…</p>
+            ) : fleet.length === 0 ? (
+              <p className="text-sm text-muted">Aucun avion dans la flotte.</p>
             ) : (
               <div className="space-y-1">
                 {fleet.map(a => {
-                  const regime = a.characteristics.regimes[0]
-                  const autonomyMin = (totalFuelCapacity(a.massBalance) / regime.fuelBurn) * 60
+                  const summary = aircraftCruiseSummary(a)
                   return (
                     <button
                       key={a.id}
                       onClick={() => setPending(a)}
                       className="w-full text-left px-3 py-2 rounded hover:bg-inset transition-colors"
                     >
-                      <div className="text-sm font-medium text-ink">{a.name}</div>
-                      <div className="text-xs text-muted">{a.registration}</div>
-                      <div className="text-xs text-dim font-mono mt-0.5">
-                        {regime.speed} kt · {formatDuration(autonomyMin)} autonomie
-                      </div>
+                      <div className="text-sm font-medium text-ink">{aircraftLabel(a)}</div>
+                      {a.id === currentAircraftId && <div className="text-xs text-amber mt-0.5">Recharger depuis la flotte</div>}
+                      {summary && <div className="text-xs text-dim font-mono mt-0.5">{summary}</div>}
                     </button>
                   )
                 })}
