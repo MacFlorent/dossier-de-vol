@@ -1,4 +1,5 @@
-import type { TerrainPerfInputs, Wind } from '@/types/dossier'
+import type { TerrainPerfInputs } from '@/types/dossier'
+import type { Wind } from '@/types/wind'
 import type { Runway } from '@/types/aerodrome'
 import { headwindKt } from '../../lib/aviation/coordinates'
 import { Card } from '../../components/ui/Card'
@@ -59,7 +60,7 @@ export function AerodromeWeatherCard({ runways, inputs, qnh, temp, pa, da, onUpd
 
         <div className="space-y-3">
           <p className="text-xs text-dim uppercase tracking-wider">Vent réel</p>
-          <WindInput value={inputs.wind} onChange={updateWind} />
+          <WindInput value={inputs.wind ?? undefined} onChange={wind => updateWind(wind ?? null)} />
           {runways.length === 0 && (
             <Input label="Vent (kt) — manuel" type="number" value={inputs.windKt === 0 ? '' : inputs.windKt} placeholder="0"
               hint="+face / −arrière"

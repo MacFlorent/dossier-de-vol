@@ -19,13 +19,13 @@ vi.mock('leaflet/dist/images/marker-icon.png', () => ({ default: '' }))
 vi.mock('leaflet/dist/images/marker-icon-2x.png', () => ({ default: '' }))
 vi.mock('leaflet/dist/images/marker-shadow.png', () => ({ default: '' }))
 
-import { BranchesPanel } from '../../features/branches/BranchesPanel'
+import { BranchesPanel } from '@/features/dossier/branches/BranchesPanel'
 import type { AircraftSnapshot, FlightBranch, FlightSegment, FlightAerodrome } from '@/types/dossier'
-import { makeAircraftSnapshot } from '../fixtures/aircraft'
+import { makeAircraftSnapshot } from '../../../fixtures/aircraft'
 import { aerodromeRepository } from '@/lib/database'
-import { resetDatabase } from '../fixtures/database'
-import { makeAerodrome as makeDbAerodrome } from '../fixtures/aerodrome'
-import { createTestQueryClient } from '../renderWithRouter'
+import { resetDatabase } from '../../../fixtures/database'
+import { makeAerodrome as makeDbAerodrome } from '../../../fixtures/aerodrome'
+import { createTestQueryClient } from '../../../renderWithRouter'
 
 function renderPanel(ui: ReactElement) {
   return render(<QueryClientProvider client={createTestQueryClient()}>{ui}</QueryClientProvider>)
@@ -37,10 +37,10 @@ const aircraftStub: AircraftSnapshot = makeAircraftSnapshot({
 })
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
-  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 0, headingMag: 0, wind: null, ...overrides }
+  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 0, headingMagDeg: 0, ...overrides }
 }
-function makeAerodrome(identifier: string, role: FlightAerodrome['role'] = 'DEP'): FlightAerodrome {
-  return { id: identifier, identifier, role }
+function makeAerodrome(icao: string, role: FlightAerodrome['role'] = 'DEP'): FlightAerodrome {
+  return { id: icao, icao, role }
 }
 function makeBranch(overrides: Partial<FlightBranch> = {}): FlightBranch {
   return { id: 'branch-1', label: 'Aller', aerodromes: [], segments: [makeSegment()], notes: '', ...overrides }
@@ -201,6 +201,20 @@ describe('BranchesPanel', () => {
       await userEvent.click(await screen.findByText('LFPN'))
       const updated: FlightBranch[] = onUpdate.mock.calls[0][0]
       expect(updated[0].segments.some(s => s.role === 'ALTERNATE')).toBe(true)
+    })
+
+    it('does not leak the alternate wind draft from one branch to the other', async () => {
+      const mk = (id: string, label: string) => makeBranch({
+        id, label,
+        aerodromes: [makeAerodrome('LFOB', 'ALTERNATE')],
+        segments: [makeSegment({ id: `${id}-s` }), makeSegment({ id: `${id}-alt`, role: 'ALTERNATE', name: 'Déroutement' })],
+      })
+      renderPanel(<BranchesPanel branches={[mk('a', 'Aller'), mk('b', 'Retour')]} aircraft={aircraftStub} onUpdate={vi.fn()} />)
+      const dirFields = () => screen.getAllByLabelText(/direction du vent/i)
+      await userEvent.type(dirFields()[dirFields().length - 1], '27')
+      expect(dirFields()[dirFields().length - 1]).toHaveValue(27)
+      await userEvent.click(screen.getByText('Retour'))
+      expect(dirFields()[dirFields().length - 1]).toHaveValue(null)
     })
 
     it('auto-removes ALTERNATE segment when last ALTERNATE aerodrome is removed', async () => {

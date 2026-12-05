@@ -24,7 +24,7 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
       },
     }),
     branches: [
-      { id: 'b1', label: 'Aller', aerodromes: [], segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null }], notes: '' },
+      { id: 'b1', label: 'Aller', aerodromes: [], segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270 }], notes: '' },
     ],
     fuelInputs: {},
     updatedAt: '2026-07-19T00:00:00.000Z',
@@ -155,6 +155,13 @@ describe('DossierHeader — synthèse dossier', () => {
     expect(screen.getByText('120 nm')).toBeInTheDocument()
     expect(screen.getByText('1h25')).toBeInTheDocument()
     expect(screen.getByText('1h55')).toBeInTheDocument()
+  })
+
+  it('shows "—" for the distance and times of a new dossier (segment without distance)', () => {
+    const { container } = renderHeader({ dossier: makeBaseDossier() })
+    expect(screen.getByText('Distance').previousSibling).toHaveTextContent(/^—$/)
+    expect(screen.getByText('Temps total').previousSibling).toHaveTextContent(/^—$/)
+    expect(container.textContent).not.toMatch(/NaN|undefined/)
   })
 
   it('calls onDownload when the JSON button is clicked', () => {

@@ -1,5 +1,6 @@
 import { normAngle } from './coordinates'
-import type { FlightSegment, Wind } from '@/types/dossier'
+import type { CompleteSegment } from '@/types/dossier'
+import type { Wind } from '@/types/wind'
 
 export interface WindCorrectionResult {
   wca: number   // wind correction angle (°), positif = droite
@@ -43,12 +44,12 @@ export interface SegmentWindResult {
  * Tous les angles en °M. GS non bornée (une GS négative signale une erreur de saisie).
  */
 export function computeSegmentWind(
-  headingMag: number,
+  headingMagDeg: number,
   tas: number,
   wind: Wind,
 ): SegmentWindResult {
   if (wind.speedKt === 0) return { gs: tas, wca: 0 }
-  const angleRad = ((wind.directionDeg - headingMag) * Math.PI) / 180
+  const angleRad = ((wind.directionDeg - headingMagDeg) * Math.PI) / 180
   const headwindComponent = wind.speedKt * Math.cos(angleRad)
   const gs = tas - headwindComponent
   const sinWca = (wind.speedKt * Math.sin(angleRad)) / tas
@@ -69,11 +70,11 @@ export interface SegmentTimingResult {
  * Calcule GS, WCA et durée pour un segment depuis son cap/distance et le vent saisi.
  * Ne dépend d'aucune donnée carburant — utilisable sans FuelInputs/AircraftRegime.
  */
-export function computeSegmentTiming(segment: FlightSegment, tas: number): SegmentTimingResult {
+export function computeSegmentTiming(segment: CompleteSegment, tas: number): SegmentTimingResult {
   let gs = tas
   let wca = 0
   if (segment.wind) {
-    const r = computeSegmentWind(segment.headingMag, tas, segment.wind)
+    const r = computeSegmentWind(segment.headingMagDeg, tas, segment.wind)
     gs = r.gs
     wca = r.wca
   }

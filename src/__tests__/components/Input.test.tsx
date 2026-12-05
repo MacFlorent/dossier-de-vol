@@ -26,4 +26,18 @@ describe('Input', () => {
     render(<Input label="Distance" value="" onChange={vi.fn()} />)
     expect(screen.getByLabelText('Distance')).toHaveClass('bg-card')
   })
+
+  it('gives two inputs with the same label distinct ids, each label targeting its own input', () => {
+    render(<><Input label="Dist (nm)" defaultValue="1" /><Input label="Dist (nm)" defaultValue="2" /></>)
+    const inputs = screen.getAllByLabelText('Dist (nm)')
+    expect(inputs).toHaveLength(2)
+    expect(inputs[0].id).not.toBe(inputs[1].id)
+    expect(inputs[0]).toHaveValue('1')
+    expect(inputs[1]).toHaveValue('2')
+  })
+
+  it('keeps an explicit id', () => {
+    render(<Input label="Distance" id="my-id" />)
+    expect(screen.getByLabelText('Distance').id).toBe('my-id')
+  })
 })

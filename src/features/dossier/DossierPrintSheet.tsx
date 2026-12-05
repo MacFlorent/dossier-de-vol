@@ -4,6 +4,7 @@ import { aircraftLabel } from '@/lib/aircraft'
 import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 import { FUEL_DENSITY_KGL } from '../../lib/aviation/constants'
 import { computeBranchFuel } from '../../lib/aviation/fuelCalc'
+import { completeBranch, enrouteDistanceNm } from '@/lib/branch'
 import { Badge } from '../../components/ui/Badge'
 
 interface Props { dossier: FlightDossier }
@@ -57,17 +58,18 @@ export function DossierPrintSheet({ dossier }: Props) {
               <tbody>
                 {branches.map(branch => {
                   const fi = fuelInputs[branch.id]
-                  const fuelResult = fi && regime ? computeBranchFuel(branch, fi, regime) : null
+                  const complete = completeBranch(branch)
+                  const fuelResult = fi && regime && complete ? computeBranchFuel(complete, fi, regime) : null
                   const fuelMinL = fuelResult?.requiredFuelL ?? null
-                  const distNm = branch.segments.filter(seg => seg.role === 'ENROUTE').reduce((s, seg) => s + seg.distanceNm, 0)
+                  const distNm = enrouteDistanceNm(branch)
                   const aeroStr = branch.aerodromes
                     .filter(a => a.role === 'DEP' || a.role === 'ARR')
-                    .map(a => a.identifier).join(' → ')
+                    .map(a => a.icao).join(' → ')
                   return (
                     <tr key={branch.id} className="border-b border-line/50">
                       <td className="py-1 pr-2 font-medium text-ink">{branch.label}</td>
                       <td className="py-1 pr-2 font-mono text-ink-2">{aeroStr || '—'}</td>
-                      <td className="text-right py-1 px-1 font-mono">{distNm.toFixed(0)}</td>
+                      <td className="text-right py-1 px-1 font-mono">{distNm === undefined ? '—' : distNm.toFixed(0)}</td>
                       <td className="text-right py-1 px-1 font-mono">
                         {fuelMinL !== null ? `${fuelMinL.toFixed(1)} L` : '—'}
                       </td>
@@ -150,13 +152,14 @@ export function DossierPrintSheet({ dossier }: Props) {
               <dl className="space-y-2 text-xs">
                 {branches.map(branch => {
                   const fi = fuelInputs[branch.id]
-                  if (!fi) return (
+                  const complete = completeBranch(branch)
+                  if (!fi || !complete) return (
                     <div key={branch.id} className="flex justify-between">
                       <dt className="text-muted">{branch.label}</dt>
                       <dd className="font-mono text-dim">—</dd>
                     </div>
                   )
-                  const { requiredFuelL, requiredFuelKg, reserveMin } = computeBranchFuel(branch, fi, regime)
+                  const { requiredFuelL, requiredFuelKg, reserveMin } = computeBranchFuel(complete, fi, regime)
                   return (
                     <div key={branch.id} className="border-b border-line/30 pb-1">
                       <div className="flex justify-between font-medium">

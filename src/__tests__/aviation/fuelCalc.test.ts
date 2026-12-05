@@ -1,19 +1,19 @@
 import { describe, it, expect } from 'vitest'
 import { computeBranchFuel } from '../../lib/aviation/fuelCalc'
-import type { FlightBranch, FuelInputs, FlightSegment } from '@/types/dossier'
+import type { CompleteBranch, CompleteSegment, FuelInputs } from '@/types/dossier'
 import type { AircraftRegime } from '@/types/aircraft'
 
 const regime: AircraftRegime = { label: '75%', tasKt: 120, fuelBurnLH: 30 }
 
-function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
+function makeSegment(overrides: Partial<CompleteSegment> = {}): CompleteSegment {
   return {
     id: 's1', role: 'ENROUTE', name: 'Vol',
-    distanceNm: 120, headingMag: 270, wind: null,
+    distanceNm: 120, headingMagDeg: 270,
     ...overrides,
   }
 }
 
-function makeBranch(segments: FlightSegment[]): FlightBranch {
+function makeBranch(segments: CompleteSegment[]): CompleteBranch {
   return { id: 'b1', label: 'Aller', aerodromes: [], segments, notes: '' }
 }
 
@@ -39,7 +39,7 @@ describe('computeBranchFuel', () => {
   })
 
   it('null wind segment uses TAS as GS with zero WCA', () => {
-    const result = computeBranchFuel(makeBranch([makeSegment({ wind: null })]), baseFi, regime)
+    const result = computeBranchFuel(makeBranch([makeSegment()]), baseFi, regime)
     expect(result.segmentDetails[0].gs).toBe(120)
     expect(result.segmentDetails[0].wca).toBe(0)
   })

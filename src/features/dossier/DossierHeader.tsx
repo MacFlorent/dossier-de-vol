@@ -21,7 +21,7 @@ interface DossierHeaderProps {
   onDownload: () => void
 }
 
-/** "—" when the duration is unknown (aircraft without cruise regime). */
+/** "—" when the duration is unknown (aircraft without cruise regime, or a segment incomplete). */
 function formatOptionalDuration(min: number | undefined): string {
   return min === undefined ? '—' : formatDuration(min)
 }
@@ -157,7 +157,7 @@ export function DossierHeader({ dossier, tab, onSetTab, onUpdate, onDownload }: 
         {/* Row 2 — synthèse + actions (desktop) */}
         <div className="flex items-center gap-2 flex-wrap">
           <StatBadge label="Branches" value={String(totals.branchCount)} />
-          <StatBadge label="Distance" value={`${totals.totalDistanceNm.toFixed(0)} nm`} />
+          <StatBadge label="Distance" value={totals.totalDistanceNm === undefined ? '—' : `${totals.totalDistanceNm.toFixed(0)} nm`} />
           <StatBadge label="Temps total" value={formatOptionalDuration(totals.totalFlightTimeMin)} />
           <StatBadge label="Autonomie requise" value={formatOptionalDuration(totals.totalRequiredEnduranceMin)} />
           {isDesktop && <div className="ml-auto"><PrintJsonActions onDownload={onDownload} /></div>}

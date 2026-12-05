@@ -1,6 +1,6 @@
 import { computeSegmentTiming } from './windTriangle'
 import { FUEL_DENSITY_KGL } from './constants'
-import type { FlightBranch, FuelInputs, FlightSegment } from '@/types/dossier'
+import type { CompleteBranch, CompleteSegment, FuelInputs } from '@/types/dossier'
 import type { AircraftRegime } from '@/types/aircraft'
 
 export const DEFAULT_FUEL_INPUTS: FuelInputs = {
@@ -38,13 +38,13 @@ export interface BranchFuelResult {
   requiredFuelKg: number
 }
 
-function computeSegmentDetail(segment: FlightSegment, tas: number): SegmentFuelDetail {
+function computeSegmentDetail(segment: CompleteSegment, tas: number): SegmentFuelDetail {
   const { gs, wca, timeMin } = computeSegmentTiming(segment, tas)
   return { segmentId: segment.id, name: segment.name, role: segment.role, distanceNm: segment.distanceNm, gs, wca, timeMin }
 }
 
 export function computeBranchFuel(
-  branch: FlightBranch,
+  branch: CompleteBranch,
   fi: FuelInputs,
   regime: AircraftRegime,
 ): BranchFuelResult {

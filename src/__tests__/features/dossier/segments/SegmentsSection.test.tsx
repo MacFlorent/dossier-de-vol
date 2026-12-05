@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { SegmentsSection } from '../../components/ui/SegmentsSection'
+import { SegmentsSection } from '@/features/dossier/segments/SegmentsSection'
 import type { FlightBranch, FlightSegment } from '@/types/dossier'
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
-  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null, ...overrides }
+  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270, ...overrides }
 }
 function makeBranch(segments: FlightSegment[]): FlightBranch {
   return { id: 'b1', label: 'Aller', aerodromes: [], segments, notes: '' }

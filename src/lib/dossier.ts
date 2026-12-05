@@ -1,26 +1,14 @@
 import type { Aircraft } from '@/types/aircraft'
 import type { AircraftSnapshot, FlightDossier, StationLoading } from '@/types/dossier'
 import { isAircraft } from '@/lib/aircraft'
+import { isFlightBranch } from '@/lib/branch'
+import { isRecord } from '@/utils/guards'
 import { DEFAULT_FUEL_INPUTS } from '@/lib/aviation/fuelCalc'
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isBranch(value: unknown): boolean {
-  return (
-    isRecord(value) &&
-    typeof value.id === 'string' &&
-    typeof value.label === 'string' &&
-    Array.isArray(value.aerodromes) &&
-    Array.isArray(value.segments)
-  )
-}
-
 /**
- * Shallow structural guard for untrusted data (stored or imported dossier). Checks the root
- * fields, the aircraft snapshot and the branch skeleton; the tab sub-objects are only checked
- * to be plain objects (each tab will deepen this when it migrates).
+ * Structural guard for untrusted data (stored or imported dossier). Checks the root fields,
+ * the aircraft snapshot and the whole shape of the branches; the other tab sub-objects are only
+ * checked to be plain objects (each tab will deepen this when it migrates).
  */
 export function isDossier(value: unknown): value is FlightDossier {
   return (
@@ -31,7 +19,7 @@ export function isDossier(value: unknown): value is FlightDossier {
     typeof value.departureTime === 'string' &&
     isAircraft(value.aircraft) &&
     typeof (value.aircraft as unknown as Record<string, unknown>).snapshotAt === 'string' &&
-    Array.isArray(value.branches) && value.branches.every(isBranch) &&
+    Array.isArray(value.branches) && value.branches.every(isFlightBranch) &&
     isRecord(value.fuelInputs) &&
     isRecord(value.loading) &&
     typeof value.perfRegulatory === 'number' &&

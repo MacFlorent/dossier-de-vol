@@ -9,8 +9,8 @@ function stubRect(svg: Element) {
 }
 
 describe('WindDialModal', () => {
-  it('does not render an arrow when value is null', () => {
-    const { container } = render(<WindDialModal open value={null} onChange={vi.fn()} onClose={vi.fn()} />)
+  it('does not render an arrow when value is undefined', () => {
+    const { container } = render(<WindDialModal open value={undefined} onChange={vi.fn()} onClose={vi.fn()} />)
     expect(container.querySelector('line[data-testid="wind-arrow"]')).not.toBeInTheDocument()
   })
 
@@ -37,7 +37,7 @@ describe('WindDialModal', () => {
 
   it('calls onChange with the wind computed from the pointerdown position', () => {
     const onChange = vi.fn()
-    const { container } = render(<WindDialModal open value={null} onChange={onChange} onClose={vi.fn()} />)
+    const { container } = render(<WindDialModal open value={undefined} onChange={onChange} onClose={vi.fn()} />)
     const svg = container.querySelector('svg')!
     stubRect(svg)
     fireEvent.pointerDown(svg, { clientX: 180, clientY: 100, buttons: 1 })
@@ -47,7 +47,7 @@ describe('WindDialModal', () => {
 
   it('keeps calling onChange on pointermove while dragging', () => {
     const onChange = vi.fn()
-    const { container } = render(<WindDialModal open value={null} onChange={onChange} onClose={vi.fn()} />)
+    const { container } = render(<WindDialModal open value={undefined} onChange={onChange} onClose={vi.fn()} />)
     const svg = container.querySelector('svg')!
     stubRect(svg)
     fireEvent.pointerDown(svg, { clientX: 100, clientY: 100, buttons: 1 })
@@ -58,7 +58,7 @@ describe('WindDialModal', () => {
 
   it('ignores pointermove when no button is pressed', () => {
     const onChange = vi.fn()
-    const { container } = render(<WindDialModal open value={null} onChange={onChange} onClose={vi.fn()} />)
+    const { container } = render(<WindDialModal open value={undefined} onChange={onChange} onClose={vi.fn()} />)
     const svg = container.querySelector('svg')!
     stubRect(svg)
     fireEvent.pointerMove(svg, { clientX: 100, clientY: 20, buttons: 0 })
@@ -67,7 +67,7 @@ describe('WindDialModal', () => {
 
   it('ignores pointerdown from a non-primary button (e.g. right-click)', () => {
     const onChange = vi.fn()
-    const { container } = render(<WindDialModal open value={null} onChange={onChange} onClose={vi.fn()} />)
+    const { container } = render(<WindDialModal open value={undefined} onChange={onChange} onClose={vi.fn()} />)
     const svg = container.querySelector('svg')!
     stubRect(svg)
     fireEvent.pointerDown(svg, { clientX: 180, clientY: 100, button: 2 })
@@ -75,7 +75,7 @@ describe('WindDialModal', () => {
   })
 
   it('shows the title "Vent"', () => {
-    const { getByRole } = render(<WindDialModal open value={null} onChange={vi.fn()} onClose={vi.fn()} />)
+    const { getByRole } = render(<WindDialModal open value={undefined} onChange={vi.fn()} onClose={vi.fn()} />)
     expect(getByRole('heading', { name: 'Vent' })).toBeInTheDocument()
   })
 })

@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import type { FlightSegment } from '@/types/dossier'
-import { computeSegmentTiming } from '../../lib/aviation/windTriangle'
-import { formatDuration } from '../../lib/format'
-import { Card } from './Card'
-import { Badge } from './Badge'
-import { Input } from './Input'
-import { WindInput } from './WindInput'
-import { ChevronIcon } from './icons'
-import { DeleteIconButton } from './DeleteIconButton'
+import type { Wind } from '@/types/wind'
+import { computeSegmentTiming } from '@/lib/aviation/windTriangle'
+import { isSegmentComplete } from '@/lib/branch'
+import { parseNumber } from '@/utils/parse'
+import { formatDuration } from '@/lib/format'
+import { Card } from '@/components/ui/Card'
+import { Badge } from '@/components/ui/Badge'
+import { Input } from '@/components/ui/Input'
+import { WindInput } from '@/components/ui/WindInput'
+import { ChevronIcon } from '@/components/ui/icons'
+import { DeleteIconButton } from '@/components/ui/DeleteIconButton'
 
 interface SegmentCardProps {
   segment: FlightSegment
@@ -23,13 +26,49 @@ interface SegmentCardProps {
   alternateLabel?: string
 }
 
+interface NumberFieldProps {
+  label: string
+  value: number | undefined
+  onValueChange: (value: number | undefined) => void
+}
+
+/**
+ * Numeric input that keeps what the user types (a trailing "12," must survive) and reports
+ * a number, or undefined when the text is blank or invalid. The text is resynchronised during
+ * render when the value changes from outside (no effect needed).
+ */
+function NumberField({ label, value, onValueChange }: NumberFieldProps) {
+  const [text, setText] = useState(value?.toString() ?? '')
+  if (parseNumber(text).value !== value) setText(value?.toString() ?? '')
+  return (
+    <Input label={label} type="text" inputMode="decimal" value={text}
+      onChange={e => {
+        setText(e.target.value)
+        onValueChange(parseNumber(e.target.value).value)
+      }} />
+  )
+}
+
 export function SegmentCard({
   segment, tas, isLastEnroute, onChange, onRemove, onMoveUp, onMoveDown, canMoveUp, canMoveDown, alternateLabel,
 }: SegmentCardProps) {
   const [collapsed, setCollapsed] = useState(false)
   const isAlternate = segment.role === 'ALTERNATE'
   const displayName = isAlternate ? (alternateLabel ?? segment.name) : segment.name
-  const timing = tas === undefined ? undefined : computeSegmentTiming(segment, tas)
+  // No wind = the key is left out, not stored as undefined.
+  const setWind = (wind: Wind | undefined) => {
+    const next: FlightSegment = { ...segment, wind }
+    if (!wind) delete next.wind
+    onChange(next)
+  }
+  // Same for distance and heading: blank or invalid input removes the key.
+  const setNumber = (key: 'distanceNm' | 'headingMagDeg', value: number | undefined) => {
+    const next: FlightSegment = { ...segment, [key]: value }
+    if (value === undefined) delete next[key]
+    onChange(next)
+  }
+  // GS, WCA and duration need the TAS and a complete segment (distance and heading).
+  const timing = tas === undefined || !isSegmentComplete(segment) ? undefined : computeSegmentTiming(segment, tas)
 
   return (
     <Card padding="sm" className={isAlternate ? 'border-amber/50 bg-amber/5' : ''}>
@@ -46,7 +85,7 @@ export function SegmentCard({
           <span className="flex-1 text-sm text-ink truncate">
             {[
               displayName || 'Segment',
-              `${segment.distanceNm} nm`,
+              `${segment.distanceNm ?? '—'} nm`,
               ...(timing ? [`${timing.gs.toFixed(0)} kt`, formatDuration(timing.timeMin)] : []),
             ].join(' · ')}
           </span>
@@ -74,11 +113,11 @@ export function SegmentCard({
       {!collapsed && (
         <>
           <div className="grid grid-cols-2 gap-2 mb-2" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
-            <Input label="Dist (nm)" type="number" value={segment.distanceNm ?? ''}
-              onChange={e => onChange({ ...segment, distanceNm: Number(e.target.value) })} />
-            <Input label="Cap°M" type="number" value={segment.headingMag ?? ''}
-              onChange={e => onChange({ ...segment, headingMag: Number(e.target.value) })} />
-            <WindInput value={segment.wind} onChange={wind => onChange({ ...segment, wind })} />
+            <NumberField label="Dist (nm)" value={segment.distanceNm}
+              onValueChange={v => setNumber('distanceNm', v)} />
+            <NumberField label="Cap°M" value={segment.headingMagDeg}
+              onValueChange={v => setNumber('headingMagDeg', v)} />
+            <WindInput value={segment.wind} onChange={setWind} />
           </div>
           <div className="flex gap-4 text-xs text-dim">
             {timing ? (

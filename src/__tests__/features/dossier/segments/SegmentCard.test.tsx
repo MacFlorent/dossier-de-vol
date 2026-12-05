@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { SegmentCard } from '../../components/ui/SegmentCard'
+import { SegmentCard } from '@/features/dossier/segments/SegmentCard'
 import type { FlightSegment } from '@/types/dossier'
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
-  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null, ...overrides }
+  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270, ...overrides }
 }
 
 describe('SegmentCard', () => {
@@ -28,15 +28,15 @@ describe('SegmentCard', () => {
   })
 
   it('shows computed GS and duration with no wind', () => {
-    render(<SegmentCard segment={makeSegment({ distanceNm: 120, wind: null })} tas={120} isLastEnroute={false} onChange={vi.fn()} />)
+    render(<SegmentCard segment={makeSegment({ distanceNm: 120 })} tas={120} isLastEnroute={false} onChange={vi.fn()} />)
     expect(screen.getByText('120 kt')).toBeInTheDocument()
     expect(screen.getByText('1h00')).toBeInTheDocument()
   })
 
   it('displays zero distance and heading as 0, not blank', () => {
-    render(<SegmentCard segment={makeSegment({ distanceNm: 0, headingMag: 0 })} tas={120} isLastEnroute={false} onChange={vi.fn()} />)
-    expect(screen.getByLabelText(/Dist \(nm\)/i)).toHaveValue(0)
-    expect(screen.getByLabelText(/Cap°M/i)).toHaveValue(0)
+    render(<SegmentCard segment={makeSegment({ distanceNm: 0, headingMagDeg: 0 })} tas={120} isLastEnroute={false} onChange={vi.fn()} />)
+    expect(screen.getByLabelText(/Dist \(nm\)/i)).toHaveValue('0')
+    expect(screen.getByLabelText(/Cap°M/i)).toHaveValue('0')
   })
 
   it('calls onChange when distance is edited', async () => {
@@ -129,7 +129,7 @@ describe('SegmentCard', () => {
   })
 
   it('shows a warning indicator when GS is zero or negative', () => {
-    const seg = makeSegment({ headingMag: 270, wind: { directionDeg: 270, speedKt: 500 } })
+    const seg = makeSegment({ headingMagDeg: 270, wind: { directionDeg: 270, speedKt: 500 } })
     render(<SegmentCard segment={seg} tas={20} isLastEnroute={false} onChange={vi.fn()} />)
     expect(screen.getByText(/⚠/)).toBeInTheDocument()
   })
@@ -141,9 +141,58 @@ describe('SegmentCard', () => {
     expect(screen.getByText('Durée:').textContent).toBe('Durée: —')
   })
 
+  it('shows "—" for GS, WCA and duration when the heading is missing', () => {
+    render(<SegmentCard segment={makeSegment({ headingMagDeg: undefined })} tas={120} isLastEnroute={false} onChange={vi.fn()} />)
+    expect(screen.getByText('GS:').textContent).toBe('GS: —')
+    expect(screen.getByText('Durée:').textContent).toBe('Durée: —')
+  })
+
+  it('shows an empty distance field and no "undefined" when the distance is missing', async () => {
+    const { container } = render(
+      <SegmentCard segment={makeSegment({ name: 'Vol', distanceNm: undefined })} tas={120} isLastEnroute={false} onChange={vi.fn()} />,
+    )
+    expect(screen.getByLabelText(/Dist \(nm\)/i)).toHaveValue('')
+    await userEvent.click(screen.getByRole('button', { name: 'Replier segment' }))
+    expect(screen.getByText('Vol · — nm')).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/NaN|undefined/)
+  })
+
+  it('removes the wind key when the wind is cleared', async () => {
+    const onChange = vi.fn()
+    const segment = makeSegment({ wind: { directionDeg: 270, speedKt: 10 } })
+    render(<SegmentCard segment={segment} tas={120} isLastEnroute={false} onChange={onChange} />)
+    await userEvent.clear(screen.getByLabelText(/Direction du vent/i))
+    await userEvent.clear(screen.getByLabelText(/Force du vent/i))
+    const last = onChange.mock.calls.at(-1)![0] as FlightSegment
+    expect('wind' in last).toBe(false)
+  })
+
   it('leaves speed and duration out of the collapsed summary when the TAS is unknown', async () => {
     render(<SegmentCard segment={makeSegment({ name: 'Vol', distanceNm: 50 })} isLastEnroute={false} onChange={vi.fn()} />)
     await userEvent.click(screen.getByRole('button', { name: 'Replier segment' }))
     expect(screen.getByText('Vol · 50 nm')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['Dist (nm)', 'distanceNm'],
+    ['Cap°M', 'headingMagDeg'],
+  ] as const)('leaves %s out of the segment when cleared, and shows "Durée: —"', async (label, key) => {
+    const onChange = vi.fn()
+    const { rerender } = render(<SegmentCard segment={makeSegment()} tas={120} isLastEnroute={false} onChange={onChange} />)
+    await userEvent.clear(screen.getByLabelText(label))
+    const last = onChange.mock.calls.at(-1)![0] as FlightSegment
+    expect(key in last).toBe(false)
+    rerender(<SegmentCard segment={last} tas={120} isLastEnroute={false} onChange={onChange} />)
+    expect(screen.getByText('Durée:').textContent).toBe('Durée: —')
+  })
+
+  it.each([
+    ['Dist (nm)', 'distanceNm'],
+    ['Cap°M', 'headingMagDeg'],
+  ] as const)('parses a decimal comma in %s', async (label, key) => {
+    const onChange = vi.fn()
+    render(<SegmentCard segment={makeSegment({ [key]: undefined })} tas={120} isLastEnroute={false} onChange={onChange} />)
+    fireEvent.change(screen.getByLabelText(label), { target: { value: '12,5' } })
+    expect((onChange.mock.calls.at(-1)![0] as FlightSegment)[key]).toBe(12.5)
   })
 })

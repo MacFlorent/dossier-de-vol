@@ -3,9 +3,10 @@ import { computeDossierTotals } from '../../lib/aviation/dossierTotals'
 import type { FlightDossier, FlightBranch, FlightSegment, FuelInputs } from '@/types/dossier'
 import type { AircraftRegime } from '@/types/aircraft'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
+import { makeDossier as makeBaseDossier } from '../fixtures/dossier'
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
-  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null, ...overrides }
+  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270, ...overrides }
 }
 
 function makeBranch(overrides: Partial<FlightBranch> = {}): FlightBranch {
@@ -89,6 +90,23 @@ describe('computeDossierTotals', () => {
     const totals = computeDossierTotals(dossier)
     expect(totals.totalFlightTimeMin).toBeCloseTo(97, 1)
     expect(totals.totalRequiredEnduranceMin).toBeCloseTo(142, 1)
+  })
+
+  it('leaves the distance and the times absent for a new dossier (segment without distance)', () => {
+    const totals = computeDossierTotals(makeBaseDossier())
+    expect(totals.branchCount).toBe(1)
+    expect(totals.totalDistanceNm).toBeUndefined()
+    expect(totals.totalFlightTimeMin).toBeUndefined()
+    expect(totals.totalRequiredEnduranceMin).toBeUndefined()
+  })
+
+  it('leaves the times absent but sums the distance when only a heading is missing', () => {
+    const b1 = makeBranch({ id: 'b1', segments: [makeSegment({ distanceNm: 60 })] })
+    const b2 = makeBranch({ id: 'b2', segments: [makeSegment({ distanceNm: 40, headingMagDeg: undefined })] })
+    const totals = computeDossierTotals(makeDossier([b1, b2]))
+    expect(totals.totalDistanceNm).toBe(100)
+    expect(totals.totalFlightTimeMin).toBeUndefined()
+    expect(totals.totalRequiredEnduranceMin).toBeUndefined()
   })
 
   it('returns zeros for a dossier with no branches', () => {

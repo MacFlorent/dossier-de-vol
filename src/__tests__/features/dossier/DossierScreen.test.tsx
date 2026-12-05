@@ -10,7 +10,7 @@ function makeDossier(): FlightDossier {
     id: 'd-1', name: 'Nav Test', date: '2026-07-19', departureTime: '09:00',
     aircraft: makeAircraftSnapshot({ id: 'ac-1' }),
     branches: [
-      { id: 'b1', label: 'Aller', aerodromes: [], segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null }], notes: '' },
+      { id: 'b1', label: 'Aller', aerodromes: [], segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270 }], notes: '' },
     ],
     fuelInputs: { b1: { pilotFactor: 0, taxiMin: 10, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'day' } },
     loading: {},

@@ -36,6 +36,16 @@ describe('dossierFile', () => {
     expect(() => parseDossierFile(text)).toThrow('Fichier de dossier invalide')
   })
 
+  it('rejects a dossier whose branch is in the old shape', () => {
+    const d = makeDossier()
+    const oldBranch = {
+      ...d.branches[0],
+      segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 0, headingMag: 0, wind: null }],
+    }
+    const text = JSON.stringify({ version: 2, dossier: { ...d, branches: [oldBranch] } })
+    expect(() => parseDossierFile(text)).toThrow('Fichier de dossier invalide')
+  })
+
   it('builds the file name from the name and date', () => {
     const d = makeDossier({ name: 'F-BPCT · DR400', date: '2026-12-05' })
     expect(dossierFileName(d)).toBe('dossier-de-vol-F-BPCT___DR400-2026-12-05.json')

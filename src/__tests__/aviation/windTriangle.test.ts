@@ -1,8 +1,8 @@
 import { solveWindTriangle, computeSegmentWind, computeSegmentTiming } from '../../lib/aviation/windTriangle'
-import type { FlightSegment } from '@/types/dossier'
+import type { CompleteSegment } from '@/types/dossier'
 
-function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
-  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null, ...overrides }
+function makeSegment(overrides: Partial<CompleteSegment> = {}): CompleteSegment {
+  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270, ...overrides }
 }
 
 describe('solveWindTriangle', () => {
@@ -86,14 +86,14 @@ describe('computeSegmentTiming', () => {
   })
 
   it('with wind: delegates to computeSegmentWind for gs/wca', () => {
-    const seg = makeSegment({ distanceNm: 120, headingMag: 270, wind: { directionDeg: 270, speedKt: 20 } })
+    const seg = makeSegment({ distanceNm: 120, headingMagDeg: 270, wind: { directionDeg: 270, speedKt: 20 } })
     const r = computeSegmentTiming(seg, 120)
     expect(r.gs).toBeCloseTo(100, 1)
     expect(r.timeMin).toBeCloseTo(72, 1)
   })
 
   it('timeMin is Infinity when gs is exactly 0', () => {
-    const seg = makeSegment({ headingMag: 270, wind: { directionDeg: 270, speedKt: 120 } })
+    const seg = makeSegment({ headingMagDeg: 270, wind: { directionDeg: 270, speedKt: 120 } })
     const r = computeSegmentTiming(seg, 120)
     expect(r.gs).toBe(0)
     expect(r.timeMin).toBe(Infinity)

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { DossierPrintSheet } from '../../features/dossier/DossierPrintSheet'
 import type { FlightDossier } from '@/types/dossier'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
@@ -20,7 +20,7 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
       },
     }),
     branches: [
-      { id: 'b1', label: 'Aller', aerodromes: [], segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null }], notes: '' },
+      { id: 'b1', label: 'Aller', aerodromes: [], segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270 }], notes: '' },
     ],
     fuelInputs: {
       b1: { pilotFactor: 0, taxiMin: 10, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'day' },
@@ -68,6 +68,18 @@ describe('DossierPrintSheet', () => {
     render(<DossierPrintSheet dossier={dossier} />)
     expect(screen.getByText('Données manquantes : masse et centrage.')).toBeInTheDocument()
     expect(screen.queryByText('TOTAL départ')).not.toBeInTheDocument()
+  })
+
+  it('shows "—" for the distance and the fuel of a branch with a segment without distance', () => {
+    const dossier = makeDossier({
+      branches: [{ id: 'b1', label: 'Aller', aerodromes: [], segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol' }], notes: '' }],
+    })
+    const { container } = render(<DossierPrintSheet dossier={dossier} />)
+    const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell').map(c => c.textContent)
+    expect(cells[2]).toBe('—')
+    expect(cells[3]).toBe('—')
+    expect(screen.queryByText(/^\d+\.\d L$/)).toBeNull()
+    expect(container.textContent).not.toMatch(/NaN|undefined/)
   })
 
   it('replaces the fuel figures with the missing-data message when the aircraft has no regime', () => {
