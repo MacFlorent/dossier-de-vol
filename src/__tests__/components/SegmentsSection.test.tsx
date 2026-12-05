@@ -5,7 +5,7 @@ import { SegmentsSection } from '../../components/ui/SegmentsSection'
 import type { FlightBranch, FlightSegment } from '@/types/dossier'
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
-  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null, ...overrides }
+  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270, ...overrides }
 }
 function makeBranch(segments: FlightSegment[]): FlightBranch {
   return { id: 'b1', label: 'Aller', aerodromes: [], segments, notes: '' }

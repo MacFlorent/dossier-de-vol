@@ -50,8 +50,8 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
     const byIcao = new Map<string, Set<AeroRole>>()
     branches.forEach(b => b.aerodromes.forEach(a => {
       if (a.role === 'OVERFLY') return
-      if (!byIcao.has(a.identifier)) byIcao.set(a.identifier, new Set())
-      byIcao.get(a.identifier)!.add(a.role)
+      if (!byIcao.has(a.icao)) byIcao.set(a.icao, new Set())
+      byIcao.get(a.icao)!.add(a.role)
     }))
 
     const rank = (roles: AeroRole[]) => Math.min(...roles.map(r => ROLE_ORDER.indexOf(r)))

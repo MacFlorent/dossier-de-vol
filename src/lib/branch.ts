@@ -1,0 +1,95 @@
+import type {
+  CompleteBranch, CompleteSegment, FlightAerodrome, FlightBranch, FlightSegment, FlightSegmentRole,
+} from '@/types/dossier'
+import { isWind } from '@/lib/wind'
+
+/** A segment without distance, heading nor wind: they stay absent until entered. */
+export function createSegment(role: FlightSegmentRole, name: string): FlightSegment {
+  return { id: crypto.randomUUID(), role, name }
+}
+
+/** A branch with one empty en-route segment named "Vol". */
+export function createBranch(label: string): FlightBranch {
+  return {
+    id: crypto.randomUUID(),
+    label,
+    aerodromes: [],
+    segments: [createSegment('ENROUTE', 'Vol')],
+    notes: '',
+  }
+}
+
+const AERODROME_ROLES: readonly FlightAerodrome['role'][] = ['DEP', 'ARR', 'ALTERNATE', 'OVERFLY']
+const SEGMENT_ROLES: readonly FlightSegmentRole[] = ['ENROUTE', 'ALTERNATE']
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/** Absent, or a finite number. */
+function isOptionalNum(value: unknown): boolean {
+  return value === undefined || (typeof value === 'number' && Number.isFinite(value))
+}
+
+function isAerodrome(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.icao === 'string' &&
+    AERODROME_ROLES.includes(value.role as FlightAerodrome['role'])
+  )
+}
+
+function isSegment(value: unknown): value is FlightSegment {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    SEGMENT_ROLES.includes(value.role as FlightSegmentRole) &&
+    typeof value.name === 'string' &&
+    isOptionalNum(value.distanceNm) &&
+    isOptionalNum(value.headingMagDeg) &&
+    (value.wind === undefined || isWind(value.wind))
+  )
+}
+
+/**
+ * Structural guard for untrusted data (stored or imported dossier): the whole branch shape,
+ * with at least one ENROUTE segment and at most one ALTERNATE.
+ */
+export function isFlightBranch(value: unknown): value is FlightBranch {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== 'string' ||
+    typeof value.label !== 'string' ||
+    typeof value.notes !== 'string' ||
+    !Array.isArray(value.aerodromes) || !value.aerodromes.every(isAerodrome) ||
+    !Array.isArray(value.segments) || !value.segments.every(isSegment)
+  ) return false
+  const segments: FlightSegment[] = value.segments
+  return (
+    segments.some(s => s.role === 'ENROUTE') &&
+    segments.filter(s => s.role === 'ALTERNATE').length <= 1
+  )
+}
+
+/** Distance and heading both entered. */
+export function isSegmentComplete(s: FlightSegment): s is CompleteSegment {
+  return s.distanceNm !== undefined && s.headingMagDeg !== undefined
+}
+
+/** The branch typed as complete, or undefined when a segment (alternate included) is incomplete. */
+export function completeBranch(b: FlightBranch): CompleteBranch | undefined {
+  const segments = b.segments.filter(isSegmentComplete)
+  return segments.length === b.segments.length ? { ...b, segments } : undefined
+}
+
+/** Sum of the ENROUTE distances, or undefined when one of them is missing. ALTERNATE excluded. */
+export function enrouteDistanceNm(b: FlightBranch): number | undefined {
+  let total = 0
+  for (const s of b.segments) {
+    if (s.role !== 'ENROUTE') continue
+    if (s.distanceNm === undefined) return undefined
+    total += s.distanceNm
+  }
+  return total
+}

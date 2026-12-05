@@ -37,10 +37,10 @@ const aircraftStub: AircraftSnapshot = makeAircraftSnapshot({
 })
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
-  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 0, headingMag: 0, wind: null, ...overrides }
+  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 0, headingMagDeg: 0, ...overrides }
 }
-function makeAerodrome(identifier: string, role: FlightAerodrome['role'] = 'DEP'): FlightAerodrome {
-  return { id: identifier, identifier, role }
+function makeAerodrome(icao: string, role: FlightAerodrome['role'] = 'DEP'): FlightAerodrome {
+  return { id: icao, icao, role }
 }
 function makeBranch(overrides: Partial<FlightBranch> = {}): FlightBranch {
   return { id: 'branch-1', label: 'Aller', aerodromes: [], segments: [makeSegment()], notes: '', ...overrides }

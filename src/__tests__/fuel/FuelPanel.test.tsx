@@ -42,7 +42,7 @@ function makeOtherAircraft(): Aircraft {
 }
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
-  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMag: 270, wind: null, ...overrides }
+  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270, ...overrides }
 }
 
 function makeBranch(overrides: Partial<FlightBranch> = {}): FlightBranch {
@@ -219,6 +219,40 @@ describe('FuelPanel', () => {
     })
   })
 
+  describe('incomplete branch', () => {
+    const incomplete = () => makeBranch({ segments: [makeSegment({ distanceNm: undefined })] })
+
+    it('shows the missing-data notice instead of the computed figures', () => {
+      const dossier = makeDossier([incomplete()], { b1: makeFuelInputs() })
+      const { container } = renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      expect(screen.getByText('Distance ou cap manquant sur un segment : carburant non calculé.')).toBeInTheDocument()
+      expect(screen.queryByText('Essence requise')).not.toBeInTheDocument()
+      expect(screen.queryByText('Temps vol brut')).not.toBeInTheDocument()
+      expect(container.textContent).not.toMatch(/NaN|undefined/)
+    })
+
+    it('keeps the segments list editable', async () => {
+      const onUpdateBranches = vi.fn()
+      const dossier = makeDossier([incomplete()], { b1: makeFuelInputs() })
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={onUpdateBranches} />)
+      expect(screen.getByLabelText(/Dist \(nm\)/i)).toBeInTheDocument()
+      await userEvent.click(screen.getByText('+ Segment'))
+      expect(onUpdateBranches).toHaveBeenCalled()
+    })
+
+    it('keeps the alternate segment editable', () => {
+      const branch = makeBranch({
+        aerodromes: [{ id: 'a1', icao: 'LFPO', role: 'ALTERNATE' }],
+        segments: [makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: undefined })],
+      })
+      renderPanel(<FuelPanel dossier={makeDossier([branch], { b1: makeFuelInputs() })} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      expect(screen.getByText('Distance ou cap manquant sur un segment : carburant non calculé.')).toBeInTheDocument()
+      // Both segment cards (en-route and alternate) are rendered
+      expect(screen.getAllByRole('button', { name: 'Replier segment' })).toHaveLength(2)
+      expect(screen.getByLabelText(/Intégration alt\./i)).toBeInTheDocument()
+    })
+  })
+
   describe('Bloc 3 — Temps complémentaires', () => {
     it('shows Roulage déc. and Intégration att. inputs', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
@@ -259,7 +293,7 @@ describe('FuelPanel', () => {
 
     it('shows a formatted alternate label with OACI and aerodrome name', async () => {
       const branch = makeBranch({
-        aerodromes: [{ id: 'a1', identifier: 'LFPO', role: 'ALTERNATE' }],
+        aerodromes: [{ id: 'a1', icao: 'LFPO', role: 'ALTERNATE' }],
         segments: [makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: 20 })],
       })
       const dossier = makeDossier([branch], { b1: makeFuelInputs() })
@@ -269,7 +303,7 @@ describe('FuelPanel', () => {
 
     it('resolves a non-normalized alternate identifier to its name', async () => {
       const branch = makeBranch({
-        aerodromes: [{ id: 'a1', identifier: 'lfpo', role: 'ALTERNATE' }],
+        aerodromes: [{ id: 'a1', icao: 'lfpo', role: 'ALTERNATE' }],
         segments: [makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: 20 })],
       })
       const dossier = makeDossier([branch], { b1: makeFuelInputs() })
@@ -279,7 +313,7 @@ describe('FuelPanel', () => {
 
     it('shows the OACI code alone when the alternate aerodrome is not in the database', async () => {
       const branch = makeBranch({
-        aerodromes: [{ id: 'a1', identifier: 'LFOB', role: 'ALTERNATE' }],
+        aerodromes: [{ id: 'a1', icao: 'LFOB', role: 'ALTERNATE' }],
         segments: [makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: 20 })],
       })
       const dossier = makeDossier([branch], { b1: makeFuelInputs() })
@@ -291,7 +325,7 @@ describe('FuelPanel', () => {
 
     it('does not render an editable name input for the alternate segment', () => {
       const branch = makeBranch({
-        aerodromes: [{ id: 'a1', identifier: 'LFPO', role: 'ALTERNATE' }],
+        aerodromes: [{ id: 'a1', icao: 'LFPO', role: 'ALTERNATE' }],
         segments: [makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: 20 })],
       })
       const dossier = makeDossier([branch], { b1: makeFuelInputs() })

@@ -1,4 +1,5 @@
 import type { FlightBranch, FlightSegment } from '@/types/dossier'
+import { createSegment } from '@/lib/branch'
 import { SegmentCard } from './SegmentCard'
 import { TimelineDot } from './TimelineDot'
 import { Button } from './Button'
@@ -14,10 +15,7 @@ export function SegmentsSection({ branch, tas, onChange, connectToAlternate = fa
   const enrouteSegments = branch.segments.filter(s => s.role === 'ENROUTE')
 
   const addSegment = () => {
-    const newSeg: FlightSegment = {
-      id: crypto.randomUUID(), role: 'ENROUTE', name: '',
-      distanceNm: 0, headingMag: 0, wind: null,
-    }
+    const newSeg = createSegment('ENROUTE', '')
     const altIdx = branch.segments.findIndex(s => s.role === 'ALTERNATE')
     const segs = [...branch.segments]
     if (altIdx >= 0) segs.splice(altIdx, 0, newSeg)

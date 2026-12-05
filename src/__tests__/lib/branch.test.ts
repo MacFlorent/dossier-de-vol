@@ -1,0 +1,158 @@
+import { describe, it, expect } from 'vitest'
+import {
+  completeBranch, createBranch, createSegment, enrouteDistanceNm, isFlightBranch, isSegmentComplete,
+} from '@/lib/branch'
+import type { FlightBranch, FlightSegment } from '@/types/dossier'
+
+function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
+  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 60, headingMagDeg: 270, ...overrides }
+}
+
+function makeBranch(segments: FlightSegment[]): FlightBranch {
+  return { id: 'b1', label: 'Aller', aerodromes: [], segments, notes: '' }
+}
+
+const fullBranch: FlightBranch = {
+  id: 'b1',
+  label: 'Aller',
+  aerodromes: [
+    { id: 'a1', icao: 'LFPN', role: 'DEP' },
+    { id: 'a2', icao: 'LFOB', role: 'ARR' },
+    { id: 'a3', icao: 'LFPO', role: 'ALTERNATE' },
+  ],
+  segments: [
+    makeSegment({ wind: { directionDeg: 250, speedKt: 15 } }),
+    makeSegment({ id: 's2', role: 'ALTERNATE', name: 'Déroutement', distanceNm: 20, headingMagDeg: 90 }),
+  ],
+  notes: 'vent fort',
+}
+
+/** The branch as a plain record, to break its shape. */
+function withSegment(segment: Record<string, unknown>): Record<string, unknown> {
+  return { ...fullBranch, segments: [segment] }
+}
+
+describe('createBranch', () => {
+  it('has one ENROUTE segment named "Vol" without distance, heading nor wind', () => {
+    const branch = createBranch('Aller')
+    expect(branch.label).toBe('Aller')
+    expect(branch.aerodromes).toEqual([])
+    expect(branch.notes).toBe('')
+    expect(branch.segments).toHaveLength(1)
+    const [segment] = branch.segments
+    expect(segment.role).toBe('ENROUTE')
+    expect(segment.name).toBe('Vol')
+    expect(Object.keys(segment).sort()).toEqual(['id', 'name', 'role'])
+  })
+
+  it('gives fresh ids', () => {
+    const a = createBranch('Aller')
+    const b = createBranch('Aller')
+    expect(a.id).not.toBe(b.id)
+    expect(a.segments[0].id).not.toBe(b.segments[0].id)
+  })
+})
+
+describe('createSegment', () => {
+  it('leaves distance, heading and wind absent', () => {
+    const segment = createSegment('ALTERNATE', 'Déroutement')
+    expect(segment).toEqual({ id: segment.id, role: 'ALTERNATE', name: 'Déroutement' })
+    expect(Object.keys(segment).sort()).toEqual(['id', 'name', 'role'])
+  })
+})
+
+describe('isFlightBranch', () => {
+  it('accepts a new branch', () => {
+    expect(isFlightBranch(createBranch('Aller'))).toBe(true)
+  })
+
+  it('accepts a complete branch with aerodromes, alternate and wind', () => {
+    expect(isFlightBranch(fullBranch)).toBe(true)
+  })
+
+  it('rejects a segment in the old shape (headingMag, distance as a string)', () => {
+    expect(isFlightBranch(withSegment({ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: '60', headingMag: 270 })))
+      .toBe(false)
+  })
+
+  it('rejects wind: null', () => {
+    expect(isFlightBranch(withSegment({ ...makeSegment(), wind: null }))).toBe(false)
+  })
+
+  it('rejects an aerodrome with identifier instead of icao', () => {
+    const branch = { ...fullBranch, aerodromes: [{ id: 'a1', identifier: 'LFPN', role: 'DEP' }] }
+    expect(isFlightBranch(branch)).toBe(false)
+  })
+
+  it('rejects an aerodrome with an unknown role', () => {
+    const branch = { ...fullBranch, aerodromes: [{ id: 'a1', icao: 'LFPN', role: 'DVRT' }] }
+    expect(isFlightBranch(branch)).toBe(false)
+  })
+
+  it('rejects a branch without ENROUTE segment', () => {
+    expect(isFlightBranch(makeBranch([makeSegment({ role: 'ALTERNATE' })]))).toBe(false)
+  })
+
+  it('rejects two ALTERNATE segments', () => {
+    const branch = makeBranch([
+      makeSegment(),
+      makeSegment({ id: 's2', role: 'ALTERNATE' }),
+      makeSegment({ id: 's3', role: 'ALTERNATE' }),
+    ])
+    expect(isFlightBranch(branch)).toBe(false)
+  })
+
+  it('rejects null and a branch without notes', () => {
+    expect(isFlightBranch(null)).toBe(false)
+    const noNotes: Record<string, unknown> = { ...fullBranch }
+    delete noNotes.notes
+    expect(isFlightBranch(noNotes)).toBe(false)
+  })
+})
+
+describe('isSegmentComplete', () => {
+  it('needs both distance and heading', () => {
+    expect(isSegmentComplete(makeSegment())).toBe(true)
+    expect(isSegmentComplete(makeSegment({ distanceNm: undefined }))).toBe(false)
+    expect(isSegmentComplete(makeSegment({ headingMagDeg: undefined }))).toBe(false)
+  })
+})
+
+describe('completeBranch', () => {
+  it('returns the branch when every segment is complete', () => {
+    expect(completeBranch(fullBranch)).toEqual(fullBranch)
+  })
+
+  it('is undefined when a segment has no distance', () => {
+    expect(completeBranch(makeBranch([makeSegment(), makeSegment({ id: 's2', distanceNm: undefined })])))
+      .toBeUndefined()
+  })
+
+  it('is undefined when a segment has no heading, the alternate included', () => {
+    expect(completeBranch(makeBranch([makeSegment({ headingMagDeg: undefined })]))).toBeUndefined()
+    expect(completeBranch(makeBranch([
+      makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', headingMagDeg: undefined }),
+    ]))).toBeUndefined()
+  })
+})
+
+describe('enrouteDistanceNm', () => {
+  it('sums the ENROUTE segments, ALTERNATE excluded', () => {
+    const branch = makeBranch([
+      makeSegment({ distanceNm: 60 }),
+      makeSegment({ id: 's2', distanceNm: 40, headingMagDeg: undefined }),
+      makeSegment({ id: 's3', role: 'ALTERNATE', distanceNm: 30 }),
+    ])
+    expect(enrouteDistanceNm(branch)).toBe(100)
+  })
+
+  it('ignores an alternate segment without distance', () => {
+    const branch = makeBranch([makeSegment({ distanceNm: 60 }), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: undefined })])
+    expect(enrouteDistanceNm(branch)).toBe(60)
+  })
+
+  it('is undefined when an ENROUTE segment has no distance', () => {
+    expect(enrouteDistanceNm(makeBranch([makeSegment(), makeSegment({ id: 's2', distanceNm: undefined })])))
+      .toBeUndefined()
+  })
+})

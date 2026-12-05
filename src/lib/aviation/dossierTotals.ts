@@ -1,33 +1,37 @@
 import { computeBranchFuel, DEFAULT_FUEL_INPUTS } from './fuelCalc'
 import type { FlightDossier } from '@/types/dossier'
+import { completeBranch, enrouteDistanceNm } from '@/lib/branch'
 
 export interface DossierTotals {
   branchCount: number
-  totalDistanceNm: number
-  /** Absent when the aircraft has no cruise regime: times cannot be computed. */
+  /** Absent when an en-route segment has no distance. */
+  totalDistanceNm?: number
+  /** Absent when the aircraft has no cruise regime or a branch is incomplete: times cannot be computed. */
   totalFlightTimeMin?: number
   totalRequiredEnduranceMin?: number
 }
 
 export function computeDossierTotals(dossier: FlightDossier): DossierTotals {
-  const branchCount = dossier.branches.length
-  const totalDistanceNm = dossier.branches.reduce(
-    (sum, branch) =>
-      sum + branch.segments.filter(s => s.role === 'ENROUTE').reduce((s, seg) => s + seg.distanceNm, 0),
-    0,
-  )
+  const totals: DossierTotals = { branchCount: dossier.branches.length }
+
+  const distances = dossier.branches.map(enrouteDistanceNm)
+  if (distances.every((d): d is number => d !== undefined)) {
+    totals.totalDistanceNm = distances.reduce((sum, d) => sum + d, 0)
+  }
 
   const regime = dossier.aircraft.regimes.at(0)
-  if (!regime) return { branchCount, totalDistanceNm }
+  if (!regime) return totals
 
   let totalFlightTimeMin = 0
   let totalRequiredEnduranceMin = 0
   for (const branch of dossier.branches) {
+    const complete = completeBranch(branch)
+    if (!complete) return totals
     const fi = dossier.fuelInputs[branch.id] ?? DEFAULT_FUEL_INPUTS
-    const result = computeBranchFuel(branch, fi, regime)
+    const result = computeBranchFuel(complete, fi, regime)
     totalFlightTimeMin += result.totalFlightTimeMin
     totalRequiredEnduranceMin += result.requiredEnduranceMin
   }
 
-  return { branchCount, totalDistanceNm, totalFlightTimeMin, totalRequiredEnduranceMin }
+  return { ...totals, totalFlightTimeMin, totalRequiredEnduranceMin }
 }

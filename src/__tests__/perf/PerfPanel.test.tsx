@@ -37,10 +37,10 @@ function makeAircraft(overrides: Partial<Aircraft> = {}): AircraftSnapshot {
 }
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
-  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 0, headingMag: 0, wind: null, ...overrides }
+  return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 0, headingMagDeg: 0, ...overrides }
 }
-function makeAerodrome(identifier: string, role: FlightAerodrome['role']): FlightAerodrome {
-  return { id: identifier + role, identifier, role }
+function makeAerodrome(icao: string, role: FlightAerodrome['role']): FlightAerodrome {
+  return { id: icao + role, icao, role }
 }
 function makeBranch(overrides: Partial<FlightBranch> = {}): FlightBranch {
   return { id: 'b1', label: 'Aller', aerodromes: [], segments: [makeSegment()], notes: '', ...overrides }

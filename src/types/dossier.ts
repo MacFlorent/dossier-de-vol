@@ -1,6 +1,7 @@
 import type { Aircraft } from '@/types/aircraft'
 import type { Wind } from '@/types/wind'
 import { aircraftLabel } from '@/lib/aircraft'
+import { createBranch } from '@/lib/branch'
 import { DEFAULT_FUEL_INPUTS } from '@/lib/aviation/fuelCalc'
 
 /** Copy of the aircraft frozen into a dossier when it is created or the aircraft changed. */
@@ -10,7 +11,7 @@ export type AircraftSnapshot = Aircraft & { snapshotAt: string }
 
 export interface FlightAerodrome {
   id: string
-  identifier: string             // code OACI
+  icao: string
   role: 'DEP' | 'ARR' | 'ALTERNATE' | 'OVERFLY'
 }
 
@@ -20,10 +21,13 @@ export interface FlightSegment {
   id: string
   role: FlightSegmentRole
   name: string
-  distanceNm: number
-  headingMag: number             // Cap magnétique (°M)
-  wind: Wind | null              // Direction °M
+  distanceNm?: number           // absent tant que non saisie
+  headingMagDeg?: number        // cap magnétique ; absent tant que non saisi
+  wind?: Wind                   // direction °M ; absent = sans vent
 }
+
+/** A segment whose distance and heading are known: the only kind the calculations accept. */
+export type CompleteSegment = FlightSegment & { distanceNm: number; headingMagDeg: number }
 
 export interface FlightBranch {
   id: string
@@ -32,6 +36,9 @@ export interface FlightBranch {
   segments: FlightSegment[]      // min 1 ENROUTE
   notes: string
 }
+
+/** A branch whose segments are all complete. */
+export type CompleteBranch = Omit<FlightBranch, 'segments'> & { segments: CompleteSegment[] }
 
 // ── Carburant ─────────────────────────────────────────────────────────────────
 
@@ -101,7 +108,7 @@ function emptyLoading(aircraft: Aircraft): StationLoading {
 export const DossierFactory = {
   /** A fresh dossier for the aircraft: one "Aller" branch with one "Vol" segment, loading at 0. */
   create(aircraft: Aircraft, now: Date): FlightDossier {
-    const branchId = crypto.randomUUID()
+    const branch = createBranch('Aller')
     const today = now.toISOString().slice(0, 10)
     return {
       id: crypto.randomUUID(),
@@ -109,14 +116,8 @@ export const DossierFactory = {
       date: today,
       departureTime: '',
       aircraft: { ...aircraft, snapshotAt: now.toISOString() },
-      branches: [{
-        id: branchId,
-        label: 'Aller',
-        aerodromes: [],
-        segments: [{ id: crypto.randomUUID(), role: 'ENROUTE', name: 'Vol', distanceNm: 0, headingMag: 0, wind: null }],
-        notes: '',
-      }],
-      fuelInputs: { [branchId]: { ...DEFAULT_FUEL_INPUTS } },
+      branches: [branch],
+      fuelInputs: { [branch.id]: { ...DEFAULT_FUEL_INPUTS } },
       loading: emptyLoading(aircraft),
       perfRegulatory: 1.0,
       perfInputs: {},

@@ -6,6 +6,7 @@ import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
 import type { AircraftSnapshot, FlightBranch, FlightAerodrome, FlightSegment } from '@/types/dossier'
 import { findAerodrome, useAerodromeList, useAerodromeMap } from '@/features/aerodromes/queries'
+import { createBranch, createSegment, enrouteDistanceNm } from '@/lib/branch'
 import { ROLE_LABELS, ROLE_COLORS, ROLE_CYCLE, formatAlternateLabel, type AeroRole } from '../../lib/aviation/aerodromeRoles'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -43,11 +44,7 @@ function syncAlternateSegment(branch: FlightBranch): FlightBranch {
   const hasAlternate = branch.aerodromes.some(a => a.role === 'ALTERNATE')
   const hasAltSeg = branch.segments.some(s => s.role === 'ALTERNATE')
   if (hasAlternate && !hasAltSeg) {
-    const altSeg: FlightSegment = {
-      id: crypto.randomUUID(), role: 'ALTERNATE',
-      name: 'Déroutement', distanceNm: 0, headingMag: 0, wind: null,
-    }
-    return { ...branch, segments: [...branch.segments, altSeg] }
+    return { ...branch, segments: [...branch.segments, createSegment('ALTERNATE', 'Déroutement')] }
   }
   if (!hasAlternate && hasAltSeg) {
     return { ...branch, segments: branch.segments.filter(s => s.role !== 'ALTERNATE') }
@@ -75,7 +72,7 @@ function AddAerodromeModal({ onAdd, onClose }: AddAerodromeModalProps) {
   const submit = (icao?: string) => {
     const id_val = icao ?? identifier.toUpperCase()
     if (!id_val) return
-    onAdd({ identifier: id_val, role })
+    onAdd({ icao: id_val, role })
     onClose()
   }
 
@@ -139,7 +136,7 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
   // While the base is loading, every aerodrome is unknown.
   const { data: aerodromeMap } = useAerodromeMap()
   const resolved = useMemo(() =>
-    branch.aerodromes.map(a => ({ a, aero: findAerodrome(aerodromeMap, a.identifier) }))
+    branch.aerodromes.map(a => ({ a, aero: findAerodrome(aerodromeMap, a.icao) }))
   , [branch.aerodromes, aerodromeMap])
 
   // Only aerodromes with a known position are drawn on the map.
@@ -151,12 +148,12 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
     ? [positions.reduce((s, p) => s + p[0], 0) / positions.length, positions.reduce((s, p) => s + p[1], 0) / positions.length]
     : [46.5, 2.5]
 
-  const totalDistNm = branch.segments.filter(s => s.role === 'ENROUTE').reduce((s, seg) => s + seg.distanceNm, 0)
+  const totalDistNm = enrouteDistanceNm(branch)
 
   const alternateSegment = branch.segments.find(s => s.role === 'ALTERNATE')
   const alternateAero = branch.aerodromes.find(a => a.role === 'ALTERNATE')
   const alternateLabel = alternateAero
-    ? formatAlternateLabel(alternateAero.identifier, findAerodrome(aerodromeMap, alternateAero.identifier)?.name)
+    ? formatAlternateLabel(alternateAero.icao, findAerodrome(aerodromeMap, alternateAero.icao)?.name)
     : undefined
 
   const addAerodrome = (a: Omit<FlightAerodrome, 'id'>) => {
@@ -190,7 +187,7 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
         className="flex items-center justify-between mx-4 mt-3 px-3.5 py-2.5 rounded-md bg-inset border border-line text-amber text-sm font-semibold"
       >
         <span className="flex items-center gap-2"><MapPinIcon /> Voir la carte</span>
-        <span className="font-mono">{totalDistNm} nm</span>
+        <span className="font-mono">{totalDistNm === undefined ? '—' : `${totalDistNm} nm`}</span>
       </button>
 
       {showMap && (
@@ -204,7 +201,7 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
               {routePositions.length >= 2 && <Polyline positions={routePositions} color={ROUTE_COLOR_HEX} weight={2} opacity={0.8} />}
               {located.map(({ a, aero, latLng }) => (
                 <Marker key={a.id} position={latLng} icon={ROLE_ICONS[a.role]}>
-                  <Popup>{ROLE_LABELS[a.role]} — {a.identifier} — {aero.name}</Popup>
+                  <Popup>{ROLE_LABELS[a.role]} — {a.icao} — {aero.name}</Popup>
                 </Marker>
               ))}
             </MapContainer>
@@ -230,7 +227,7 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
                   onClick={() => cycleAerodromeRole(a.id)}>
                   {ROLE_LABELS[a.role]}
                 </Badge>
-                <span className="font-mono text-amber text-sm">{a.identifier}</span>
+                <span className="font-mono text-amber text-sm">{a.icao}</span>
                 <span className="flex-1 text-sm text-ink-2 truncate">
                   {aero ? aero.name : <span className="text-dim">custom</span>}
                 </span>
@@ -285,13 +282,7 @@ export function BranchesPanel({ branches, aircraft, onUpdate }: Props) {
   const activeBranch = branches.find(b => b.id === activeId) ?? branches[0]
 
   const addBranch = () => {
-    const newBranch: FlightBranch = {
-      id: crypto.randomUUID(),
-      label: `Vol ${branches.length + 1}`,
-      aerodromes: [],
-      segments: [{ id: crypto.randomUUID(), role: 'ENROUTE', name: 'Vol', distanceNm: 0, headingMag: 0, wind: null }],
-      notes: '',
-    }
+    const newBranch = createBranch(`Vol ${branches.length + 1}`)
     const updated = [...branches, newBranch]
     onUpdate(updated)
     setActiveId(newBranch.id)

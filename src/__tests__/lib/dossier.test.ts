@@ -7,10 +7,7 @@ import { DossierFactory } from '@/types/dossier'
 import { makeAircraft, makeAircraftSnapshot } from '../fixtures/aircraft'
 import { makeDossier } from '../fixtures/dossier'
 
-const defaultSegment: FlightSegment = {
-  id: 's1', role: 'ENROUTE', name: 'Vol',
-  distanceNm: 0, headingMag: 0, wind: null,
-}
+const defaultSegment: FlightSegment = { id: 's1', role: 'ENROUTE', name: 'Vol' }
 
 const oldAircraft = makeAircraftSnapshot({ id: 'ac-old' })
 
@@ -178,6 +175,15 @@ describe('isDossier', () => {
     const branch: Record<string, unknown> = { ...makeDossier().branches[0] }
     delete branch.segments
     expect(isDossier({ ...valid(), branches: [branch] })).toBe(false)
+  })
+
+  it('rejects a branch in the old shape', () => {
+    const oldBranch = {
+      ...makeDossier().branches[0],
+      aerodromes: [{ id: 'a1', identifier: 'LFPN', role: 'DEP' }],
+      segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 0, headingMag: 0, wind: null }],
+    }
+    expect(isDossier({ ...valid(), branches: [oldBranch] })).toBe(false)
   })
 
   it('rejects perfExtraAerodromes containing a number', () => {

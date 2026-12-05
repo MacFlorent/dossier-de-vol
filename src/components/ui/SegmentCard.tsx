@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { FlightSegment } from '@/types/dossier'
+import type { Wind } from '@/types/wind'
 import { computeSegmentTiming } from '../../lib/aviation/windTriangle'
+import { isSegmentComplete } from '@/lib/branch'
 import { formatDuration } from '../../lib/format'
 import { Card } from './Card'
 import { Badge } from './Badge'
@@ -29,7 +31,14 @@ export function SegmentCard({
   const [collapsed, setCollapsed] = useState(false)
   const isAlternate = segment.role === 'ALTERNATE'
   const displayName = isAlternate ? (alternateLabel ?? segment.name) : segment.name
-  const timing = tas === undefined ? undefined : computeSegmentTiming(segment, tas)
+  // No wind = the key is left out, not stored as undefined.
+  const setWind = (wind: Wind | undefined) => {
+    const next: FlightSegment = { ...segment, wind }
+    if (!wind) delete next.wind
+    onChange(next)
+  }
+  // GS, WCA and duration need the TAS and a complete segment (distance and heading).
+  const timing = tas === undefined || !isSegmentComplete(segment) ? undefined : computeSegmentTiming(segment, tas)
 
   return (
     <Card padding="sm" className={isAlternate ? 'border-amber/50 bg-amber/5' : ''}>
@@ -46,7 +55,7 @@ export function SegmentCard({
           <span className="flex-1 text-sm text-ink truncate">
             {[
               displayName || 'Segment',
-              `${segment.distanceNm} nm`,
+              `${segment.distanceNm ?? '—'} nm`,
               ...(timing ? [`${timing.gs.toFixed(0)} kt`, formatDuration(timing.timeMin)] : []),
             ].join(' · ')}
           </span>
@@ -76,9 +85,9 @@ export function SegmentCard({
           <div className="grid grid-cols-2 gap-2 mb-2" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
             <Input label="Dist (nm)" type="number" value={segment.distanceNm ?? ''}
               onChange={e => onChange({ ...segment, distanceNm: Number(e.target.value) })} />
-            <Input label="Cap°M" type="number" value={segment.headingMag ?? ''}
-              onChange={e => onChange({ ...segment, headingMag: Number(e.target.value) })} />
-            <WindInput value={segment.wind ?? undefined} onChange={wind => onChange({ ...segment, wind: wind ?? null })} />
+            <Input label="Cap°M" type="number" value={segment.headingMagDeg ?? ''}
+              onChange={e => onChange({ ...segment, headingMagDeg: Number(e.target.value) })} />
+            <WindInput value={segment.wind} onChange={setWind} />
           </div>
           <div className="flex gap-4 text-xs text-dim">
             {timing ? (
