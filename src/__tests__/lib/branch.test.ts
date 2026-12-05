@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  addEnrouteSegment, moveSegment, removeSegment, replaceSegment,
   completeBranch, createBranch, createSegment, enrouteDistanceNm, isFlightBranch, isSegmentComplete,
 } from '@/lib/branch'
 import type { FlightBranch, FlightSegment } from '@/types/dossier'
@@ -154,5 +155,57 @@ describe('enrouteDistanceNm', () => {
   it('is undefined when an ENROUTE segment has no distance', () => {
     expect(enrouteDistanceNm(makeBranch([makeSegment(), makeSegment({ id: 's2', distanceNm: undefined })])))
       .toBeUndefined()
+  })
+})
+
+describe('segment editing', () => {
+  const e1 = makeSegment({ id: 'e1' })
+  const e2 = makeSegment({ id: 'e2' })
+  const e3 = makeSegment({ id: 'e3' })
+  const alt = makeSegment({ id: 'alt', role: 'ALTERNATE' })
+
+  it('addEnrouteSegment appends an empty ENROUTE segment at the end without alternate', () => {
+    const b = makeBranch([e1])
+    const r = addEnrouteSegment(b)
+    expect(r.segments).toHaveLength(2)
+    expect(r.segments[1]).toMatchObject({ role: 'ENROUTE', name: '' })
+    expect(b.segments).toHaveLength(1)
+  })
+
+  it('addEnrouteSegment inserts before the ALTERNATE segment', () => {
+    const r = addEnrouteSegment(makeBranch([e1, alt]))
+    expect(r.segments.map(s => s.role)).toEqual(['ENROUTE', 'ENROUTE', 'ALTERNATE'])
+    expect(r.segments[2].id).toBe('alt')
+  })
+
+  it('removeSegment removes an ENROUTE segment', () => {
+    expect(removeSegment(makeBranch([e1, e2]), 'e1').segments.map(s => s.id)).toEqual(['e2'])
+  })
+
+  it('removeSegment ignores the ALTERNATE, the last ENROUTE and unknown ids', () => {
+    const b = makeBranch([e1, alt])
+    expect(removeSegment(b, 'alt')).toBe(b)
+    expect(removeSegment(b, 'e1')).toBe(b)
+    expect(removeSegment(b, 'zz')).toBe(b)
+  })
+
+  it('moveSegment swaps among ENROUTE segments, skipping the ALTERNATE', () => {
+    const b = makeBranch([e1, e2, alt])
+    expect(moveSegment(b, 'e1', 1).segments.map(s => s.id)).toEqual(['e2', 'e1', 'alt'])
+    expect(moveSegment(makeBranch([e1, e2, e3]), 'e3', -1).segments.map(s => s.id)).toEqual(['e1', 'e3', 'e2'])
+  })
+
+  it('moveSegment is a no-op at the edges, for the ALTERNATE and unknown ids', () => {
+    const b = makeBranch([e1, e2, alt])
+    expect(moveSegment(b, 'e1', -1)).toBe(b)
+    expect(moveSegment(b, 'e2', 1)).toBe(b)
+    expect(moveSegment(b, 'alt', -1)).toBe(b)
+    expect(moveSegment(b, 'zz', 1)).toBe(b)
+  })
+
+  it('replaceSegment replaces by id', () => {
+    const r = replaceSegment(makeBranch([e1, e2]), { ...e2, name: 'Neuf' })
+    expect(r.segments[1].name).toBe('Neuf')
+    expect(r.segments[0]).toBe(e1)
   })
 })

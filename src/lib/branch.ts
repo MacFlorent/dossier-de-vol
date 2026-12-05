@@ -93,3 +93,38 @@ export function enrouteDistanceNm(b: FlightBranch): number | undefined {
   }
   return total
 }
+
+/** Adds an empty ENROUTE segment before the ALTERNATE one if any, else at the end. */
+export function addEnrouteSegment(b: FlightBranch): FlightBranch {
+  const segment = createSegment('ENROUTE', '')
+  const altIdx = b.segments.findIndex(s => s.role === 'ALTERNATE')
+  const segments = [...b.segments]
+  segments.splice(altIdx >= 0 ? altIdx : segments.length, 0, segment)
+  return { ...b, segments }
+}
+
+/** Removes a segment; the ALTERNATE and the last ENROUTE are kept (the branch is returned as is). */
+export function removeSegment(b: FlightBranch, segmentId: string): FlightBranch {
+  const segment = b.segments.find(s => s.id === segmentId)
+  if (!segment || segment.role === 'ALTERNATE') return b
+  if (b.segments.filter(s => s.role === 'ENROUTE').length <= 1) return b
+  return { ...b, segments: b.segments.filter(s => s.id !== segmentId) }
+}
+
+/** Swaps an ENROUTE segment with its previous (-1) or next (1) ENROUTE neighbour. */
+export function moveSegment(b: FlightBranch, segmentId: string, dir: -1 | 1): FlightBranch {
+  const enroute = b.segments.filter(s => s.role === 'ENROUTE')
+  const idx = enroute.findIndex(s => s.id === segmentId)
+  const neighbour = enroute[idx + dir]
+  if (idx < 0 || !neighbour) return b
+  const segments = [...b.segments]
+  const i = segments.findIndex(s => s.id === segmentId)
+  const j = segments.findIndex(s => s.id === neighbour.id)
+  ;[segments[i], segments[j]] = [segments[j], segments[i]]
+  return { ...b, segments }
+}
+
+/** Replaces the segment with the same id. */
+export function replaceSegment(b: FlightBranch, segment: FlightSegment): FlightBranch {
+  return { ...b, segments: b.segments.map(s => (s.id === segment.id ? segment : s)) }
+}
