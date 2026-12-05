@@ -20,21 +20,25 @@ export function useDossier(id: string) {
 }
 
 /**
- * Cache policy after a dossier is saved: the detail cache is written with the saved value rather
- * than invalidated, since a re-read could overwrite a keystroke made since. Only the list is
- * invalidated (`exact`, so the details are not refetched).
+ * Cache policy for a saved dossier: the detail cache is written with the value, never invalidated,
+ * since a re-read could overwrite a keystroke made since. Only the list is invalidated (`exact`, so
+ * the details are not refetched).
  */
-function cacheSavedDossier(queryClient: QueryClient, saved: FlightDossier) {
-  queryClient.setQueryData(dossierKeys.detail(saved.id), saved)
+function invalidateDossierList(queryClient: QueryClient) {
   return queryClient.invalidateQueries({ queryKey: dossierKeys.all, exact: true })
 }
 
-/** The open dossier is edited in local state and saved on every change. */
+/**
+ * The open dossier is edited in local state and saved on every change. The detail cache is written
+ * before the write completes (`onMutate`): if the route remounts while a save is in flight, the
+ * editor must start from the newest value, not the one cached before the save.
+ */
 export function useSaveDossier() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (dossier: FlightDossier) => dossierRepository.save(dossier),
-    onSuccess: (saved) => cacheSavedDossier(queryClient, saved),
+    onMutate: (dossier) => queryClient.setQueryData(dossierKeys.detail(dossier.id), dossier),
+    onSuccess: () => invalidateDossierList(queryClient),
   })
 }
 
@@ -49,7 +53,11 @@ export function useImportDossier() {
       const exists = (await dossierRepository.get(dossier.id)) !== undefined
       return dossierRepository.save(exists ? { ...dossier, id: crypto.randomUUID() } : dossier)
     },
-    onSuccess: (saved) => cacheSavedDossier(queryClient, saved),
+    // The saved dossier may have a new id, so its detail is only known once saved.
+    onSuccess: (saved) => {
+      queryClient.setQueryData(dossierKeys.detail(saved.id), saved)
+      return invalidateDossierList(queryClient)
+    },
   })
 }
 

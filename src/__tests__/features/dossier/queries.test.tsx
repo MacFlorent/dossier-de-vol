@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { renderHook, waitFor } from '@testing-library/react'
-import { useDeleteDossier, useDossier, useDossierList, useImportDossier, useSaveDossier } from '@/features/dossier/queries'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { dossierKeys, useDeleteDossier, useDossier, useDossierList, useImportDossier, useSaveDossier } from '@/features/dossier/queries'
 import { dossierRepository } from '@/lib/database'
 import { createTestQueryClient } from '@/__tests__/renderWithRouter'
 import { resetDatabase } from '@/__tests__/fixtures/database'
@@ -13,8 +13,7 @@ beforeEach(async () => {
   await resetDatabase()
 })
 
-function wrapper() {
-  const client = createTestQueryClient()
+function wrapper(client = createTestQueryClient()) {
   return ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
 }
 
@@ -40,14 +39,32 @@ describe('dossier queries', () => {
   })
 
   it('removes a deleted dossier from the list and the detail cache', async () => {
+    const client = createTestQueryClient()
     const { result } = renderHook(
       () => ({ list: useDossierList(), save: useSaveDossier(), del: useDeleteDossier() }),
-      { wrapper: wrapper() },
+      { wrapper: wrapper(client) },
     )
     await result.current.save.mutateAsync(makeDossier({ id: 'd1' }))
     await waitFor(() => expect(result.current.list.data).toHaveLength(1))
+    expect(client.getQueryData(dossierKeys.detail('d1'))).toBeDefined()
     await result.current.del.mutateAsync('d1')
     await waitFor(() => expect(result.current.list.data).toEqual([]))
+    expect(client.getQueryData(dossierKeys.detail('d1'))).toBeUndefined()
+  })
+
+  it('writes the detail cache as soon as a save starts, before it completes', async () => {
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => { release = resolve })
+    const realSave = dossierRepository.save.bind(dossierRepository)
+    vi.spyOn(dossierRepository, 'save').mockImplementation(async (d) => { await gate; return realSave(d) })
+    const client = createTestQueryClient()
+    const dossier = makeDossier({ id: 'd1', name: 'Nouveau' })
+    const { result } = renderHook(() => useSaveDossier(), { wrapper: wrapper(client) })
+    act(() => { result.current.mutate(dossier) })
+    await waitFor(() => expect(client.getQueryData(dossierKeys.detail('d1'))).toEqual(dossier))
+    expect(result.current.isSuccess).toBe(false)
+    release()
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
   })
 
   it('useImportDossier keeps the id of a new dossier and gives a new id to an existing one', async () => {
