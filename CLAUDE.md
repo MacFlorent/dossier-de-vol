@@ -40,11 +40,11 @@ Design de la refonte : [docs/superpowers/specs/2026-12-01-project-structure-desi
 
 ## Refonte en cours
 
-La structure est en cours de migration, une fonctionnalité à la fois. **Aircraft est migré** (`src/features/aircraft/`, repository IndexedDB, hooks TanStack Query, types dans `src/types/aircraft.ts`) et sert de référence. L'ancien code cohabite avec le nouveau jusqu'à sa migration :
+La structure est en cours de migration, une fonctionnalité à la fois. **Aircraft** (`src/features/aircraft/`, repository IndexedDB, hooks TanStack Query, types dans `src/types/aircraft.ts`) **et Aérodromes** (`src/features/aerodromes/`, `src/types/aerodrome.ts`, store amorcé par la migration v3) **sont migrés** ; Aircraft sert de référence. L'ancien code cohabite avec le nouveau jusqu'à sa migration :
 
 - anciens écrans dans `src/screens/` (accueil, dossier) ;
 - accès au stockage des dossiers via `src/lib/storage.ts` (localStorage) : il ne gère plus que les dossiers ; un dossier dont le snapshot d'avion n'est pas au nouveau format est ignoré ;
-- ancien fichier de types `src/types/index.ts` : il ne contient plus les types avion (dossier et aérodromes seulement).
+- ancien fichier de types `src/types/index.ts` : il ne contient plus que les types du dossier (`src/lib/icao/` n'existe plus).
 
 Ne pas étendre ces anciens chemins pour du code neuf ; suivre la structure cible. Chaque étape laisse lint, typecheck, tests et build au vert. `src/lib/aviation/` est porté tel quel (seuls des noms de champs changent) : ne pas modifier les calculs par effet de bord.
 

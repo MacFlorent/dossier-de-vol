@@ -4,7 +4,7 @@ Ce document décrit comment le code est organisé et pourquoi. Chaque règle est
 
 Il est écrit pour être repris tel quel dans un autre projet React + Vite + TypeScript (par exemple `heure-de-vol`). Les noms propres au métier (avion, dossier, aérodrome) n'apparaissent que comme exemples.
 
-Ce document décrit la **cible** de la refonte en cours. La fonctionnalité **avion** (`features/aircraft/`) est migrée et sert de référence : repository IndexedDB, hooks `queries.ts` et factory de type (sections 2 et 3). Les **dossiers** et les **aérodromes** sont encore sur l'ancien chemin : stockage par `src/lib/storage.ts` (localStorage), types dans `src/types/index.ts`, écrans dans `src/screens/` (section 1). Le reste décrit l'état actuel du code.
+Ce document décrit la **cible** de la refonte en cours. Les fonctionnalités **avion** (`features/aircraft/`, la référence) et **aérodromes** (`features/aerodromes/`) sont migrées : repository IndexedDB, hooks `queries.ts` et factory de type (sections 2 et 3). Les **dossiers** sont encore sur l'ancien chemin : stockage par `src/lib/storage.ts` (localStorage), types dans `src/types/index.ts` (il ne contient plus que les types du dossier), écrans dans `src/screens/` (section 1). Le reste décrit l'état actuel du code.
 
 ## Sommaire
 
@@ -192,8 +192,10 @@ composant  →  hook TanStack Query (features/<x>/queries.ts)  →  repository (
 - **Repositories** dans `lib/database/` : un par entité, API **asynchrone** (`list`, `get`, `save`, `delete`, …), exportés comme singleton. Le schéma et l'ouverture de la base (via `idb`) sont dans `schema.ts` et `database.ts`.
 - **Versions et migrations** : le schéma évolue par migrations dans `lib/database/migrations.ts`. `MIGRATIONS[i]` fait passer la base de la version `i` à `i + 1` ; la version de la base est `MIGRATIONS.length`. À l'ouverture, `DdvDatabase` n'exécute que les migrations manquantes. On n'ouvre la base qu'au premier accès à `ddvDatabase.db` (ouverture paresseuse). Ne jamais modifier une migration déjà publiée : on en ajoute une.
 - **Ajouter un store** : (1) déclarer le store dans `DdvSchema` (`schema.ts`) ; (2) ajouter une migration à la fin de `MIGRATIONS` qui le crée (`db.createObjectStore(...)`) ; (3) écrire le repository dans `lib/database/` à partir de `ddvDatabase.db` ; (4) créer son singleton dans `lib/database/index.ts` (ex. `aircraftRepository`, store ajouté par la migration v2), le point d'entrée du module (exception à la règle « pas de barrel », section 2) ; (5) tester avec une base de nom unique (`fake-indexeddb` est chargé dans `setup.ts`).
+- **Amorcer un store par sa migration.** Quand un store doit démarrer avec des données livrées (la base d'aérodromes, `resources/aerodromes.json`), la migration qui le crée y écrit aussi ces données, dans la même transaction de mise à niveau (`tx.objectStore(...).put(...)`). *Pourquoi :* une migration ne s'exécute qu'une fois par navigateur, donc l'amorçage a lieu exactement une fois et de façon atomique (tout ou rien), et un utilisateur qui supprime des entrées ne les voit pas revenir au lancement suivant. Pas de `await` dans la migration : la transaction de mise à niveau se termine d'elle-même.
 - **Hooks de requête** dans `features/<x>/queries.ts` : `useAircraftList()`, `useSaveAircraft()`, … Ils appellent le repository et invalident le cache après une mutation. Les clés de cache sont déclarées une fois (`aircraftKeys`).
 - **`queries.ts` est l'API de données de sa feature** : une autre feature peut l'importer (`NewDossierModal` (`features/dossier/`) et `ChangeAircraftModal` (`components/ui/`) utilisent `useAircraftList` pour proposer la flotte). Une feature ne passe jamais par le repository ni par la base de l'autre feature : seulement par ses hooks. *Pourquoi :* le cache TanStack Query est partagé ; passer par les mêmes hooks et les mêmes clés garantit qu'une modification faite dans l'éditeur d'avion met à jour la liste affichée dans le dossier. Un second chemin d'accès aux données aurait son propre cache, qui se périmerait.
+- **Recherche par clé : `useXxxMap()` par `select`.** Quand les écrans cherchent plusieurs entités par clé à chaque rendu et que tout le jeu de données tient en mémoire (`useAerodromeMap()`, environ 1 200 aérodromes), on ne fait pas une requête par entité : le hook réutilise la requête de la liste (même clé de cache) et `select` la dérive en `Map` (`select: (list) => new Map(...)`). `data` reste `undefined` pendant le chargement. Une fonction pure `findXxx(map, key)` (`findAerodrome(map, icao)`) fait la recherche en normalisant la clé saisie (`lf xx` trouve `LFXX`). *Pourquoi :* un seul cache, une seule requête, et `select` ne recalcule la `Map` que si la liste change.
 - **Un composant n'accède jamais directement à la base.**
 - **Une entité absente donne `null`, pas `undefined`** : TanStack Query interdit `undefined` comme donnée de requête. Le hook convertit (`?? null`) et l'écran affiche « introuvable ».
 
@@ -245,7 +247,7 @@ export function useSaveAircraft() {
 | `/aircraft` | `AircraftList` (flotte, `features/aircraft/`) |
 | `/aircraft/new` | `AircraftEditor` en création (via `NewAircraftRoute`) ; `?duplicate=<id>` le pré-remplit avec une copie de l'avion `<id>` |
 | `/aircraft/:id` | `AircraftEditor` en édition (via `EditAircraftRoute`) |
-| `/aerodromes` | `AerodromeScreen` |
+| `/aerodromes` | `AerodromeList` (base d'aérodromes, `features/aerodromes/`) |
 | `/dossier/:id` | redirige vers `/dossier/:id/branches` |
 | `/dossier/:id/:tab` | `DossierRoute` ; `tab` ∈ `branches`, `fuel`, `wb`, `perf`, sinon redirige vers `branches` ; dossier absent → « Dossier introuvable » |
 | `*` | redirige vers `/` |

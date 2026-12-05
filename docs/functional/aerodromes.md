@@ -2,12 +2,19 @@
 
 ## Fonctionnement général
 
-La base est stockée dans le `localStorage` sous la clé `dossier-de-vol:aerodromes_v2`. Au premier lancement, elle est amorcée depuis `resources/aerodromes.json` (seed). L'utilisateur peut ensuite modifier, ajouter ou supprimer des terrains via l'écran **Base aérodromes**.
+La base est stockée dans IndexedDB, dans le store `aerodromes`, dont la clé est le code OACI. Le store est créé et amorcé **une seule fois** par la migration v3 (`src/lib/database/migrations.ts`), qui y écrit le contenu de `resources/aerodromes.json` dans la même transaction de mise à niveau. L'amorçage n'est jamais rejoué : un terrain supprimé ne revient pas. L'utilisateur modifie, ajoute ou supprime des terrains via l'écran **Base aérodromes** (`/aerodromes`).
+
+L'accès passe par `aerodromeRepository` et les hooks de `src/features/aerodromes/queries.ts`. Les onglets du dossier cherchent un terrain avec `useAerodromeMap()` (une `Map` dérivée de la liste en cache) et `findAerodrome(map, icao)`, qui normalise le code saisi.
+
+**Code OACI normalisé** : espaces retirés, majuscules (`lf xx` devient `LFXX`). La normalisation s'applique à l'enregistrement, à la recherche et à l'import.
+
+**Valeurs inconnues = absentes** : la position (`position: { latDeg, lonDeg }`), l'altitude (`elevationFt`) et, pour chaque piste, la longueur (`lengthFt`), la TODA (`todaM`) et la LDA (`ldaM`) sont facultatives. Une valeur inconnue n'est jamais enregistrée comme 0. Le formulaire n'invente aucune valeur par défaut.
 
 ## Import / Export
 
-- **Export** : bouton « ↓ Exporter » — génère un fichier `aerodromes-YYYY-MM-DD.json` (format `{ version: 1, aerodromes: [...] }`)
-- **Import** : bouton « ↑ Importer » — fusionne par upsert sur le code OACI (les entrées existantes sont mises à jour, les nouvelles sont ajoutées)
+- **Export** : bouton « ↓ Exporter » — génère un fichier `aerodromes-YYYY-MM-DD.json` (format `{ version: 2, aerodromes: [...] }`)
+- **Import** : bouton « ↑ Importer » — fusionne par upsert sur le code OACI normalisé (les entrées existantes sont mises à jour, les nouvelles sont ajoutées), en tout ou rien. Les entrées invalides sont ignorées ; en cas de doublon dans le fichier, la dernière l'emporte.
+- Un fichier `version: 1` (ancien format) ou d'une autre version est refusé avec un message. Il n'y a pas de reprise des anciennes données du `localStorage`.
 
 ## Régénérer le seed depuis OurAirports
 
@@ -36,5 +43,5 @@ Les petits terrains sans indicatif OACI reçoivent un identifiant OurAirports de
 **Surface des pistes**
 Classifiée `hard` ou `grass` par correspondance de mots-clés sur la valeur OurAirports (ASPH, CONC, TARMAC…). Quand le champ est vide (cas fréquent pour les grands aéroports), la piste est classée `grass` par défaut — à corriger manuellement si nécessaire.
 
-**Clé localStorage versionnée**
-La clé inclut un suffixe de version (`_v2`). Un changement de version force le rechargement du seed au prochain lancement, sans migration des données utilisateur.
+**Amorçage par la migration**
+Le seed n'est lu qu'à la création du store (migration v3). Régénérer `resources/aerodromes.json` ne change pas les navigateurs qui ont déjà la base : une mise à jour du seed demande une nouvelle migration.
