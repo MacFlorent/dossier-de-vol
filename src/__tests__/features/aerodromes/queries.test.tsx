@@ -36,6 +36,14 @@ describe('aerodrome queries', () => {
     expect(result.current.map.data).toBeInstanceOf(Map)
   })
 
+  it('keeps the same Map instance across re-renders', async () => {
+    const { result, rerender } = renderHook(() => useAerodromeMap(), { wrapper: wrapper() })
+    await waitFor(() => expect(result.current.data).toBeInstanceOf(Map))
+    const first = result.current.data
+    rerender()
+    expect(result.current.data).toBe(first)
+  })
+
   it('removes a deleted aerodrome from the list', async () => {
     const { result } = renderHook(
       () => ({ list: useAerodromeList(), save: useSaveAerodrome(), del: useDeleteAerodrome() }),

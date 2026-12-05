@@ -8,6 +8,10 @@ export const aerodromeKeys = {
   all: ['aerodromes'] as const,
 }
 
+// Module-level: TanStack Query memoizes `select` by function identity, so an inline arrow would
+// rebuild the Map on every render.
+const toAerodromeMap = (list: Aerodrome[]) => new Map(list.map((a) => [a.icao, a] as const))
+
 export function useAerodromeList() {
   return useQuery({ queryKey: aerodromeKeys.all, queryFn: () => aerodromeRepository.list() })
 }
@@ -21,7 +25,7 @@ export function useAerodromeMap() {
   return useQuery({
     queryKey: aerodromeKeys.all,
     queryFn: () => aerodromeRepository.list(),
-    select: (list) => new Map(list.map((a) => [a.icao, a] as const)),
+    select: toAerodromeMap,
   })
 }
 

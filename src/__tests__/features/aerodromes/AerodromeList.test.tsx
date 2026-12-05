@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { aerodromeRepository } from '@/lib/database'
 import { AerodromeList } from '@/features/aerodromes/AerodromeList'
@@ -70,7 +70,7 @@ describe('AerodromeList', () => {
     renderWithRouter(<AerodromeList />)
     await userEvent.click(await screen.findByRole('button', { name: /supprimer lfpn/i }))
     await vi.waitFor(async () => expect(await aerodromeRepository.get('LFPN')).toBeUndefined())
-    expect(screen.queryByText('Toussus-le-Noble')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('Toussus-le-Noble')).not.toBeInTheDocument())
   })
 
   it('keeps the aerodrome when the delete confirmation is cancelled', async () => {
