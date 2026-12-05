@@ -188,8 +188,11 @@ describe('PerfPanel', () => {
     expect(await screen.findByRole('heading', { name: 'LFXX — Nouveau terrain' })).toBeInTheDocument()
   })
 
-  it('titles the aerodrome card with the ICAO alone when the aerodrome is not in the referential', () => {
-    renderPanel(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LFXX'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+  it('titles the aerodrome card with the ICAO alone when the aerodrome is not in the referential', async () => {
+    renderPanel(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LFPO', 'LFXX'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    // The known aerodrome getting its name proves the map has loaded; only then is LFXX really unknown.
+    expect(await screen.findByRole('heading', { name: 'LFPO — Orly' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'LFXX' }))
     expect(screen.getByRole('heading', { name: 'LFXX' })).toBeInTheDocument()
   })
 

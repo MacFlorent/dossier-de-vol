@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { DdvDatabase } from '@/lib/database/database'
 import { MIGRATIONS } from '@/lib/database/migrations'
 import { isAerodrome } from '@/lib/aerodrome'
+import { makeAircraft } from '../../fixtures/aircraft'
 import aerodromes from '../../../../resources/aerodromes.json'
 
 const opened: DdvDatabase[] = []
@@ -23,6 +24,7 @@ describe('resources/aerodromes.json', () => {
     expect(aerodromes).toHaveLength(1190)
     expect(runways).toHaveLength(1250)
     expect(runways.filter((r) => !('lengthFt' in r))).toHaveLength(22)
+    expect(aerodromes.filter((a) => a.elevationFt === 0)).toHaveLength(0)
   })
 })
 
@@ -51,5 +53,17 @@ describe('migration v3 (aerodromes)', () => {
     expect(await reopened.get('aerodromes', 'LFNN')).toBeUndefined()
     expect((await reopened.get('aerodromes', 'LFPN'))?.name).toBe('Modifié')
     expect(await reopened.count('aerodromes')).toBe(1189)
+  })
+
+  it('upgrades a v2 database: keeps the aircraft and seeds the aerodromes', async () => {
+    const name = crypto.randomUUID()
+    const v2 = new DdvDatabase({ name, migrations: MIGRATIONS.slice(0, 2) })
+    opened.push(v2)
+    await (await v2.db).put('aircraft', makeAircraft({ id: 'ac-upgrade' }))
+    await v2.close()
+
+    const upgraded = await create(name).db
+    expect((await upgraded.get('aircraft', 'ac-upgrade'))?.id).toBe('ac-upgrade')
+    expect(await upgraded.count('aerodromes')).toBe(1190)
   })
 })

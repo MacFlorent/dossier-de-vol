@@ -150,7 +150,7 @@ async function main() {
       icao,
       name:        a.name,
       position:    { latDeg: Number(a.latitude_deg), lonDeg: Number(a.longitude_deg) },
-      elevationFt: Number(a.elevation_ft) || 0,
+      ...(Number(a.elevation_ft) && { elevationFt: Number(a.elevation_ft) }), // unknown = absent, never 0
       runways:     runwayMap.get(a.ident) ?? [],
       frequencies: freqMap.get(a.ident) ?? [],
       updatedAt:   now,
