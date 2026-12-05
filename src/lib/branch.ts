@@ -1,7 +1,11 @@
-import type {
-  CompleteBranch, CompleteSegment, FlightAerodrome, FlightBranch, FlightSegment, FlightSegmentRole,
+import {
+  AERODROME_ROLES,
+  type CompleteBranch, type CompleteSegment, type FlightAerodrome, type FlightBranch,
+  type FlightSegment, type FlightSegmentRole,
 } from '@/types/dossier'
 import { isWind } from '@/lib/wind'
+import { normalizeIcao } from '@/lib/aerodrome'
+import { isRecord } from '@/utils/guards'
 
 /** A segment without distance, heading nor wind: they stay absent until entered. */
 export function createSegment(role: FlightSegmentRole, name: string): FlightSegment {
@@ -19,12 +23,7 @@ export function createBranch(label: string): FlightBranch {
   }
 }
 
-const AERODROME_ROLES: readonly FlightAerodrome['role'][] = ['DEP', 'ARR', 'ALTERNATE', 'OVERFLY']
 const SEGMENT_ROLES: readonly FlightSegmentRole[] = ['ENROUTE', 'ALTERNATE']
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /** Absent, or a finite number. */
 function isOptionalNum(value: unknown): boolean {
@@ -35,8 +34,9 @@ function isAerodrome(value: unknown): boolean {
   return (
     isRecord(value) &&
     typeof value.id === 'string' &&
+    !('identifier' in value) &&          // old shape: refused explicitly
     typeof value.icao === 'string' &&
-    AERODROME_ROLES.includes(value.role as FlightAerodrome['role'])
+    (AERODROME_ROLES as readonly unknown[]).includes(value.role)
   )
 }
 
@@ -46,6 +46,7 @@ function isSegment(value: unknown): value is FlightSegment {
     typeof value.id === 'string' &&
     SEGMENT_ROLES.includes(value.role as FlightSegmentRole) &&
     typeof value.name === 'string' &&
+    !('headingMag' in value) &&          // old shape: refused explicitly
     isOptionalNum(value.distanceNm) &&
     isOptionalNum(value.headingMagDeg) &&
     (value.wind === undefined || isWind(value.wind))
@@ -127,4 +128,35 @@ export function moveSegment(b: FlightBranch, segmentId: string, dir: -1 | 1): Fl
 /** Replaces the segment with the same id. */
 export function replaceSegment(b: FlightBranch, segment: FlightSegment): FlightBranch {
   return { ...b, segments: b.segments.map(s => (s.id === segment.id ? segment : s)) }
+}
+
+/** Keeps exactly one ALTERNATE segment while an ALTERNATE aerodrome exists, none otherwise. */
+export function syncAlternateSegment(b: FlightBranch): FlightBranch {
+  const hasAlternate = b.aerodromes.some(a => a.role === 'ALTERNATE')
+  const hasAltSeg = b.segments.some(s => s.role === 'ALTERNATE')
+  if (hasAlternate && !hasAltSeg) {
+    return { ...b, segments: [...b.segments, createSegment('ALTERNATE', 'Déroutement')] }
+  }
+  if (!hasAlternate && hasAltSeg) {
+    return { ...b, segments: b.segments.filter(s => s.role !== 'ALTERNATE') }
+  }
+  return b
+}
+
+/** Adds an aerodrome (ICAO normalized) and syncs the ALTERNATE segment. */
+export function addAerodrome(b: FlightBranch, icao: string, role: FlightAerodrome['role']): FlightBranch {
+  const aerodrome: FlightAerodrome = { id: crypto.randomUUID(), icao: normalizeIcao(icao), role }
+  return syncAlternateSegment({ ...b, aerodromes: [...b.aerodromes, aerodrome] })
+}
+
+export function removeAerodrome(b: FlightBranch, aerodromeId: string): FlightBranch {
+  return syncAlternateSegment({ ...b, aerodromes: b.aerodromes.filter(a => a.id !== aerodromeId) })
+}
+
+/** Moves the aerodrome to the next role of the cycle (DEP, ARR, ALTERNATE, OVERFLY, then DEP again). */
+export function cycleAerodromeRole(b: FlightBranch, aerodromeId: string): FlightBranch {
+  const next = (role: FlightAerodrome['role']) =>
+    AERODROME_ROLES[(AERODROME_ROLES.indexOf(role) + 1) % AERODROME_ROLES.length]
+  const aerodromes = b.aerodromes.map(a => (a.id === aerodromeId ? { ...a, role: next(a.role) } : a))
+  return syncAlternateSegment({ ...b, aerodromes })
 }

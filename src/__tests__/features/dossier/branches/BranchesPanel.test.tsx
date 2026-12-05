@@ -19,13 +19,13 @@ vi.mock('leaflet/dist/images/marker-icon.png', () => ({ default: '' }))
 vi.mock('leaflet/dist/images/marker-icon-2x.png', () => ({ default: '' }))
 vi.mock('leaflet/dist/images/marker-shadow.png', () => ({ default: '' }))
 
-import { BranchesPanel } from '../../features/branches/BranchesPanel'
+import { BranchesPanel } from '@/features/dossier/branches/BranchesPanel'
 import type { AircraftSnapshot, FlightBranch, FlightSegment, FlightAerodrome } from '@/types/dossier'
-import { makeAircraftSnapshot } from '../fixtures/aircraft'
+import { makeAircraftSnapshot } from '../../../fixtures/aircraft'
 import { aerodromeRepository } from '@/lib/database'
-import { resetDatabase } from '../fixtures/database'
-import { makeAerodrome as makeDbAerodrome } from '../fixtures/aerodrome'
-import { createTestQueryClient } from '../renderWithRouter'
+import { resetDatabase } from '../../../fixtures/database'
+import { makeAerodrome as makeDbAerodrome } from '../../../fixtures/aerodrome'
+import { createTestQueryClient } from '../../../renderWithRouter'
 
 function renderPanel(ui: ReactElement) {
   return render(<QueryClientProvider client={createTestQueryClient()}>{ui}</QueryClientProvider>)

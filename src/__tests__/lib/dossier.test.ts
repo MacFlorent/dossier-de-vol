@@ -177,6 +177,12 @@ describe('isDossier', () => {
     expect(isDossier({ ...valid(), branches: [branch] })).toBe(false)
   })
 
+  it('rejects a branch whose segment still has headingMag', () => {
+    const old = { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 60, headingMag: 270, wind: { directionDeg: 250, speedKt: 15 } }
+    const branch = { ...makeDossier().branches[0], aerodromes: [], segments: [old] }
+    expect(isDossier({ ...valid(), branches: [branch] })).toBe(false)
+  })
+
   it('rejects a branch in the old shape', () => {
     const oldBranch = {
       ...makeDossier().branches[0],

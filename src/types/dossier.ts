@@ -9,10 +9,13 @@ export type AircraftSnapshot = Aircraft & { snapshotAt: string }
 
 // ── Branches de vol ───────────────────────────────────────────────────────────
 
+/** Single source of truth for the aerodrome roles; the order is the one of the role cycle. */
+export const AERODROME_ROLES = ['DEP', 'ARR', 'ALTERNATE', 'OVERFLY'] as const
+
 export interface FlightAerodrome {
   id: string
   icao: string
-  role: 'DEP' | 'ARR' | 'ALTERNATE' | 'OVERFLY'
+  role: (typeof AERODROME_ROLES)[number]
 }
 
 export type FlightSegmentRole = 'ENROUTE' | 'ALTERNATE'

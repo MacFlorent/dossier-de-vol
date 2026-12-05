@@ -1,6 +1,6 @@
 import type { FlightDossier, FlightBranch, FuelInputs } from '@/types/dossier'
 import type { DossierTab } from './tabs'
-import { BranchesPanel } from '@/features/branches/BranchesPanel'
+import { BranchesPanel } from '@/features/dossier/branches/BranchesPanel'
 import { FuelPanel } from '@/features/fuel/FuelPanel'
 import { WBPanel } from '@/features/wb/WBPanel'
 import { PerfPanel } from '@/features/perf/PerfPanel'

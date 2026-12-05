@@ -2,11 +2,8 @@ import type { Aircraft } from '@/types/aircraft'
 import type { AircraftSnapshot, FlightDossier, StationLoading } from '@/types/dossier'
 import { isAircraft } from '@/lib/aircraft'
 import { isFlightBranch } from '@/lib/branch'
+import { isRecord } from '@/utils/guards'
 import { DEFAULT_FUEL_INPUTS } from '@/lib/aviation/fuelCalc'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /**
  * Structural guard for untrusted data (stored or imported dossier). Checks the root fields,

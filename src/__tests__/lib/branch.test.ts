@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   addEnrouteSegment, moveSegment, removeSegment, replaceSegment,
+  addAerodrome, cycleAerodromeRole, removeAerodrome,
   completeBranch, createBranch, createSegment, enrouteDistanceNm, isFlightBranch, isSegmentComplete,
 } from '@/lib/branch'
 import type { FlightBranch, FlightSegment } from '@/types/dossier'
@@ -74,6 +75,16 @@ describe('isFlightBranch', () => {
   it('rejects a segment in the old shape (headingMag, distance as a string)', () => {
     expect(isFlightBranch(withSegment({ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: '60', headingMag: 270 })))
       .toBe(false)
+  })
+
+  it('rejects a segment still carrying headingMag, even with a valid wind', () => {
+    const old = { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 60, headingMag: 270, wind: { directionDeg: 250, speedKt: 15 } }
+    expect(isFlightBranch(withSegment(old))).toBe(false)
+  })
+
+  it('rejects an aerodrome carrying identifier next to icao', () => {
+    const branch = { ...fullBranch, aerodromes: [{ id: 'a1', icao: 'LFPN', identifier: 'LFPN', role: 'DEP' }] }
+    expect(isFlightBranch(branch)).toBe(false)
   })
 
   it('rejects wind: null', () => {
@@ -207,5 +218,48 @@ describe('segment editing', () => {
     const r = replaceSegment(makeBranch([e1, e2]), { ...e2, name: 'Neuf' })
     expect(r.segments[1].name).toBe('Neuf')
     expect(r.segments[0]).toBe(e1)
+  })
+})
+
+describe('aerodrome editing', () => {
+  const alternates = (b: FlightBranch) => b.segments.filter(s => s.role === 'ALTERNATE')
+
+  it('stores the normalized ICAO', () => {
+    const b = addAerodrome(createBranch('Aller'), ' lfpn ', 'DEP')
+    expect(b.aerodromes).toHaveLength(1)
+    expect(b.aerodromes[0]).toMatchObject({ icao: 'LFPN', role: 'DEP' })
+    expect(b.aerodromes[0].id).toBeTruthy()
+  })
+
+  it('adding an ALTERNATE aerodrome creates the ALTERNATE segment', () => {
+    const b = addAerodrome(createBranch('Aller'), 'LFPO', 'ALTERNATE')
+    expect(alternates(b)).toHaveLength(1)
+    expect(alternates(b)[0].name).toBe('Déroutement')
+  })
+
+  it('a second ALTERNATE aerodrome does not add another segment', () => {
+    const b = addAerodrome(addAerodrome(createBranch('Aller'), 'LFPO', 'ALTERNATE'), 'LFOB', 'ALTERNATE')
+    expect(alternates(b)).toHaveLength(1)
+  })
+
+  it('removing the last ALTERNATE aerodrome removes the segment', () => {
+    const b1 = addAerodrome(addAerodrome(createBranch('Aller'), 'LFPO', 'ALTERNATE'), 'LFOB', 'ALTERNATE')
+    const b2 = removeAerodrome(b1, b1.aerodromes[0].id)
+    expect(alternates(b2)).toHaveLength(1)
+    const b3 = removeAerodrome(b2, b2.aerodromes[0].id)
+    expect(alternates(b3)).toHaveLength(0)
+  })
+
+  it('cycling the role to ALTERNATE then past it adds then removes the segment', () => {
+    const b0 = addAerodrome(createBranch('Aller'), 'LFPN', 'DEP')
+    const id = b0.aerodromes[0].id
+    const b1 = cycleAerodromeRole(b0, id)   // ARR
+    expect(alternates(b1)).toHaveLength(0)
+    const b2 = cycleAerodromeRole(b1, id)   // ALTERNATE
+    expect(b2.aerodromes[0].role).toBe('ALTERNATE')
+    expect(alternates(b2)).toHaveLength(1)
+    const b3 = cycleAerodromeRole(b2, id)   // OVERFLY
+    expect(b3.aerodromes[0].role).toBe('OVERFLY')
+    expect(alternates(b3)).toHaveLength(0)
   })
 })
