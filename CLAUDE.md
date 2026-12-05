@@ -14,7 +14,6 @@ npm run build             # tsc -b (typecheck) puis build Vite
 npm run lint              # ESLint
 npm run typecheck         # tsc -b
 npm test                  # Vitest en mode watch ; `npx vitest run` pour une passe unique
-npm run build:aerodromes  # régénère resources/aerodromes.json depuis OurAirports
 ```
 
 ## Arborescence (cible)
@@ -29,7 +28,7 @@ src/
 ├── utils/          # helpers génériques (format, logger)
 ├── constants/
 └── __tests__/      # tests, arbre miroir de src/
-resources/          # modèles d'avion (*.json), base d'aérodromes
+resources/          # modèles d'avion (*.json), base d'aérodromes (référence corrigée à la main)
 ```
 
 ## Conventions
