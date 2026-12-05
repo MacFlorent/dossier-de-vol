@@ -1,6 +1,29 @@
 import type { StoredAerodrome } from '../../types'
+import type { Aerodrome } from '@/types/aerodrome'
 import { distanceNm } from '../aviation/coordinates'
 import SEED from '../../../resources/aerodromes.json'
+
+// TODO(refactor): temporaire, supprimé avec l'ancien stockage localStorage (tâche 5).
+// Le modèle ancien exige des nombres : une valeur inconnue y devient 0, comme avant la migration.
+function toStoredAerodrome(a: Aerodrome): StoredAerodrome {
+  return {
+    icao: a.icao,
+    name: a.name,
+    lat: a.position?.latDeg ?? 0,
+    lng: a.position?.lonDeg ?? 0,
+    elevationFt: a.elevationFt ?? 0,
+    runways: a.runways.map(r => ({
+      ident: r.ident,
+      headingMag: r.headingMagDeg,
+      lengthFt: r.lengthFt ?? 0,
+      surface: r.surface,
+      ...(r.todaM !== undefined && { toda: r.todaM }),
+      ...(r.ldaM !== undefined && { lda: r.ldaM }),
+    })),
+    frequencies: a.frequencies,
+    updatedAt: a.updatedAt,
+  }
+}
 
 const KEY = 'dossier-de-vol:aerodromes_v2'
 
@@ -15,7 +38,7 @@ function save(db: StoredAerodrome[]): void {
 
 export function initAerodromeDb(): void {
   if (localStorage.getItem(KEY) !== null) return
-  save(SEED as StoredAerodrome[])
+  save((SEED as Aerodrome[]).map(toStoredAerodrome))
 }
 
 export function getAerodromeDb(): StoredAerodrome[] {

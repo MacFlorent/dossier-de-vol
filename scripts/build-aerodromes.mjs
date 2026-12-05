@@ -86,13 +86,15 @@ function buildRunwayMap(runways) {
     if (!icao) continue
     if (!map.has(icao)) map.set(icao, [])
     const list = map.get(icao)
-    const lengthFt = Number(r.length_ft) || 0
+    // Longueur inconnue (nulle ou absente à la source) : la clé est omise, jamais 0.
+    const lengthFt = Number(r.length_ft) || undefined
     const surface  = classifySurface(r.surface)
-    if (r.le_ident && !isNaN(parseInt(r.le_ident, 10))) {
-      list.push({ ident: r.le_ident, headingMag: headingFromIdent(r.le_ident), lengthFt, surface })
-    }
-    if (r.he_ident && !isNaN(parseInt(r.he_ident, 10))) {
-      list.push({ ident: r.he_ident, headingMag: headingFromIdent(r.he_ident), lengthFt, surface })
+    for (const ident of [r.le_ident, r.he_ident]) {
+      if (!ident || isNaN(parseInt(ident, 10))) continue
+      const runway = { ident, headingMagDeg: headingFromIdent(ident) }
+      if (lengthFt !== undefined) runway.lengthFt = lengthFt
+      runway.surface = surface
+      list.push(runway)
     }
   }
   return map
@@ -147,8 +149,7 @@ async function main() {
     result.push({
       icao,
       name:        a.name,
-      lat:         Number(a.latitude_deg),
-      lng:         Number(a.longitude_deg),
+      position:    { latDeg: Number(a.latitude_deg), lonDeg: Number(a.longitude_deg) },
       elevationFt: Number(a.elevation_ft) || 0,
       runways:     runwayMap.get(a.ident) ?? [],
       frequencies: freqMap.get(a.ident) ?? [],
