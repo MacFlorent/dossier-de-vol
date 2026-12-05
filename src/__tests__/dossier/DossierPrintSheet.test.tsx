@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { DossierPrintSheet } from '../../features/dossier/DossierPrintSheet'
-import type { FlightDossier } from '../../types'
+import type { FlightDossier } from '@/types/dossier'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
 
 function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {

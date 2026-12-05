@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { DossierScreen } from '../../screens/DossierScreen'
-import type { FlightDossier } from '../../types'
+import type { FlightDossier } from '@/types/dossier'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
 import { renderWithRouter } from '../renderWithRouter'
 

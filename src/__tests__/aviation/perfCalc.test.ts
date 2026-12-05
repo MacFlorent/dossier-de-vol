@@ -1,5 +1,5 @@
 import { interpolatePerf, computePerf } from '../../lib/aviation/perfCalc'
-import type { PerfConditions } from '../../types'
+import type { PerfConditions } from '@/types'
 import type { PerformanceTable } from '@/types/aircraft'
 
 const table: PerformanceTable = {

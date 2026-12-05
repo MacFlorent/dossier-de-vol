@@ -1,5 +1,5 @@
 import { saveDossier, getDossier, listDossiers, deleteDossier, duplicateDossier, loadDossierFromFile } from '../../lib/storage'
-import type { FlightDossier } from '../../types'
+import type { FlightDossier } from '@/types/dossier'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
 
 const makeDossier = (overrides: Partial<FlightDossier> = {}): FlightDossier => ({

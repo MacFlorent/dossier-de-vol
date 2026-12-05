@@ -1,8 +1,7 @@
 import { useState, useCallback, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { listDossiers, deleteDossier, duplicateDossier, downloadDossier, loadDossierFromFile, saveDossier } from '../lib/storage'
-import { createNewDossier } from '../lib/dossierTransforms'
-import type { FlightDossier } from '../types'
+import { DossierFactory, type FlightDossier } from '@/types/dossier'
 import type { Aircraft } from '@/types/aircraft'
 import { Button } from '../components/ui/Button'
 import { DeleteIconButton } from '../components/ui/DeleteIconButton'
@@ -29,7 +28,7 @@ export function HomeScreen() {
   }, [navigate])
 
   const startNewDossier = useCallback((aircraft: Aircraft) => {
-    openDossier(createNewDossier(aircraft, new Date()))
+    openDossier(DossierFactory.create(aircraft, new Date()))
   }, [openDossier])
 
   const handleDelete = useCallback((id: string) => {

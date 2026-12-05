@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { applyAircraftChange, createNewDossier } from '../../lib/dossierTransforms'
+import { applyAircraftChange, duplicateDossier, isDossier } from '@/lib/dossier'
 import { DEFAULT_FUEL_INPUTS } from '../../lib/aviation/fuelCalc'
-import type { FlightDossier, FlightSegment } from '../../types'
+import type { FlightDossier, FlightSegment } from '@/types/dossier'
 import type { Aircraft } from '@/types/aircraft'
+import { DossierFactory } from '@/types/dossier'
 import { makeAircraft, makeAircraftSnapshot } from '../fixtures/aircraft'
+import { makeDossier } from '../fixtures/dossier'
 
 const defaultSegment: FlightSegment = {
   id: 's1', role: 'ENROUTE', name: 'Vol',
@@ -114,7 +116,7 @@ describe('applyAircraftChange — reload of the same aircraft', () => {
   })
 })
 
-describe('createNewDossier', () => {
+describe('DossierFactory.create', () => {
   const twoStationAircraft: Aircraft = {
     ...newAircraft,
     wb: {
@@ -128,7 +130,7 @@ describe('createNewDossier', () => {
   const now = new Date('2026-12-02T10:00:00Z')
 
   it('builds a fresh dossier from the aircraft at the given date', () => {
-    const result = createNewDossier(twoStationAircraft, now)
+    const result = DossierFactory.create(twoStationAircraft, now)
     expect(result.date).toBe('2026-12-02')
     expect(result.name).toBe('F-WXYZ · DR42 2026-12-02')
     expect(result.branches).toHaveLength(1)
@@ -145,6 +147,64 @@ describe('createNewDossier', () => {
   })
 
   it('starts with an empty loading when the aircraft has no wb', () => {
-    expect(createNewDossier(makeAircraft({ wb: undefined }), now).loading).toEqual({})
+    expect(DossierFactory.create(makeAircraft({ wb: undefined }), now).loading).toEqual({})
+  })
+})
+
+describe('isDossier', () => {
+  const valid = () => makeDossier() as unknown as Record<string, unknown>
+
+  it('accepts a dossier built by the factory', () => {
+    expect(isDossier(makeDossier())).toBe(true)
+  })
+
+  it('rejects an aircraft in the old format', () => {
+    expect(isDossier({ ...valid(), aircraft: { id: 'x', name: 'F-OLD', snapshotAt: 'now' } })).toBe(false)
+  })
+
+  it('rejects a missing snapshotAt', () => {
+    const aircraft: Record<string, unknown> = { ...makeDossier().aircraft }
+    delete aircraft.snapshotAt
+    expect(isDossier({ ...valid(), aircraft })).toBe(false)
+  })
+
+  it('rejects missing branches', () => {
+    const dossier = valid()
+    delete dossier.branches
+    expect(isDossier(dossier)).toBe(false)
+  })
+
+  it('rejects a branch without segments', () => {
+    const branch: Record<string, unknown> = { ...makeDossier().branches[0] }
+    delete branch.segments
+    expect(isDossier({ ...valid(), branches: [branch] })).toBe(false)
+  })
+
+  it('rejects perfExtraAerodromes containing a number', () => {
+    expect(isDossier({ ...valid(), perfExtraAerodromes: ['LFPG', 3] })).toBe(false)
+  })
+
+  it('rejects null', () => {
+    expect(isDossier(null)).toBe(false)
+  })
+})
+
+describe('duplicateDossier', () => {
+  const now = new Date('2026-12-06T08:00:00Z')
+
+  it('gives a new id, a suffixed name and fresh dates', () => {
+    const original = makeDossier({ name: 'Mon vol' })
+    const copy = duplicateDossier(original, now)
+    expect(copy.id).not.toBe(original.id)
+    expect(copy.name).toBe('Mon vol (copie)')
+    expect(copy.createdAt).toBe(now.toISOString())
+    expect(copy.updatedAt).toBe(now.toISOString())
+  })
+
+  it('leaves the original untouched', () => {
+    const original = makeDossier({ name: 'Mon vol' })
+    const snapshot = structuredClone(original)
+    duplicateDossier(original, now)
+    expect(original).toEqual(snapshot)
   })
 })

@@ -5,7 +5,7 @@ import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 
 import { FuelPanel } from '../../features/fuel/FuelPanel'
-import type { AircraftSnapshot, FlightDossier, FlightBranch, FuelInputs, FlightSegment } from '../../types'
+import type { AircraftSnapshot, FlightDossier, FlightBranch, FuelInputs, FlightSegment } from '@/types/dossier'
 import type { Aircraft } from '@/types/aircraft'
 import { aircraftRepository, aerodromeRepository } from '@/lib/database'
 import { aerodromeKeys } from '@/features/aerodromes/queries'

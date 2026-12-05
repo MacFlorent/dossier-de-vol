@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within, fireEvent } from '@testing-library/react'
 import { WBPanel } from '../../features/wb/WBPanel'
-import type { FlightDossier } from '../../types'
+import type { FlightDossier } from '@/types/dossier'
 import type { AircraftWb } from '@/types/aircraft'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
 

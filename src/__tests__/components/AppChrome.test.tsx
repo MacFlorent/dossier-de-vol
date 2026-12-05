@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { AppChrome } from '../../components/AppChrome'
-import type { FlightDossier } from '../../types'
+import type { FlightDossier } from '@/types/dossier'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
 
 function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {

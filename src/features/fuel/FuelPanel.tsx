@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { FlightDossier, FuelInputs, FuelExtra, FlightBranch, FlightSegment } from '../../types'
+import type { FlightDossier, FuelInputs, FuelExtra, FlightBranch, FlightSegment } from '@/types/dossier'
 import { computeBranchFuel, DEFAULT_FUEL_INPUTS } from '../../lib/aviation/fuelCalc'
 import { totalFuelCapacityL } from '../../lib/aviation/wbCalc'
 import { aircraftLabel, maxEnduranceMin } from '@/lib/aircraft'

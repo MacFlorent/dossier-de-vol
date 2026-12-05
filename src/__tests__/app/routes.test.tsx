@@ -9,7 +9,7 @@ import { saveDossier, getDossier } from '@/lib/storage'
 import { aircraftRepository } from '@/lib/database'
 import { resetDatabase } from '@/__tests__/fixtures/database'
 import { makeAircraft, makeAircraftSnapshot } from '@/__tests__/fixtures/aircraft'
-import type { FlightDossier } from '@/types'
+import type { FlightDossier } from '@/types/dossier'
 
 function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
   return {

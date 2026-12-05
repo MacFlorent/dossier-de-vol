@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import type { FlightDossier, StationLoading, WBResult } from '../../types'
+import type { FlightDossier, StationLoading } from '@/types/dossier'
+import type { WBResult } from '@/types'
 import type { AircraftWb, AircraftWbStation, WbPoint } from '@/types/aircraft'
 import { computeWB } from '../../lib/aviation/wbCalc'
 import { FUEL_DENSITY_KGL } from '../../lib/aviation/constants'

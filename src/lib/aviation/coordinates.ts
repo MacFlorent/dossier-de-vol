@@ -1,4 +1,4 @@
-import type { Wind } from '../../types'
+import type { Wind } from '@/types/dossier'
 
 const R_NM = 3440.065  // rayon terrestre en milles nautiques
 

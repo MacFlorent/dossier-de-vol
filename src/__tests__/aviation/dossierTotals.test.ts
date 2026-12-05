@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { computeDossierTotals } from '../../lib/aviation/dossierTotals'
-import type { FlightDossier, FlightBranch, FlightSegment, FuelInputs } from '../../types'
+import type { FlightDossier, FlightBranch, FlightSegment, FuelInputs } from '@/types/dossier'
 import type { AircraftRegime } from '@/types/aircraft'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
 

@@ -1,5 +1,5 @@
 import { migrateDossier } from '../../lib/storage'
-import type { FlightDossier } from '../../types'
+import type { FlightDossier } from '@/types/dossier'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
 
 // Aircraft snapshot shared by all test fixtures

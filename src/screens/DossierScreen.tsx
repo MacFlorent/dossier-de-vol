@@ -1,11 +1,12 @@
-import type { FlightDossier, DossierTab, FlightBranch, FuelInputs } from '../types'
+import type { FlightDossier, FlightBranch, FuelInputs } from '@/types/dossier'
+import type { DossierTab } from '@/types'
 import { BranchesPanel } from '../features/branches/BranchesPanel'
 import { FuelPanel } from '../features/fuel/FuelPanel'
 import { WBPanel } from '../features/wb/WBPanel'
 import { PerfPanel } from '../features/perf/PerfPanel'
 import { DossierPrintSheet } from '../features/dossier/DossierPrintSheet'
 import { DEFAULT_FUEL_INPUTS } from '../lib/aviation/fuelCalc'
-import { applyAircraftChange } from '../lib/dossierTransforms'
+import { applyAircraftChange } from '@/lib/dossier'
 
 interface DossierScreenProps {
   dossier: FlightDossier

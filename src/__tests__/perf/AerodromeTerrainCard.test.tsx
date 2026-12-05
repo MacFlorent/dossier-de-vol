@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AerodromeTerrainCard } from '../../features/perf/AerodromeTerrainCard'
-import type { TerrainPerfInputs } from '../../types'
+import type { TerrainPerfInputs } from '@/types/dossier'
 import type { Runway } from '@/types/aerodrome'
 
 const runways: Runway[] = [

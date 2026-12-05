@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import type { FlightDossier, DossierTab, Screen } from '../types'
+import type { FlightDossier } from '@/types/dossier'
+import type { DossierTab, Screen } from '@/types'
 import { TabBar } from './ui/Tabs'
 import { Button } from './ui/Button'
 import { ChangeAircraftModal } from './ui/ChangeAircraftModal'

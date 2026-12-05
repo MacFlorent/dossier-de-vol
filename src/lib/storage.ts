@@ -1,4 +1,5 @@
-import type { FlightDossier } from '../types'
+import type { FlightDossier } from '@/types/dossier'
+import { duplicateDossier as duplicateDossierAt } from '@/lib/dossier'
 import { isAircraft } from '@/lib/aircraft'
 
 // ── Dossier (localStorage) ────────────────────────────────────────────────────
@@ -45,8 +46,7 @@ export function deleteDossier(id: string): void {
 }
 
 export function duplicateDossier(dossier: FlightDossier): FlightDossier {
-  const now = new Date().toISOString()
-  return { ...dossier, id: crypto.randomUUID(), name: `${dossier.name} (copie)`, createdAt: now, updatedAt: now }
+  return duplicateDossierAt(dossier, new Date())
 }
 
 // ── Dossier (JSON file) ──────────────────────────────────────────────────────

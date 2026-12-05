@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { PerfResultCard } from '../../features/perf/PerfResultCard'
-import type { AircraftSnapshot, PerfConditions } from '../../types'
+import type { AircraftSnapshot } from '@/types/dossier'
+import type { PerfConditions } from '@/types'
 import type { AircraftPerformance, PerformanceTable } from '@/types/aircraft'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
 

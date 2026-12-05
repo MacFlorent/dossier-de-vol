@@ -1,4 +1,4 @@
-import type { Wind } from '../../types'
+import type { Wind } from '@/types/dossier'
 
 /**
  * Convertit un déplacement pointeur (relatif au centre du cadran) en Wind.

@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
-import type { Wind } from '../../types'
+import type { Wind } from '@/types/dossier'
 import { pointToWind, windToPoint } from '../../lib/aviation/windDial'
 import { Modal } from './Modal'
 

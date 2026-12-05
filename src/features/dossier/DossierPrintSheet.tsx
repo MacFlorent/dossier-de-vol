@@ -1,4 +1,4 @@
-import type { FlightDossier } from '../../types'
+import type { FlightDossier } from '@/types/dossier'
 import { computeWB, totalFuelCapacityL } from '../../lib/aviation/wbCalc'
 import { aircraftLabel } from '@/lib/aircraft'
 import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
