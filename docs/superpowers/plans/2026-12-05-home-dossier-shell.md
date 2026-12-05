@@ -48,13 +48,15 @@ Conventions : `docs/conventions.md`. Features de référence : `src/features/air
    - Ce qui reste dans `types/index.ts` : seulement `WBResult` et `PerfConditions`. Ce sont des résultats de calcul, qui partiront avec leur onglet.
    - `DossierTab` va dans `features/dossier/tabs.ts`. `Screen` est supprimé.
 
-   *Pourquoi :* renommer les champs des onglets maintenant mélangerait deux migrations. Chaque onglet renommera ses champs et ajoutera la migration IndexedDB qui convertit les dossiers déjà enregistrés. Après cette étape, de vrais dossiers existeront : on ne pourra plus les ignorer.
+   *Pourquoi :* renommer les champs des onglets maintenant mélangerait deux migrations. Chaque onglet renommera ses champs en migrant, **sans convertir les dossiers enregistrés** : l'utilisateur ne créera de vrais dossiers qu'une fois la refonte terminée (validé le 2026-12-05). Un dossier dont la forme ne correspond plus est simplement ignoré (décision 2).
 2. **Garde de forme `isDossier` à profondeur limitée.** Elle vérifie :
    - les champs racine ;
    - l'avion (`isAircraft` plus `snapshotAt`) ;
    - que `branches` est un tableau d'objets avec `id`, `label`, et `aerodromes`/`segments` en tableaux ;
    - que `fuelInputs`, `loading` et `perfInputs` sont des objets ;
    - que `perfExtraAerodromes` est un tableau de chaînes.
+
+   Le repository **ignore** un dossier enregistré qui échoue à `isDossier` : `list` l'écarte, `get` renvoie `undefined`, comme l'actuel `getDossier`. Quand un onglet renforce la garde en migrant, les dossiers à l'ancienne forme disparaissent donc d'eux-mêmes, sans code de migration.
 
    Chaque onglet approfondira la vérification de ses sous-objets en migrant.
 3. **Le dossier ouvert vit dans un état local, enregistré à chaque modification.**
@@ -132,6 +134,7 @@ Conventions : `docs/conventions.md`. Features de référence : `src/features/air
   - schéma : `dossiers: { key: string; value: FlightDossier }`. La migration v4 fait `createObjectStore('dossiers', { keyPath: 'id' })`.
   - `class DossierRepository { constructor(database: DdvDatabase); list(): Promise<FlightDossier[]>; get(id: string): Promise<FlightDossier | undefined>; save(d: FlightDossier): Promise<FlightDossier>; delete(id: string): Promise<void> }`
     - `list` est trié par `updatedAt` décroissant ;
+    - `list` écarte et `get` ignore (`undefined`) un dossier enregistré qui échoue à `isDossier` (décision 2) ;
     - `save` ne touche pas à `updatedAt`.
   - `@/lib/database` exporte en plus `dossierRepository` et `DossierRepository`.
   - `@/features/dossier/queries` :
@@ -146,7 +149,8 @@ Conventions : `docs/conventions.md`. Features de référence : `src/features/air
   - Repository :
     - `save` puis `get` donne le même dossier ;
     - `list` est trié par `updatedAt` décroissant (3 dossiers) ;
-    - `delete` le retire.
+    - `delete` le retire ;
+    - un objet à l'ancienne forme écrit directement dans le store (sans `branches`) n'apparaît ni dans `list` ni par `get`.
   - Hooks :
     - `useDossier('inconnu')` → `null` ;
     - après `useSaveDossier`, `useDossierList` contient le dossier, et `useDossier(id)` donne la version enregistrée sans nouvelle lecture en base (espion sur `dossierRepository.get` : un seul appel).
@@ -309,7 +313,7 @@ Conventions : `docs/conventions.md`. Features de référence : `src/features/air
   - Introduction : accueil et coquille du dossier migrés.
   - Section données : le motif « état local + mutation à chaque modification » pour un document édité en continu (décision 3), avec son pourquoi.
   - Tableau des routes : `/` → `features/home/HomeScreen`, `/dossier/:id/:tab` → `features/dossier/DossierRoute`.
-- [ ] **Step 2 : `CLAUDE.md`** (« Refonte en cours ») : l'accueil et la coquille sont migrés, `src/lib/storage.ts` et `src/screens/` n'existent plus. Les onglets restent à migrer : à chaque onglet, renommer ses champs et ajouter la migration IndexedDB qui convertit les dossiers enregistrés (décision 1).
+- [ ] **Step 2 : `CLAUDE.md`** (« Refonte en cours ») : l'accueil et la coquille sont migrés, `src/lib/storage.ts` et `src/screens/` n'existent plus. Les onglets restent à migrer : chaque onglet renomme ses champs et renforce `isDossier` pour ses sous-objets, sans convertir les dossiers enregistrés (décisions 1 et 2).
 - [ ] **Step 3 : Vérification finale** : `npm run lint && npm run typecheck && npx vitest run && npm run build && npm audit --audit-level=high`
 - [ ] **Step 4 : Commit** : `docs: conventions and CLAUDE.md after the home and dossier shell migration`
 - [ ] **Step 5 : Publication, après confirmation de l'utilisateur.**
