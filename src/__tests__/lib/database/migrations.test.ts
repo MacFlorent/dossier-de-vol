@@ -80,3 +80,18 @@ describe('migration v3 (aerodromes)', () => {
     expect(await upgraded.count('aerodromes')).toBe(aerodromes.length)
   })
 })
+
+describe('migration v4 (dossiers)', () => {
+  it('upgrades a v3 database: keeps the aircraft and adds an empty dossiers store', async () => {
+    const name = crypto.randomUUID()
+    const v3 = new DdvDatabase({ name, migrations: MIGRATIONS.slice(0, 3) })
+    opened.push(v3)
+    await (await v3.db).put('aircraft', makeAircraft({ id: 'ac-upgrade' }))
+    await v3.close()
+
+    const upgraded = await create(name).db
+    expect(upgraded.version).toBe(4)
+    expect((await upgraded.get('aircraft', 'ac-upgrade'))?.id).toBe('ac-upgrade')
+    expect(await upgraded.count('dossiers')).toBe(0)
+  })
+})
