@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import type { FlightDossier } from '@/types/dossier'
-import { downloadDossier, getDossier, saveDossier } from '@/lib/storage'
+import { downloadJson } from '@/utils/downloadJson'
+import { useDossier, useSaveDossier } from '@/features/dossier/queries'
+import { dossierFileName, serializeDossier } from '@/features/dossier/dossierFile'
 import { DossierHeader } from '@/features/dossier/DossierHeader'
 import { isDossierTab } from '@/features/dossier/tabs'
 import { DossierScreen } from '@/screens/DossierScreen'
@@ -12,12 +14,25 @@ export function DossierRoute() {
   const { id = '', tab } = useParams()
   const navigate = useNavigate()
 
-  // Loaded once per id; re-synchronised during render when the URL points to another dossier.
-  const [loaded, setLoaded] = useState(() => ({ id, dossier: getDossier(id) }))
-  if (loaded.id !== id) setLoaded({ id, dossier: getDossier(id) })
-  const dossier = loaded.id === id ? loaded.dossier : null
+  const { data: stored, isPending } = useDossier(id)
+  const saveDossier = useSaveDossier()
+  // The dossier being edited lives in local state, saved on every change: a re-read of the
+  // database never overwrites a keystroke. It only counts while the URL points to it.
+  const [edited, setEdited] = useState<FlightDossier | null>(null)
+  const dossier = edited?.id === id ? edited : stored
 
   if (!isDossierTab(tab)) return <Navigate to={`/dossier/${id}/branches`} replace />
+
+  if (isPending && !dossier) {
+    return (
+      <AppFrame>
+        <AppChrome isHome={false} />
+        <main className="flex-1 w-full max-w-7xl mx-auto p-6 text-center">
+          <p className="text-muted text-sm">Chargement…</p>
+        </main>
+      </AppFrame>
+    )
+  }
 
   if (!dossier) {
     return (
@@ -32,8 +47,8 @@ export function DossierRoute() {
   }
 
   const onUpdate = (d: FlightDossier) => {
-    setLoaded({ id, dossier: d })
-    saveDossier(d)
+    setEdited(d)
+    saveDossier.mutate(d)
   }
 
   return (
@@ -47,7 +62,7 @@ export function DossierRoute() {
           // Re-clicking the active tab replaces the entry: one Back leaves the tab.
           onSetTab={(t) => navigate(`/dossier/${id}/${t}`, { replace: t === tab })}
           onUpdate={onUpdate}
-          onDownload={() => downloadDossier(dossier)}
+          onDownload={() => downloadJson(dossierFileName(dossier), serializeDossier(dossier))}
         />
       </div>
       <main className="flex-1 overflow-auto w-full max-w-7xl mx-auto pb-16 md:pb-0">

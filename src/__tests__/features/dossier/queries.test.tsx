@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
-import { useDeleteDossier, useDossier, useDossierList, useSaveDossier } from '@/features/dossier/queries'
+import { useDeleteDossier, useDossier, useDossierList, useImportDossier, useSaveDossier } from '@/features/dossier/queries'
 import { dossierRepository } from '@/lib/database'
 import { createTestQueryClient } from '@/__tests__/renderWithRouter'
 import { resetDatabase } from '@/__tests__/fixtures/database'
@@ -48,5 +48,16 @@ describe('dossier queries', () => {
     await waitFor(() => expect(result.current.list.data).toHaveLength(1))
     await result.current.del.mutateAsync('d1')
     await waitFor(() => expect(result.current.list.data).toEqual([]))
+  })
+
+  it('useImportDossier keeps the id of a new dossier and gives a new id to an existing one', async () => {
+    const dossier = makeDossier({ id: 'd1' })
+    const { result } = renderHook(() => ({ list: useDossierList(), importDossier: useImportDossier() }), { wrapper: wrapper() })
+    expect((await result.current.importDossier.mutateAsync(dossier)).id).toBe('d1')
+    const copy = await result.current.importDossier.mutateAsync({ ...dossier, name: 'Autre' })
+    expect(copy.id).not.toBe('d1')
+    expect(copy.name).toBe('Autre')
+    expect(await dossierRepository.get('d1')).toEqual(dossier)
+    await waitFor(() => expect(result.current.list.data).toHaveLength(2))
   })
 })

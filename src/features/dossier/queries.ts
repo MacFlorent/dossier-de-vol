@@ -35,6 +35,24 @@ export function useSaveDossier() {
   })
 }
 
+/**
+ * Saves a dossier read from a file. Nothing is overwritten: when a dossier with the same id is
+ * stored already, the imported one gets a new id. Resolves to the dossier as saved.
+ */
+export function useImportDossier() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (dossier: FlightDossier) => {
+      const exists = (await dossierRepository.get(dossier.id)) !== undefined
+      return dossierRepository.save(exists ? { ...dossier, id: crypto.randomUUID() } : dossier)
+    },
+    onSuccess: (saved) => {
+      queryClient.setQueryData(dossierKeys.detail(saved.id), saved)
+      return queryClient.invalidateQueries({ queryKey: dossierKeys.all, exact: true })
+    },
+  })
+}
+
 export function useDeleteDossier() {
   const queryClient = useQueryClient()
   return useMutation({

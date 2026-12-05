@@ -1,12 +1,11 @@
-import { describe, it, expect, afterEach, beforeEach } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from '@/app/routes'
 import { createQueryClient } from '@/app/queryClient'
-import { saveDossier, getDossier } from '@/lib/storage'
-import { aircraftRepository } from '@/lib/database'
+import { aircraftRepository, ddvDatabase, dossierRepository } from '@/lib/database'
 import { resetDatabase } from '@/__tests__/fixtures/database'
 import { makeAircraft, makeAircraftSnapshot } from '@/__tests__/fixtures/aircraft'
 import type { FlightDossier } from '@/types/dossier'
@@ -32,6 +31,7 @@ function renderAt(initialEntries: string[]) {
 }
 
 const tabButton = (label: string) => screen.getByRole('button', { name: label })
+const findTabButton = (label: string) => screen.findByRole('button', { name: label })
 
 beforeEach(resetDatabase)
 afterEach(() => localStorage.clear())
@@ -53,46 +53,55 @@ describe('routes', () => {
     expect(screen.getByRole('button', { name: '+ Nouveau dossier' })).toBeInTheDocument()
   })
 
-  it('opens a saved dossier on the tab given in the URL', () => {
-    saveDossier(makeDossier())
+  it('opens a saved dossier on the tab given in the URL', async () => {
+    await dossierRepository.save(makeDossier())
     renderAt(['/dossier/d-1/fuel'])
-    expect(screen.getByTitle('Cliquer pour renommer')).toHaveTextContent('Tour Bretagne')
+    expect(await screen.findByTitle('Cliquer pour renommer')).toHaveTextContent('Tour Bretagne')
     expect(tabButton('Carbu')).toHaveClass('bg-amber')
     expect(tabButton('Vols')).not.toHaveClass('bg-amber')
   })
 
-  it('defaults to the branches tab on /dossier/:id', () => {
-    saveDossier(makeDossier())
+  it('defaults to the branches tab on /dossier/:id', async () => {
+    await dossierRepository.save(makeDossier())
     const router = renderAt(['/dossier/d-1'])
     expect(router.state.location.pathname).toBe('/dossier/d-1/branches')
-    expect(tabButton('Vols')).toHaveClass('bg-amber')
+    expect(await findTabButton('Vols')).toHaveClass('bg-amber')
   })
 
-  it('redirects an unknown tab to branches', () => {
-    saveDossier(makeDossier())
+  it('redirects an unknown tab to branches', async () => {
+    await dossierRepository.save(makeDossier())
     const router = renderAt(['/dossier/d-1/bogus'])
     expect(router.state.location.pathname).toBe('/dossier/d-1/branches')
-    expect(tabButton('Vols')).toHaveClass('bg-amber')
+    expect(await findTabButton('Vols')).toHaveClass('bg-amber')
   })
 
-  it('shows "Dossier introuvable" with a link home for a missing dossier', () => {
+  it('shows "Chargement…" (not "Dossier introuvable") while the dossier loads, then the dossier', async () => {
+    await dossierRepository.save(makeDossier())
+    renderAt(['/dossier/d-1/branches'])
+    expect(screen.getByText('Chargement…')).toBeInTheDocument()
+    expect(screen.queryByText('Dossier introuvable')).not.toBeInTheDocument()
+    expect(await screen.findByTitle('Cliquer pour renommer')).toHaveTextContent('Tour Bretagne')
+  })
+
+  it('shows "Dossier introuvable" with a link home for a missing dossier', async () => {
     renderAt(['/dossier/nexistepas/branches'])
-    expect(screen.getByText('Dossier introuvable')).toBeInTheDocument()
+    expect(await screen.findByText('Dossier introuvable')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: "Retour à l'accueil" })).toHaveAttribute('href', '/')
   })
 
-  it('shows "Dossier introuvable" for a dossier whose aircraft snapshot has the old format', () => {
+  it('shows "Dossier introuvable" for a dossier whose aircraft snapshot has the old format', async () => {
     const old = { ...makeDossier(), aircraft: { id: 'ac-old', name: 'DR400', registration: 'F-GABC', characteristics: { regimes: [] } } }
-    localStorage.setItem('dossier-de-vol:dossier:d-1', JSON.stringify(old))
-    localStorage.setItem('dossier-de-vol:dossiers:index', JSON.stringify(['d-1']))
+    // Written raw: the repository only saves well-formed dossiers.
+    const db = await ddvDatabase.db
+    await db.put('dossiers', old as unknown as FlightDossier)
     renderAt(['/dossier/d-1/branches'])
-    expect(screen.getByText('Dossier introuvable')).toBeInTheDocument()
+    expect(await screen.findByText('Dossier introuvable')).toBeInTheDocument()
   })
 
   it('supports the back button across tab changes and back to home', async () => {
-    saveDossier(makeDossier())
+    await dossierRepository.save(makeDossier())
     const router = renderAt(['/', '/dossier/d-1/branches'])
-    await userEvent.click(tabButton('Carbu'))
+    await userEvent.click(await findTabButton('Carbu'))
     expect(router.state.location.pathname).toBe('/dossier/d-1/fuel')
     expect(tabButton('Carbu')).toHaveClass('bg-amber')
 
@@ -106,9 +115,9 @@ describe('routes', () => {
   })
 
   it('does not add a history entry when the active tab is clicked again', async () => {
-    saveDossier(makeDossier())
+    await dossierRepository.save(makeDossier())
     const router = renderAt(['/', '/dossier/d-1/branches'])
-    await userEvent.click(tabButton('Carbu'))
+    await userEvent.click(await findTabButton('Carbu'))
     await userEvent.click(tabButton('Carbu'))
     expect(router.state.location.pathname).toBe('/dossier/d-1/fuel')
 
@@ -118,13 +127,13 @@ describe('routes', () => {
   })
 
   it('persists a rename made in the header', async () => {
-    saveDossier(makeDossier())
+    await dossierRepository.save(makeDossier())
     renderAt(['/dossier/d-1/branches'])
-    await userEvent.click(screen.getByTitle('Cliquer pour renommer'))
+    await userEvent.click(await screen.findByTitle('Cliquer pour renommer'))
     const input = screen.getByDisplayValue('Tour Bretagne')
     await userEvent.clear(input)
     await userEvent.type(input, 'Nouveau nom{Enter}')
-    expect(getDossier('d-1')?.name).toBe('Nouveau nom')
+    await vi.waitFor(async () => expect((await dossierRepository.get('d-1'))?.name).toBe('Nouveau nom'))
     expect(screen.getByTitle('Cliquer pour renommer')).toHaveTextContent('Nouveau nom')
   })
 
@@ -145,7 +154,7 @@ describe('routes', () => {
   })
 
   it('reloads a dossier snapshot from the fleet after the aircraft was completed', async () => {
-    saveDossier(makeDossier({ aircraft: makeAircraftSnapshot({ id: 'ac-1', wb: undefined }) }))
+    await dossierRepository.save(makeDossier({ aircraft: makeAircraftSnapshot({ id: 'ac-1', wb: undefined }) }))
     renderAt(['/dossier/d-1/wb'])
     // The WB tab and the print sheet both show the message.
     expect((await screen.findAllByText('Données manquantes : masse et centrage.')).length).toBeGreaterThan(0)
@@ -157,6 +166,6 @@ describe('routes', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }))
 
     expect(screen.queryAllByText('Données manquantes : masse et centrage.')).toHaveLength(0)
-    expect(getDossier('d-1')?.aircraft.wb).toBeDefined()
+    await vi.waitFor(async () => expect((await dossierRepository.get('d-1'))?.aircraft.wb).toBeDefined())
   })
 })
