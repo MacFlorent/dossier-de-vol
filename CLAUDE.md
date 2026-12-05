@@ -39,13 +39,11 @@ Design de la refonte : [docs/superpowers/specs/2026-12-01-project-structure-desi
 
 ## Refonte en cours
 
-La structure est en cours de migration, une fonctionnalité à la fois. **Aircraft** (`src/features/aircraft/`, repository IndexedDB, hooks TanStack Query, types dans `src/types/aircraft.ts`) **et Aérodromes** (`src/features/aerodromes/`, `src/types/aerodrome.ts`, store amorcé par la migration v3) **sont migrés** ; Aircraft sert de référence. L'ancien code cohabite avec le nouveau jusqu'à sa migration :
+La structure est en cours de migration, une fonctionnalité à la fois. **Aircraft** (`src/features/aircraft/`, repository IndexedDB, hooks TanStack Query, types dans `src/types/aircraft.ts`), **Aérodromes** (`src/features/aerodromes/`, `src/types/aerodrome.ts`, store amorcé par la migration v3), **l'accueil** (`src/features/home/`) **et la coquille du dossier** (`src/features/dossier/` : route, en-tête, enregistrement à chaque modification, import/export versionné ; store `dossiers` de la migration v4, `src/types/dossier.ts`) **sont migrés** ; Aircraft sert de référence. `src/lib/storage.ts`, `src/lib/dossierTransforms.ts` et `src/screens/` n'existent plus ; `src/types/index.ts` ne contient plus que `WBResult` et `PerfConditions`.
 
-- anciens écrans dans `src/screens/` (accueil, dossier) ;
-- accès au stockage des dossiers via `src/lib/storage.ts` (localStorage) : il ne gère plus que les dossiers ; un dossier dont le snapshot d'avion n'est pas au nouveau format est ignoré ;
-- ancien fichier de types `src/types/index.ts` : il ne contient plus que les types du dossier (`src/lib/icao/` n'existe plus).
+Reste à migrer : les **onglets** du dossier (`features/branches`, `fuel`, `wb`, `perf`, `dossier/DossierPrintSheet.tsx`). Ils ne changent pour l'instant que leurs imports et gardent leurs anciens noms de champs. Chaque onglet, en migrant, renomme ses champs et renforce `isDossier` (`src/lib/dossier.ts`) pour ses sous-objets, **sans convertir les dossiers enregistrés** : un dossier à l'ancienne forme est ignoré par le repository.
 
-Ne pas étendre ces anciens chemins pour du code neuf ; suivre la structure cible. Chaque étape laisse lint, typecheck, tests et build au vert. `src/lib/aviation/` est porté tel quel (seuls des noms de champs changent) : ne pas modifier les calculs par effet de bord.
+Ne pas étendre les anciens chemins pour du code neuf ; suivre la structure cible. Chaque étape laisse lint, typecheck, tests et build au vert. `src/lib/aviation/` est porté tel quel (seuls des noms de champs changent) : ne pas modifier les calculs par effet de bord.
 
 Les commentaires `// eslint-disable-next-line … -- TODO(refactor)` (règles React Compiler des hooks) sont temporaires et à retirer lors de la migration de la fonctionnalité concernée.
 
