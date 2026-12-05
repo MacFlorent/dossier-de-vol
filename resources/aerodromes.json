@@ -1638,13 +1638,13 @@
         "ident": "13",
         "headingMagDeg": 130,
         "lengthFt": 2297,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "31",
         "headingMagDeg": 310,
         "lengthFt": 2297,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -10297,13 +10297,13 @@
         "ident": "17",
         "headingMagDeg": 170,
         "lengthFt": 1968,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "35",
         "headingMagDeg": 350,
         "lengthFt": 1968,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -10368,13 +10368,13 @@
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 3150,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 3150,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -10443,13 +10443,13 @@
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 5036,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 5036,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -10565,13 +10565,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 4560,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 4560,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -10590,13 +10590,13 @@
         "ident": "05",
         "headingMagDeg": 50,
         "lengthFt": 3133,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "23",
         "headingMagDeg": 230,
         "lengthFt": 3133,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -10719,13 +10719,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 3478,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 3478,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -10769,13 +10769,13 @@
         "ident": "08",
         "headingMagDeg": 80,
         "lengthFt": 7218,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26",
         "headingMagDeg": 260,
         "lengthFt": 7218,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "08R",
@@ -10849,13 +10849,13 @@
         "ident": "13",
         "headingMagDeg": 130,
         "lengthFt": 6070,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "31",
         "headingMagDeg": 310,
         "lengthFt": 6070,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -10919,13 +10919,13 @@
         "ident": "11",
         "headingMagDeg": 110,
         "lengthFt": 5604,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "29",
         "headingMagDeg": 290,
         "lengthFt": 5604,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "11L",
@@ -10991,13 +10991,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -11016,13 +11016,13 @@
         "ident": "11",
         "headingMagDeg": 110,
         "lengthFt": 7103,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "29",
         "headingMagDeg": 290,
         "lengthFt": 7103,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11062,13 +11062,13 @@
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 7900,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 7900,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11098,25 +11098,25 @@
         "ident": "05",
         "headingMagDeg": 50,
         "lengthFt": 10171,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "23",
         "headingMagDeg": 230,
         "lengthFt": 10171,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "11",
         "headingMagDeg": 110,
         "lengthFt": 7923,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "29",
         "headingMagDeg": 290,
         "lengthFt": 7923,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11171,13 +11171,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 7234,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 7234,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11263,25 +11263,25 @@
         "ident": "05",
         "headingMagDeg": 50,
         "lengthFt": 7949,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "23",
         "headingMagDeg": 230,
         "lengthFt": 7949,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "08",
         "headingMagDeg": 80,
         "lengthFt": 5951,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26",
         "headingMagDeg": 260,
         "lengthFt": 5951,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11321,13 +11321,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 7398,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 7398,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11362,13 +11362,13 @@
         "ident": "03",
         "headingMagDeg": 30,
         "lengthFt": 7710,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "21",
         "headingMagDeg": 210,
         "lengthFt": 7710,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11420,13 +11420,13 @@
         "ident": "17",
         "headingMagDeg": 170,
         "lengthFt": 6234,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "35",
         "headingMagDeg": 350,
         "lengthFt": 6234,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11451,13 +11451,13 @@
         "ident": "03",
         "headingMagDeg": 30,
         "lengthFt": 8202,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "21",
         "headingMagDeg": 210,
         "lengthFt": 8202,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11497,13 +11497,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 11821,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 11821,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11533,13 +11533,13 @@
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 5774,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 5774,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11569,25 +11569,25 @@
         "ident": "14L",
         "headingMagDeg": 140,
         "lengthFt": 9843,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "32R",
         "headingMagDeg": 320,
         "lengthFt": 9843,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "14R",
         "headingMagDeg": 140,
         "lengthFt": 11483,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "32L",
         "headingMagDeg": 320,
         "lengthFt": 11483,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11642,13 +11642,13 @@
         "ident": "13",
         "headingMagDeg": 130,
         "lengthFt": 8202,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "31",
         "headingMagDeg": 310,
         "lengthFt": 8202,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11688,13 +11688,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 3609,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 3609,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11759,13 +11759,13 @@
         "ident": "02",
         "headingMagDeg": 20,
         "lengthFt": 9843,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "20",
         "headingMagDeg": 200,
         "lengthFt": 9843,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11810,13 +11810,13 @@
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 5938,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 5938,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11846,13 +11846,13 @@
         "ident": "11",
         "headingMagDeg": 110,
         "lengthFt": 5741,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "29",
         "headingMagDeg": 290,
         "lengthFt": 5741,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -11907,13 +11907,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 7382,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 7382,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -12003,13 +12003,13 @@
         "ident": "13",
         "headingMagDeg": 130,
         "lengthFt": 4921,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "31",
         "headingMagDeg": 310,
         "lengthFt": 4921,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -12059,13 +12059,13 @@
         "ident": "05",
         "headingMagDeg": 50,
         "lengthFt": 2215,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "23",
         "headingMagDeg": 230,
         "lengthFt": 2215,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -12115,13 +12115,13 @@
         "ident": "15",
         "headingMagDeg": 150,
         "lengthFt": 3609,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "33",
         "headingMagDeg": 330,
         "lengthFt": 3609,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -12140,13 +12140,13 @@
         "ident": "07L",
         "headingMagDeg": 70,
         "lengthFt": 4416,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25R",
         "headingMagDeg": 250,
         "lengthFt": 4416,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "07R",
@@ -12183,13 +12183,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 5118,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 5118,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -12256,13 +12256,13 @@
         "ident": "14",
         "headingMagDeg": 140,
         "lengthFt": 5988,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "32",
         "headingMagDeg": 320,
         "lengthFt": 5988,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -12292,13 +12292,13 @@
         "ident": "15",
         "headingMagDeg": 150,
         "lengthFt": 3117,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "33",
         "headingMagDeg": 330,
         "lengthFt": 3117,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -12333,13 +12333,13 @@
         "ident": "14",
         "headingMagDeg": 140,
         "lengthFt": 5577,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "32",
         "headingMagDeg": 320,
         "lengthFt": 5577,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -12463,13 +12463,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 3166,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 3166,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -12488,13 +12488,13 @@
         "ident": "13",
         "headingMagDeg": 130,
         "lengthFt": 6693,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "31",
         "headingMagDeg": 310,
         "lengthFt": 6693,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -12580,13 +12580,13 @@
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 4429,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 4429,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "10R",
@@ -12648,13 +12648,13 @@
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 3412,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 3412,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -12698,13 +12698,13 @@
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 4117,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 4117,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -12734,13 +12734,13 @@
         "ident": "08",
         "headingMagDeg": 80,
         "lengthFt": 3412,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26",
         "headingMagDeg": 260,
         "lengthFt": 3412,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -12759,13 +12759,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 3281,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 3281,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -12784,13 +12784,13 @@
         "ident": "13",
         "headingMagDeg": 130,
         "lengthFt": 3215,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "31",
         "headingMagDeg": 310,
         "lengthFt": 3215,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -12933,18 +12933,6 @@
         "headingMagDeg": 360,
         "lengthFt": 6233,
         "surface": "hard"
-      },
-      {
-        "ident": "36",
-        "headingMagDeg": 360,
-        "lengthFt": 6233,
-        "surface": "grass"
-      },
-      {
-        "ident": "18",
-        "headingMagDeg": 180,
-        "lengthFt": 6233,
-        "surface": "grass"
       }
     ],
     "frequencies": [
@@ -12979,13 +12967,13 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 3609,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 3609,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -13004,13 +12992,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -13090,13 +13078,13 @@
         "ident": "11",
         "headingMagDeg": 110,
         "lengthFt": 3937,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "29",
         "headingMagDeg": 290,
         "lengthFt": 3937,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -13115,13 +13103,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 7480,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 7480,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -13355,13 +13343,13 @@
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 2165,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 2165,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -13380,13 +13368,13 @@
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 2723,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 2723,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -13498,13 +13486,13 @@
         "ident": "03L",
         "headingMagDeg": 30,
         "lengthFt": 2067,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "21R",
         "headingMagDeg": 210,
         "lengthFt": 2067,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "03R",
@@ -13535,13 +13523,13 @@
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 3330,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 3330,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -13721,25 +13709,25 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 2297,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 2297,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "04R",
         "headingMagDeg": 40,
         "lengthFt": 1083,
-        "surface": "hard"
+        "surface": "grass"
       },
       {
         "ident": "22L",
         "headingMagDeg": 220,
         "lengthFt": 1083,
-        "surface": "hard"
+        "surface": "grass"
       }
     ],
     "frequencies": [],
@@ -13833,13 +13821,13 @@
         "ident": "02",
         "headingMagDeg": 20,
         "lengthFt": 4921,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "20",
         "headingMagDeg": 200,
         "lengthFt": 4921,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -14025,13 +14013,13 @@
         "ident": "14",
         "headingMagDeg": 140,
         "lengthFt": 4003,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "32",
         "headingMagDeg": 320,
         "lengthFt": 4003,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -14260,13 +14248,13 @@
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 3937,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 3937,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -14383,13 +14371,13 @@
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 8038,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 8038,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -14643,13 +14631,13 @@
         "ident": "06L",
         "headingMagDeg": 60,
         "lengthFt": 3117,
-        "surface": "hard"
+        "surface": "grass"
       },
       {
         "ident": "24R",
         "headingMagDeg": 240,
         "lengthFt": 3117,
-        "surface": "hard"
+        "surface": "grass"
       }
     ],
     "frequencies": [
@@ -14674,13 +14662,13 @@
         "ident": "01",
         "headingMagDeg": 10,
         "lengthFt": 5282,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "19",
         "headingMagDeg": 190,
         "lengthFt": 5282,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -14715,13 +14703,13 @@
         "ident": "02",
         "headingMagDeg": 20,
         "lengthFt": 3281,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "20",
         "headingMagDeg": 200,
         "lengthFt": 3281,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "02R",
@@ -14937,13 +14925,13 @@
         "ident": "05",
         "headingMagDeg": 50,
         "lengthFt": 7318,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "23",
         "headingMagDeg": 230,
         "lengthFt": 7318,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -14973,13 +14961,13 @@
         "ident": "08",
         "headingMagDeg": 80,
         "lengthFt": 3458,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26",
         "headingMagDeg": 260,
         "lengthFt": 3458,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "08R",
@@ -15301,13 +15289,13 @@
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 3675,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 3675,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -15630,13 +15618,13 @@
         "ident": "15",
         "headingMagDeg": 150,
         "lengthFt": 1798,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "33",
         "headingMagDeg": 330,
         "lengthFt": 1798,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -15734,13 +15722,13 @@
         "ident": "15R",
         "headingMagDeg": 150,
         "lengthFt": 3084,
-        "surface": "hard"
+        "surface": "grass"
       },
       {
         "ident": "33L",
         "headingMagDeg": 330,
         "lengthFt": 3084,
-        "surface": "hard"
+        "surface": "grass"
       }
     ],
     "frequencies": [
@@ -15765,13 +15753,13 @@
         "ident": "01",
         "headingMagDeg": 10,
         "lengthFt": 4298,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "19",
         "headingMagDeg": 190,
         "lengthFt": 4298,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -15827,13 +15815,13 @@
         "ident": "18",
         "headingMagDeg": 180,
         "lengthFt": 3737,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "36",
         "headingMagDeg": 360,
         "lengthFt": 3737,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "18R",
@@ -15901,13 +15889,13 @@
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 1470,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 1470,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -15926,13 +15914,13 @@
         "ident": "18",
         "headingMagDeg": 180,
         "lengthFt": 3412,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "36",
         "headingMagDeg": 360,
         "lengthFt": 3412,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "18L",
@@ -16012,13 +16000,13 @@
         "ident": "08",
         "headingMagDeg": 80,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26",
         "headingMagDeg": 260,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "08L",
@@ -16117,13 +16105,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -16260,13 +16248,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 1542,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 1542,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -16396,13 +16384,13 @@
         "ident": "01",
         "headingMagDeg": 10,
         "lengthFt": 4921,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "19",
         "headingMagDeg": 190,
         "lengthFt": 4921,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -16421,13 +16409,13 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -16570,13 +16558,13 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 8202,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 8202,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -16616,13 +16604,13 @@
         "ident": "08",
         "headingMagDeg": 80,
         "lengthFt": 5906,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26",
         "headingMagDeg": 260,
         "lengthFt": 5906,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "08L",
@@ -16727,13 +16715,13 @@
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 4960,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 4960,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "06R",
@@ -16801,13 +16789,13 @@
         "ident": "05",
         "headingMagDeg": 50,
         "lengthFt": 2625,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "23",
         "headingMagDeg": 230,
         "lengthFt": 2625,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -16826,13 +16814,13 @@
         "ident": "16",
         "headingMagDeg": 160,
         "lengthFt": 8266,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "34",
         "headingMagDeg": 340,
         "lengthFt": 8266,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -16882,13 +16870,13 @@
         "ident": "18",
         "headingMagDeg": 180,
         "lengthFt": 7579,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "36",
         "headingMagDeg": 360,
         "lengthFt": 7579,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -17038,13 +17026,13 @@
         "ident": "02",
         "headingMagDeg": 20,
         "lengthFt": 7897,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "20",
         "headingMagDeg": 200,
         "lengthFt": 7897,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -17126,13 +17114,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 4593,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 4593,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -17182,13 +17170,13 @@
         "ident": "18",
         "headingMagDeg": 180,
         "lengthFt": 8619,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "36",
         "headingMagDeg": 360,
         "lengthFt": 8619,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -17223,13 +17211,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 3084,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 3084,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -17248,13 +17236,13 @@
         "ident": "15",
         "headingMagDeg": 150,
         "lengthFt": 1332,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "33",
         "headingMagDeg": 330,
         "lengthFt": 1332,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -17298,13 +17286,13 @@
         "ident": "18",
         "headingMagDeg": 180,
         "lengthFt": 5413,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "36",
         "headingMagDeg": 360,
         "lengthFt": 5413,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -17329,13 +17317,13 @@
         "ident": "18",
         "headingMagDeg": 180,
         "lengthFt": 6628,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "36",
         "headingMagDeg": 360,
         "lengthFt": 6628,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -17382,13 +17370,13 @@
         "ident": "08",
         "headingMagDeg": 80,
         "lengthFt": 9885,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26",
         "headingMagDeg": 260,
         "lengthFt": 9885,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "08L",
@@ -17450,13 +17438,13 @@
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 5085,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 5085,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -17481,13 +17469,13 @@
         "ident": "14",
         "headingMagDeg": 140,
         "lengthFt": 3281,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "32",
         "headingMagDeg": 320,
         "lengthFt": 3281,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -17547,13 +17535,13 @@
         "ident": "17",
         "headingMagDeg": 170,
         "lengthFt": 4725,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "35",
         "headingMagDeg": 350,
         "lengthFt": 4725,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -17578,13 +17566,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -17639,25 +17627,25 @@
         "ident": "17L",
         "headingMagDeg": 170,
         "lengthFt": 8760,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "35R",
         "headingMagDeg": 350,
         "lengthFt": 8760,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "17R",
         "headingMagDeg": 170,
         "lengthFt": 13124,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "35L",
         "headingMagDeg": 350,
         "lengthFt": 13124,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -17702,13 +17690,13 @@
         "ident": "17",
         "headingMagDeg": 170,
         "lengthFt": 4036,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "35",
         "headingMagDeg": 350,
         "lengthFt": 4036,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -17738,25 +17726,25 @@
         "ident": "15L",
         "headingMagDeg": 150,
         "lengthFt": 6660,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "33R",
         "headingMagDeg": 330,
         "lengthFt": 6660,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "15R",
         "headingMagDeg": 150,
         "lengthFt": 4921,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "33L",
         "headingMagDeg": 330,
         "lengthFt": 4921,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -17837,13 +17825,13 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 5348,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 5348,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "04R",
@@ -17890,13 +17878,13 @@
         "ident": "02",
         "headingMagDeg": 20,
         "lengthFt": 3937,
-        "surface": "hard"
+        "surface": "grass"
       },
       {
         "ident": "20",
         "headingMagDeg": 200,
         "lengthFt": 3937,
-        "surface": "hard"
+        "surface": "grass"
       }
     ],
     "frequencies": [
@@ -17921,25 +17909,25 @@
         "ident": "01L",
         "headingMagDeg": 10,
         "lengthFt": 2953,
-        "surface": "hard"
+        "surface": "grass"
       },
       {
         "ident": "19R",
         "headingMagDeg": 190,
         "lengthFt": 2953,
-        "surface": "hard"
+        "surface": "grass"
       },
       {
         "ident": "01R",
         "headingMagDeg": 10,
         "lengthFt": 2953,
-        "surface": "hard"
+        "surface": "grass"
       },
       {
         "ident": "19L",
         "headingMagDeg": 190,
         "lengthFt": 2953,
-        "surface": "hard"
+        "surface": "grass"
       }
     ],
     "frequencies": [],
@@ -17958,13 +17946,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 10007,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 10007,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18004,13 +17992,13 @@
         "ident": "11",
         "headingMagDeg": 110,
         "lengthFt": 3281,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "29",
         "headingMagDeg": 290,
         "lengthFt": 3281,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -18029,13 +18017,13 @@
         "ident": "01",
         "headingMagDeg": 10,
         "lengthFt": 6890,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "19",
         "headingMagDeg": 190,
         "lengthFt": 6890,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "01L",
@@ -18084,13 +18072,13 @@
         "ident": "01",
         "headingMagDeg": 10,
         "lengthFt": 7218,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "19",
         "headingMagDeg": 190,
         "lengthFt": 7218,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18115,13 +18103,13 @@
         "ident": "15",
         "headingMagDeg": 150,
         "lengthFt": 5577,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "33",
         "headingMagDeg": 330,
         "lengthFt": 5577,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18146,13 +18134,13 @@
         "ident": "03",
         "headingMagDeg": 30,
         "lengthFt": 11483,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "21",
         "headingMagDeg": 210,
         "lengthFt": 11483,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18187,13 +18175,13 @@
         "ident": "16",
         "headingMagDeg": 160,
         "lengthFt": 5971,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "34",
         "headingMagDeg": 340,
         "lengthFt": 5971,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18233,13 +18221,13 @@
         "ident": "15",
         "headingMagDeg": 150,
         "lengthFt": 3084,
-        "surface": "hard"
+        "surface": "grass"
       },
       {
         "ident": "33",
         "headingMagDeg": 330,
         "lengthFt": 3084,
-        "surface": "hard"
+        "surface": "grass"
       }
     ],
     "frequencies": [
@@ -18264,13 +18252,13 @@
         "ident": "14",
         "headingMagDeg": 140,
         "lengthFt": 4934,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "32",
         "headingMagDeg": 320,
         "lengthFt": 4934,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18305,25 +18293,25 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 2625,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 2625,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "13",
         "headingMagDeg": 130,
         "lengthFt": 4593,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "31",
         "headingMagDeg": 310,
         "lengthFt": 4593,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18363,25 +18351,25 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 2493,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 2493,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "17",
         "headingMagDeg": 170,
         "lengthFt": 5052,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "35",
         "headingMagDeg": 350,
         "lengthFt": 5052,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "17L",
@@ -18514,13 +18502,13 @@
         "ident": "17",
         "headingMagDeg": 170,
         "lengthFt": 7546,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "35",
         "headingMagDeg": 350,
         "lengthFt": 7546,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18555,13 +18543,13 @@
         "ident": "15",
         "headingMagDeg": 150,
         "lengthFt": 12303,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "33",
         "headingMagDeg": 330,
         "lengthFt": 12303,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18611,13 +18599,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 6726,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 6726,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18652,25 +18640,25 @@
         "ident": "13L",
         "headingMagDeg": 130,
         "lengthFt": 11483,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "31R",
         "headingMagDeg": 310,
         "lengthFt": 11483,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "13R",
         "headingMagDeg": 130,
         "lengthFt": 7776,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "31L",
         "headingMagDeg": 310,
         "lengthFt": 7776,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18720,25 +18708,25 @@
         "ident": "04L",
         "headingMagDeg": 40,
         "lengthFt": 8622,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22R",
         "headingMagDeg": 220,
         "lengthFt": 8622,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "04R",
         "headingMagDeg": 40,
         "lengthFt": 9721,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22L",
         "headingMagDeg": 220,
         "lengthFt": 9721,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18788,13 +18776,13 @@
         "ident": "15",
         "headingMagDeg": 150,
         "lengthFt": 7909,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "33",
         "headingMagDeg": 330,
         "lengthFt": 7909,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18824,25 +18812,25 @@
         "ident": "13",
         "headingMagDeg": 130,
         "lengthFt": 3560,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "31",
         "headingMagDeg": 310,
         "lengthFt": 3560,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "15",
         "headingMagDeg": 150,
         "lengthFt": 8202,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "33",
         "headingMagDeg": 330,
         "lengthFt": 8202,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18877,13 +18865,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 5069,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 5069,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18933,13 +18921,13 @@
         "ident": "01",
         "headingMagDeg": 10,
         "lengthFt": 4576,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "19",
         "headingMagDeg": 190,
         "lengthFt": 4576,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -18969,25 +18957,25 @@
         "ident": "12L",
         "headingMagDeg": 120,
         "lengthFt": 8530,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30R",
         "headingMagDeg": 300,
         "lengthFt": 8530,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "12R",
         "headingMagDeg": 120,
         "lengthFt": 3609,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30L",
         "headingMagDeg": 300,
         "lengthFt": 3609,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -19032,13 +19020,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 5971,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 5971,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -19073,13 +19061,13 @@
         "ident": "17",
         "headingMagDeg": 170,
         "lengthFt": 6168,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "35",
         "headingMagDeg": 350,
         "lengthFt": 6168,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -19167,13 +19155,13 @@
         "ident": "16",
         "headingMagDeg": 160,
         "lengthFt": 6565,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "34",
         "headingMagDeg": 340,
         "lengthFt": 6565,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "17L",
@@ -19228,13 +19216,13 @@
         "ident": "08",
         "headingMagDeg": 80,
         "lengthFt": 3281,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26",
         "headingMagDeg": 260,
         "lengthFt": 3281,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -19296,13 +19284,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -19463,13 +19451,13 @@
         "ident": "13",
         "headingMagDeg": 130,
         "lengthFt": 3937,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "31",
         "headingMagDeg": 310,
         "lengthFt": 3937,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -19803,13 +19791,13 @@
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 11493,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 11493,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -19844,25 +19832,25 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 3625,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 3625,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 7972,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 7972,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "13R",
@@ -19907,13 +19895,13 @@
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 7552,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 7552,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -19958,13 +19946,13 @@
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 4757,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 4757,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -19989,13 +19977,13 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 9826,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 9826,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -20085,13 +20073,13 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 7546,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 7546,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -20126,13 +20114,13 @@
         "ident": "02",
         "headingMagDeg": 20,
         "lengthFt": 4101,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "20",
         "headingMagDeg": 200,
         "lengthFt": 4101,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "02L",
@@ -20181,13 +20169,13 @@
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 7887,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 7887,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -20222,13 +20210,13 @@
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 12664,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 12664,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -20351,13 +20339,13 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 5577,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 5577,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "05",
@@ -20416,13 +20404,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 4101,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 4101,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -20503,13 +20491,13 @@
         "ident": "02",
         "headingMagDeg": 20,
         "lengthFt": 7887,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "20",
         "headingMagDeg": 200,
         "lengthFt": 7887,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -20602,13 +20590,13 @@
         "ident": "14",
         "headingMagDeg": 140,
         "lengthFt": 5453,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "32",
         "headingMagDeg": 320,
         "lengthFt": 5453,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -20735,13 +20723,13 @@
         "ident": "05",
         "headingMagDeg": 50,
         "lengthFt": 5250,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "23",
         "headingMagDeg": 230,
         "lengthFt": 5250,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -20766,13 +20754,13 @@
         "ident": "05",
         "headingMagDeg": 50,
         "lengthFt": 3199,
-        "surface": "hard"
+        "surface": "grass"
       },
       {
         "ident": "23",
         "headingMagDeg": 230,
         "lengthFt": 3199,
-        "surface": "hard"
+        "surface": "grass"
       },
       {
         "ident": "10L",
@@ -20821,37 +20809,37 @@
         "ident": "03",
         "headingMagDeg": 30,
         "lengthFt": 7858,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "21",
         "headingMagDeg": 210,
         "lengthFt": 7858,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 9843,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 9843,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 6060,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 6060,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -20906,13 +20894,13 @@
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 7871,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 7871,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -21092,49 +21080,49 @@
         "ident": "08L",
         "headingMagDeg": 80,
         "lengthFt": 13829,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26R",
         "headingMagDeg": 260,
         "lengthFt": 13829,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "08R",
         "headingMagDeg": 80,
         "lengthFt": 8858,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26L",
         "headingMagDeg": 260,
         "lengthFt": 8858,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "09L",
         "headingMagDeg": 90,
         "lengthFt": 8858,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27R",
         "headingMagDeg": 270,
         "lengthFt": 8858,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "09R",
         "headingMagDeg": 90,
         "lengthFt": 13780,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27L",
         "headingMagDeg": 270,
         "lengthFt": 13780,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -21236,13 +21224,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 4593,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 4593,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "09C",
@@ -21350,25 +21338,25 @@
         "ident": "01",
         "headingMagDeg": 10,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "19",
         "headingMagDeg": 190,
         "lengthFt": 4265,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 6480,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 6480,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -21403,25 +21391,25 @@
         "ident": "07L",
         "headingMagDeg": 70,
         "lengthFt": 3609,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25R",
         "headingMagDeg": 250,
         "lengthFt": 3609,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "07R",
         "headingMagDeg": 70,
         "lengthFt": 3445,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25L",
         "headingMagDeg": 250,
         "lengthFt": 3445,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -21456,37 +21444,37 @@
         "ident": "02",
         "headingMagDeg": 20,
         "lengthFt": 7874,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "20",
         "headingMagDeg": 200,
         "lengthFt": 7874,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 11975,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 11975,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 10892,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 10892,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -21622,25 +21610,25 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 5541,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 5541,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 5079,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 5079,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -21700,13 +21688,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 5948,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 5948,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -21846,13 +21834,13 @@
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 3773,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 3773,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -21894,13 +21882,13 @@
         "ident": "17",
         "headingMagDeg": 170,
         "lengthFt": 5413,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "35",
         "headingMagDeg": 350,
         "lengthFt": 5413,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "17R",
@@ -21942,13 +21930,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 3410,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 3410,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "09R",
@@ -22002,13 +21990,13 @@
         "ident": "01",
         "headingMagDeg": 10,
         "lengthFt": 7874,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "19",
         "headingMagDeg": 190,
         "lengthFt": 7874,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "02",
@@ -22053,13 +22041,13 @@
         "ident": "18",
         "headingMagDeg": 180,
         "lengthFt": 3350,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "36",
         "headingMagDeg": 360,
         "lengthFt": 3350,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "18L",
@@ -22090,13 +22078,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 5348,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 5348,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -22265,13 +22253,13 @@
         "ident": "05",
         "headingMagDeg": 50,
         "lengthFt": 4593,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "23",
         "headingMagDeg": 230,
         "lengthFt": 4593,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -22400,13 +22388,13 @@
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 7205,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 7205,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -22446,25 +22434,25 @@
         "ident": "01",
         "headingMagDeg": 10,
         "lengthFt": 5184,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "19",
         "headingMagDeg": 190,
         "lengthFt": 5184,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "08",
         "headingMagDeg": 80,
         "lengthFt": 9268,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26",
         "headingMagDeg": 260,
         "lengthFt": 9268,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -22534,13 +22522,13 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 6037,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 6037,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -22605,13 +22593,13 @@
         "ident": "11",
         "headingMagDeg": 110,
         "lengthFt": 4921,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "29",
         "headingMagDeg": 290,
         "lengthFt": 4921,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -22636,13 +22624,13 @@
         "ident": "08",
         "headingMagDeg": 80,
         "lengthFt": 4731,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26",
         "headingMagDeg": 260,
         "lengthFt": 4731,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -22729,25 +22717,25 @@
         "ident": "07L",
         "headingMagDeg": 70,
         "lengthFt": 2297,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25R",
         "headingMagDeg": 250,
         "lengthFt": 2297,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "07R",
         "headingMagDeg": 70,
         "lengthFt": 10171,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25L",
         "headingMagDeg": 250,
         "lengthFt": 10171,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -22787,13 +22775,13 @@
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 8005,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 8005,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -22823,25 +22811,25 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 4708,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 4708,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "17",
         "headingMagDeg": 170,
         "lengthFt": 7218,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "35",
         "headingMagDeg": 350,
         "lengthFt": 7218,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -22871,13 +22859,13 @@
         "ident": "11",
         "headingMagDeg": 110,
         "lengthFt": 3117,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "29",
         "headingMagDeg": 290,
         "lengthFt": 3117,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -22902,13 +22890,13 @@
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 3150,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 3150,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [],
@@ -22927,13 +22915,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 8366,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 8366,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -22973,25 +22961,25 @@
         "ident": "02",
         "headingMagDeg": 20,
         "lengthFt": 5479,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "20",
         "headingMagDeg": 200,
         "lengthFt": 5479,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 7884,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 7884,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -23036,13 +23024,13 @@
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 5085,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 5085,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -23072,13 +23060,13 @@
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 8858,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 8858,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -23113,13 +23101,13 @@
         "ident": "12",
         "headingMagDeg": 120,
         "lengthFt": 6233,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "30",
         "headingMagDeg": 300,
         "lengthFt": 6233,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "12L",
@@ -23176,13 +23164,13 @@
         "ident": "05",
         "headingMagDeg": 50,
         "lengthFt": 3635,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "23",
         "headingMagDeg": 230,
         "lengthFt": 3635,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "06",
@@ -23244,13 +23232,13 @@
         "ident": "02",
         "headingMagDeg": 20,
         "lengthFt": 4658,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "20",
         "headingMagDeg": 200,
         "lengthFt": 4658,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "02R",
@@ -23287,25 +23275,25 @@
         "ident": "10",
         "headingMagDeg": 100,
         "lengthFt": 6890,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "28",
         "headingMagDeg": 280,
         "lengthFt": 6890,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "14",
         "headingMagDeg": 140,
         "lengthFt": 2788,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "32",
         "headingMagDeg": 320,
         "lengthFt": 2788,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -23350,13 +23338,13 @@
         "ident": "11",
         "headingMagDeg": 110,
         "lengthFt": 5577,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "29",
         "headingMagDeg": 290,
         "lengthFt": 5577,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -23406,13 +23394,13 @@
         "ident": "09",
         "headingMagDeg": 90,
         "lengthFt": 7054,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "27",
         "headingMagDeg": 270,
         "lengthFt": 7054,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -23442,13 +23430,13 @@
         "ident": "03",
         "headingMagDeg": 30,
         "lengthFt": 9514,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "21",
         "headingMagDeg": 210,
         "lengthFt": 9514,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -23498,13 +23486,13 @@
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 7218,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 7218,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -23529,13 +23517,13 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 5305,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 5305,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "09",
@@ -23589,13 +23577,13 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 5020,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 5020,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "08",
@@ -23644,13 +23632,13 @@
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 7874,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 7874,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -23705,25 +23693,25 @@
         "ident": "07",
         "headingMagDeg": 70,
         "lengthFt": 5626,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "25",
         "headingMagDeg": 250,
         "lengthFt": 5626,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "15",
         "headingMagDeg": 150,
         "lengthFt": 12795,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "33",
         "headingMagDeg": 330,
         "lengthFt": 12795,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -23773,25 +23761,25 @@
         "ident": "01",
         "headingMagDeg": 10,
         "lengthFt": 3937,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "19",
         "headingMagDeg": 190,
         "lengthFt": 3937,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "17",
         "headingMagDeg": 170,
         "lengthFt": 7874,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "35",
         "headingMagDeg": 350,
         "lengthFt": 7874,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -23856,13 +23844,13 @@
         "ident": "08",
         "headingMagDeg": 80,
         "lengthFt": 8858,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26",
         "headingMagDeg": 260,
         "lengthFt": 8858,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -23892,13 +23880,13 @@
         "ident": "03",
         "headingMagDeg": 30,
         "lengthFt": 3264,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "21",
         "headingMagDeg": 210,
         "lengthFt": 3264,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "03L",
@@ -23935,13 +23923,13 @@
         "ident": "11",
         "headingMagDeg": 110,
         "lengthFt": 7913,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "29",
         "headingMagDeg": 290,
         "lengthFt": 7913,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -24101,13 +24089,13 @@
         "ident": "08",
         "headingMagDeg": 80,
         "lengthFt": 5578,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26",
         "headingMagDeg": 260,
         "lengthFt": 5578,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -24137,13 +24125,13 @@
         "ident": "03",
         "headingMagDeg": 30,
         "lengthFt": 5249,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "21",
         "headingMagDeg": 210,
         "lengthFt": 5249,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -24173,13 +24161,13 @@
         "ident": "02",
         "headingMagDeg": 20,
         "lengthFt": 7878,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "20",
         "headingMagDeg": 200,
         "lengthFt": 7878,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -24214,13 +24202,13 @@
         "ident": "02",
         "headingMagDeg": 20,
         "lengthFt": 3281,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "20",
         "headingMagDeg": 200,
         "lengthFt": 3281,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -24257,13 +24245,13 @@
         "ident": "05",
         "headingMagDeg": 50,
         "lengthFt": 7874,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "23",
         "headingMagDeg": 230,
         "lengthFt": 7874,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -24428,25 +24416,25 @@
         "ident": "04",
         "headingMagDeg": 40,
         "lengthFt": 7596,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "22",
         "headingMagDeg": 220,
         "lengthFt": 7596,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "11",
         "headingMagDeg": 110,
         "lengthFt": 7982,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "29",
         "headingMagDeg": 290,
         "lengthFt": 7982,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -24493,13 +24481,13 @@
         "ident": "11",
         "headingMagDeg": 110,
         "lengthFt": 6471,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "29",
         "headingMagDeg": 290,
         "lengthFt": 6471,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -24524,25 +24512,25 @@
         "ident": "05",
         "headingMagDeg": 50,
         "lengthFt": 6955,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "23",
         "headingMagDeg": 230,
         "lengthFt": 6955,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "13",
         "headingMagDeg": 130,
         "lengthFt": 6240,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "31",
         "headingMagDeg": 310,
         "lengthFt": 6240,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -24648,13 +24636,13 @@
         "ident": "18",
         "headingMagDeg": 180,
         "lengthFt": 8005,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "36",
         "headingMagDeg": 360,
         "lengthFt": 8005,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -24694,13 +24682,13 @@
         "ident": "06",
         "headingMagDeg": 60,
         "lengthFt": 3514,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "24",
         "headingMagDeg": 240,
         "lengthFt": 3514,
-        "surface": "grass"
+        "surface": "hard"
       }
     ],
     "frequencies": [
@@ -24725,13 +24713,13 @@
         "ident": "01",
         "headingMagDeg": 10,
         "lengthFt": 6562,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "19",
         "headingMagDeg": 190,
         "lengthFt": 6562,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "02",
@@ -24883,13 +24871,13 @@
         "ident": "08L",
         "headingMagDeg": 80,
         "lengthFt": 2953,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "26R",
         "headingMagDeg": 260,
         "lengthFt": 2953,
-        "surface": "grass"
+        "surface": "hard"
       },
       {
         "ident": "08R",

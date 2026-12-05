@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { DdvDatabase } from '@/lib/database/database'
 import { MIGRATIONS } from '@/lib/database/migrations'
-import { isAerodrome } from '@/lib/aerodrome'
+import { isAerodrome, normalizeIcao } from '@/lib/aerodrome'
 import { makeAircraft } from '../../fixtures/aircraft'
 import aerodromes from '../../../../resources/aerodromes.json'
 
@@ -17,27 +17,40 @@ afterEach(async () => {
   await Promise.all(opened.splice(0).map((d) => d.close()))
 })
 
+// La base est corrigée à la main : on vérifie des règles d'intégrité, pas des comptes figés.
 describe('resources/aerodromes.json', () => {
-  it('holds only valid aerodromes, with the expected counts', () => {
+  it('holds only valid aerodromes', () => {
     expect(aerodromes.every(isAerodrome)).toBe(true)
-    const runways = aerodromes.flatMap((a) => a.runways)
-    expect(aerodromes).toHaveLength(1190)
-    expect(runways).toHaveLength(1250)
-    expect(runways.filter((r) => !('lengthFt' in r))).toHaveLength(22)
-    expect(aerodromes.filter((a) => a.elevationFt === 0)).toHaveLength(0)
+  })
+
+  it('uses each normalized ICAO code once', () => {
+    const codes = aerodromes.map((a) => a.icao)
+    expect(codes.every((c) => c === normalizeIcao(c))).toBe(true)
+    expect(new Set(codes).size).toBe(codes.length)
+  })
+
+  it('never stores an unknown value as 0', () => {
+    expect(aerodromes.filter((a) => a.elevationFt === 0).map((a) => a.icao)).toEqual([])
+    const zeroLength = aerodromes.filter((a) => a.runways.some((r) => r.lengthFt === 0))
+    expect(zeroLength.map((a) => a.icao)).toEqual([])
+  })
+
+  it('lists each runway ident once per aerodrome', () => {
+    const duplicated = aerodromes.filter((a) => new Set(a.runways.map((r) => r.ident)).size !== a.runways.length)
+    expect(duplicated.map((a) => a.icao)).toEqual([])
   })
 })
 
 describe('migration v3 (aerodromes)', () => {
   it('seeds the aerodrome base on a new database', async () => {
     const db = await create(crypto.randomUUID()).db
-    expect(await db.count('aerodromes')).toBe(1190)
+    expect(await db.count('aerodromes')).toBe(aerodromes.length)
     const lfpn = await db.get('aerodromes', 'LFPN')
     expect(lfpn?.name).toBe('Toussus-le-Noble Airport')
     expect(lfpn?.position).toEqual({ latDeg: 48.7519, lonDeg: 2.10619 })
     expect(lfpn?.elevationFt).toBe(538)
     expect(lfpn?.runways).toHaveLength(4)
-    expect(lfpn?.runways[0]).toMatchObject({ ident: '07L', headingMagDeg: 70, lengthFt: 3609 })
+    expect(lfpn?.runways[0]).toMatchObject({ ident: '07L', headingMagDeg: 70, lengthFt: 3609, surface: 'hard' })
   })
 
   it('does not seed again when the database is reopened', async () => {
@@ -64,6 +77,6 @@ describe('migration v3 (aerodromes)', () => {
 
     const upgraded = await create(name).db
     expect((await upgraded.get('aircraft', 'ac-upgrade'))?.id).toBe('ac-upgrade')
-    expect(await upgraded.count('aerodromes')).toBe(1190)
+    expect(await upgraded.count('aerodromes')).toBe(aerodromes.length)
   })
 })
