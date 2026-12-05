@@ -1,22 +1,19 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type { ReactElement } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { QueryClientProvider } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import type { AircraftSnapshot, FlightDossier, FlightBranch, FlightAerodrome, FlightSegment } from '../../types'
 import type { Aircraft } from '@/types/aircraft'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
+import { aerodromeRepository } from '@/lib/database'
+import { resetDatabase } from '../fixtures/database'
+import { makeAerodrome as makeDbAerodrome } from '../fixtures/aerodrome'
+import { createTestQueryClient } from '../renderWithRouter'
 
-const mockDb = [
-  { icao: 'LFPN', name: 'Toussus', lat: 48.75, lng: 2.11, elevationFt: 538, runways: [
-    { ident: '07', headingMag: 70, lengthFt: 3000, surface: 'hard' as const, toda: 900, lda: 850 },
-  ], updatedAt: '' },
-  { icao: 'LFPO', name: 'Orly', lat: 48.72, lng: 2.37, elevationFt: 291, runways: [], updatedAt: '' },
-  { icao: 'LFOB', name: 'Beauvais', lat: 49.45, lng: 2.11, elevationFt: 350, runways: [], updatedAt: '' },
-]
-vi.mock('../../lib/icao/aerodromeDb', () => ({
-  getAerodromeDb: () => mockDb,
-  getAerodrome: (icao: string) => mockDb.find(a => a.icao === icao),
-  upsertAerodrome: vi.fn(),
-}))
+function renderPanel(ui: ReactElement) {
+  return render(<QueryClientProvider client={createTestQueryClient()}>{ui}</QueryClientProvider>)
+}
 
 import { PerfPanel } from '../../features/perf/PerfPanel'
 
@@ -60,21 +57,32 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
 }
 
 describe('PerfPanel', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(async () => {
+    vi.clearAllMocks()
+    await resetDatabase()
+    await aerodromeRepository.saveMany([
+      makeDbAerodrome({
+        name: 'Toussus',
+        runways: [{ ident: '07', headingMagDeg: 70, lengthFt: 3000, surface: 'hard', todaM: 900, ldaM: 850 }],
+      }),
+      makeDbAerodrome({ icao: 'LFPO', name: 'Orly', runways: [] }),
+      makeDbAerodrome({ icao: 'LFOB', name: 'Beauvais', runways: [] }),
+    ])
+  })
 
   it('does not constrain the page width (homogenized with Carbu/Vols/M&C)', () => {
-    const { container } = render(<PerfPanel dossier={makeDossier()} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    const { container } = renderPanel(<PerfPanel dossier={makeDossier()} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     expect(container.querySelector('.max-w-4xl')).not.toBeInTheDocument()
   })
 
   it('shows the empty state when there are no aerodromes at all', () => {
-    render(<PerfPanel dossier={makeDossier()} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    renderPanel(<PerfPanel dossier={makeDossier()} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     expect(screen.getByText(/Ajoutez des aérodromes/i)).toBeInTheDocument()
   })
 
   it('renders one tab per unique aerodrome across branches, excluding OVERFLY', () => {
     const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP'), makeAerodrome('LFPO', 'ARR'), makeAerodrome('LFOB', 'OVERFLY')] })
-    render(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     expect(screen.getByRole('button', { name: /LFPN/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /LFPO/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /LFOB/ })).not.toBeInTheDocument()
@@ -85,14 +93,14 @@ describe('PerfPanel', () => {
       makeBranch({ id: 'b1', aerodromes: [makeAerodrome('LFPN', 'DEP'), makeAerodrome('LFPO', 'ARR')] }),
       makeBranch({ id: 'b2', aerodromes: [makeAerodrome('LFPO', 'DEP'), makeAerodrome('LFPN', 'ARR')] }),
     ]
-    render(<PerfPanel dossier={makeDossier({ branches })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    renderPanel(<PerfPanel dossier={makeDossier({ branches })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     expect(screen.getAllByRole('button', { name: /^LFPN/ })).toHaveLength(1)
     expect(screen.getAllByRole('button', { name: /^LFPO/ })).toHaveLength(1)
   })
 
   it('orders tabs DEP before ALTERNATE before ARR', () => {
     const branch = makeBranch({ aerodromes: [makeAerodrome('LFPO', 'ARR'), makeAerodrome('LFOB', 'ALTERNATE'), makeAerodrome('LFPN', 'DEP')] })
-    render(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     const labels = screen.getAllByRole('button', { name: /^LF/ }).map(b => b.textContent)
     expect(labels.findIndex(l => l?.includes('LFPN'))).toBeLessThan(labels.findIndex(l => l?.includes('LFOB')))
     expect(labels.findIndex(l => l?.includes('LFOB'))).toBeLessThan(labels.findIndex(l => l?.includes('LFPO')))
@@ -100,35 +108,35 @@ describe('PerfPanel', () => {
 
   it('shows role badges on automatic tabs', () => {
     const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
-    render(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     expect(screen.getByText('DEP')).toBeInTheDocument()
   })
 
   it('does not show a close button on automatic (DEP/ARR/DVRT) tabs', () => {
     const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
-    render(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     expect(screen.queryByLabelText(/supprimer/i)).not.toBeInTheDocument()
   })
 
   it('shows both Décollage and Atterrissage blocks for the active tab', () => {
     const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
-    render(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     expect(screen.getByText('Décollage')).toBeInTheDocument()
     expect(screen.getByText('Atterrissage')).toBeInTheDocument()
   })
 
   it('adding an extra aerodrome via the + button calls onUpdateExtraAerodromes', async () => {
     const onUpdateExtraAerodromes = vi.fn()
-    render(<PerfPanel dossier={makeDossier()} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={onUpdateExtraAerodromes} />)
+    renderPanel(<PerfPanel dossier={makeDossier()} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={onUpdateExtraAerodromes} />)
     await userEvent.click(screen.getByText('+'))
     await userEvent.type(screen.getByPlaceholderText(/ICAO ou nom/i), 'LFPN')
-    await userEvent.click(screen.getByText('LFPN'))
+    await userEvent.click(await screen.findByText('LFPN'))
     expect(onUpdateExtraAerodromes).toHaveBeenCalledWith(['LFPN'])
   })
 
   it('shows a close button on a manually-added extra aerodrome tab and removes it on click', async () => {
     const onUpdateExtraAerodromes = vi.fn()
-    render(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LFPN'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={onUpdateExtraAerodromes} />)
+    renderPanel(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LFPN'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={onUpdateExtraAerodromes} />)
     const button = screen.getByLabelText(/supprimer/i)
     expect(button.querySelector('svg')).toBeInTheDocument()
     await userEvent.click(button)
@@ -137,26 +145,42 @@ describe('PerfPanel', () => {
 
   it('changing the regulatory margin calls onUpdateRegulatory with the new value', () => {
     const onUpdateRegulatory = vi.fn()
-    render(<PerfPanel dossier={makeDossier()} onUpdate={vi.fn()} onUpdateRegulatory={onUpdateRegulatory} onUpdateExtraAerodromes={vi.fn()} />)
+    renderPanel(<PerfPanel dossier={makeDossier()} onUpdate={vi.fn()} onUpdateRegulatory={onUpdateRegulatory} onUpdateExtraAerodromes={vi.fn()} />)
     fireEvent.change(screen.getByDisplayValue('1'), { target: { value: '1.15' } })
     expect(onUpdateRegulatory).toHaveBeenCalledWith(1.15)
   })
 
-  it('titles the aerodrome card with ICAO and name when the aerodrome is in the referential', () => {
+  it('titles the aerodrome card with ICAO and name when the aerodrome is in the referential', async () => {
     const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
-    render(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
-    expect(screen.getByRole('heading', { name: 'LFPN — Toussus' })).toBeInTheDocument()
+    renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    expect(await screen.findByRole('heading', { name: 'LFPN — Toussus' })).toBeInTheDocument()
+  })
+
+  it('proposes the runways of the aerodrome and copies TODA/LDA into the inputs', async () => {
+    const onUpdate = vi.fn()
+    const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
+    renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={onUpdate} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    await userEvent.click(await screen.findByRole('button', { name: /^07 \(70°/ }))
+    expect(onUpdate).toHaveBeenCalledWith({ LFPN: expect.objectContaining({ selectedRunway: '07', toda: 900, lda: 850 }) })
+  })
+
+  it('shows the new name after a quick edit of an unknown aerodrome', async () => {
+    renderPanel(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LFXX'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    await userEvent.click(screen.getByLabelText('Éditer référentiel'))
+    await userEvent.type(await screen.findByLabelText('Nom'), 'Nouveau terrain')
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    expect(await screen.findByRole('heading', { name: 'LFXX — Nouveau terrain' })).toBeInTheDocument()
   })
 
   it('titles the aerodrome card with the ICAO alone when the aerodrome is not in the referential', () => {
-    render(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LFXX'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    renderPanel(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LFXX'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     expect(screen.getByRole('heading', { name: 'LFXX' })).toBeInTheDocument()
   })
 
   it('shows the missing-data message and no result card when the aircraft has no wb', () => {
     const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
     const dossier = makeDossier({ branches: [branch], aircraft: makeAircraft({ wb: undefined }) })
-    render(<PerfPanel dossier={dossier} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    renderPanel(<PerfPanel dossier={dossier} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     expect(screen.getByText('Données manquantes : masse et centrage.')).toBeInTheDocument()
     expect(screen.queryByText('Décollage')).not.toBeInTheDocument()
     expect(screen.queryByText('Atterrissage')).not.toBeInTheDocument()

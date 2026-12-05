@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { getAerodromeDb } from '../../lib/icao/aerodromeDb'
+import { useAerodromeList } from '@/features/aerodromes/queries'
 
 interface Props {
   excluded: string[]
@@ -9,9 +9,9 @@ interface Props {
 
 export function AddPerfAerodromeModal({ excluded, onAdd, onClose }: Props) {
   const [query, setQuery] = useState('')
-  const db = useMemo(() => getAerodromeDb(), [])
+  const { data: db } = useAerodromeList()
   const suggestions = useMemo(() => {
-    if (query.length < 1) return []
+    if (query.length < 1 || !db) return []
     const q = query.toUpperCase()
     return db
       .filter(a => !excluded.includes(a.icao))

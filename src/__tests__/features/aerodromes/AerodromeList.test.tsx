@@ -73,6 +73,15 @@ describe('AerodromeList', () => {
     expect(screen.queryByText('Toussus-le-Noble')).not.toBeInTheDocument()
   })
 
+  it('keeps the aerodrome when the delete confirmation is cancelled', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    renderWithRouter(<AerodromeList />)
+    await userEvent.click(await screen.findByRole('button', { name: /supprimer lfpn/i }))
+    expect(window.confirm).toHaveBeenCalledOnce()
+    expect(await aerodromeRepository.get('LFPN')).toBeDefined()
+    expect(screen.getByText('Toussus-le-Noble')).toBeInTheDocument()
+  })
+
   it('imports a version 2 file and shows the green banner', async () => {
     const { container } = renderWithRouter(<AerodromeList />)
     await screen.findByText('Orly')

@@ -1,11 +1,12 @@
-import type { RunwayInfo, TerrainPerfInputs, Wind } from '../../types'
+import type { TerrainPerfInputs, Wind } from '../../types'
+import type { Runway } from '@/types/aerodrome'
 import { headwindKt } from '../../lib/aviation/coordinates'
 import { Card } from '../../components/ui/Card'
 import { Input } from '../../components/ui/Input'
 import { WindInput } from '../../components/ui/WindInput'
 
 interface Props {
-  runways: RunwayInfo[]
+  runways: Runway[]
   inputs: TerrainPerfInputs
   qnh: number
   temp: number
@@ -14,9 +15,9 @@ interface Props {
   onUpdate: (changes: Partial<TerrainPerfInputs>) => void
 }
 
-function bestRunway(runways: RunwayInfo[], wind: Wind): RunwayInfo {
+function bestRunway(runways: Runway[], wind: Wind): Runway {
   return runways.reduce((best, r) =>
-    headwindKt(wind, r.headingMag) > headwindKt(wind, best.headingMag) ? r : best
+    headwindKt(wind, r.headingMagDeg) > headwindKt(wind, best.headingMagDeg) ? r : best
   )
 }
 
@@ -27,10 +28,10 @@ export function AerodromeWeatherCard({ runways, inputs, qnh, temp, pa, da, onUpd
       onUpdate({
         wind,
         selectedRunway: rwy.ident,
-        windKt: headwindKt(wind, rwy.headingMag),
+        windKt: headwindKt(wind, rwy.headingMagDeg),
         surface: rwy.surface,
-        toda: rwy.toda,
-        lda: rwy.lda,
+        toda: rwy.todaM,
+        lda: rwy.ldaM,
       })
       return
     }

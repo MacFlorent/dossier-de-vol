@@ -1,11 +1,12 @@
-import type { RunwayInfo, TerrainPerfInputs } from '../../types'
+import type { TerrainPerfInputs } from '../../types'
+import type { Runway } from '@/types/aerodrome'
 import { headwindKt, crosswindKt } from '../../lib/aviation/coordinates'
 import { Card } from '../../components/ui/Card'
 import { Input } from '../../components/ui/Input'
 
 interface Props {
   title: string
-  runways: RunwayInfo[]
+  runways: Runway[]
   inputs: TerrainPerfInputs
   elevation: number
   onUpdate: (changes: Partial<TerrainPerfInputs>) => void
@@ -18,8 +19,8 @@ export function AerodromeTerrainCard({
   const handleRunwaySelect = (ident: string) => {
     const rwy = runways.find(r => r.ident === ident)
     if (!rwy) return
-    const wkt = inputs.wind ? headwindKt(inputs.wind, rwy.headingMag) : inputs.windKt
-    onUpdate({ selectedRunway: ident, windKt: wkt, surface: rwy.surface, toda: rwy.toda, lda: rwy.lda })
+    const wkt = inputs.wind ? headwindKt(inputs.wind, rwy.headingMagDeg) : inputs.windKt
+    onUpdate({ selectedRunway: ident, windKt: wkt, surface: rwy.surface, toda: rwy.todaM, lda: rwy.ldaM })
   }
 
   return (
@@ -39,8 +40,8 @@ export function AerodromeTerrainCard({
           </label>
           <div className="flex gap-2 flex-wrap">
             {runways.map(rwy => {
-              const hw = inputs.wind ? headwindKt(inputs.wind, rwy.headingMag) : 0
-              const xw = inputs.wind ? crosswindKt(inputs.wind, rwy.headingMag) : 0
+              const hw = inputs.wind ? headwindKt(inputs.wind, rwy.headingMagDeg) : 0
+              const xw = inputs.wind ? crosswindKt(inputs.wind, rwy.headingMagDeg) : 0
               return (
                 <button
                   key={rwy.ident}
@@ -52,7 +53,7 @@ export function AerodromeTerrainCard({
                       : 'border-line text-muted hover:border-muted'
                   }`}
                 >
-                  {rwy.ident} ({rwy.headingMag}° — {hw >= 0 ? '+' : ''}{hw}kt face / {Math.abs(xw)}kt trav.{xw !== 0 ? (xw > 0 ? ' D' : ' G') : ''})
+                  {rwy.ident} ({rwy.headingMagDeg}° — {hw >= 0 ? '+' : ''}{hw}kt face / {Math.abs(xw)}kt trav.{xw !== 0 ? (xw > 0 ? ' D' : ' G') : ''})
                 </button>
               )
             })}

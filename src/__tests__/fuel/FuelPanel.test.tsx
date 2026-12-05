@@ -1,21 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type { ReactElement } from 'react'
 import { render, screen, within } from '@testing-library/react'
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
-
-const mockDb = [
-  { icao: 'LFPO', name: 'Paris Orly', lat: 48.72, lng: 2.37, elevationFt: 291, runways: [], updatedAt: '' },
-]
-vi.mock('../../lib/icao/aerodromeDb', () => ({
-  getAerodrome: (icao: string) => mockDb.find(a => a.icao === icao),
-}))
 
 import { FuelPanel } from '../../features/fuel/FuelPanel'
 import type { AircraftSnapshot, FlightDossier, FlightBranch, FuelInputs, FlightSegment } from '../../types'
 import type { Aircraft } from '@/types/aircraft'
-import { aircraftRepository } from '@/lib/database'
+import { aircraftRepository, aerodromeRepository } from '@/lib/database'
+import { aerodromeKeys } from '@/features/aerodromes/queries'
 import { makeAircraft as makeAircraftFixture, makeAircraftSnapshot } from '../fixtures/aircraft'
 import { resetDatabase } from '../fixtures/database'
-import { renderWithRouter } from '../renderWithRouter'
+import { renderWithRouter, createTestQueryClient } from '../renderWithRouter'
+import { makeAerodrome } from '../fixtures/aerodrome'
+
+function renderPanel(ui: ReactElement, queryClient: QueryClient = createTestQueryClient()) {
+  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>)
+}
 
 function makeAircraft(overrides: Partial<Aircraft> = {}): AircraftSnapshot {
   return makeAircraftSnapshot({
@@ -71,10 +72,15 @@ function makeDossier(
 }
 
 describe('FuelPanel', () => {
+  beforeEach(async () => {
+    await resetDatabase()
+    await aerodromeRepository.save(makeAerodrome({ icao: 'LFPO', name: 'Paris Orly' }))
+  })
+
   describe('flight tab bar', () => {
     it('is visible even with a single branch', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByRole('button', { name: 'Aller' })).toBeInTheDocument()
     })
   })
@@ -85,7 +91,7 @@ describe('FuelPanel', () => {
         segments: [makeSegment({ id: 's1', distanceNm: 60 }), makeSegment({ id: 's2', distanceNm: 60 })],
       })
       const dossier = makeDossier([branch], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByText('Distance totale')).toBeInTheDocument()
       expect(screen.getByText(/120\s*nm/)).toBeInTheDocument()
       expect(screen.getByText('Temps de vol brut')).toBeInTheDocument()
@@ -94,7 +100,7 @@ describe('FuelPanel', () => {
 
     it('renders the autonomy summary card before the Appareil block', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      const { container } = render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      const { container } = renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       const headings = Array.from(container.querySelectorAll('h2')).map(h => h.textContent)
       expect(headings.indexOf('Autonomie requise')).toBeGreaterThanOrEqual(0)
       expect(headings.indexOf('Autonomie requise')).toBeLessThan(headings.indexOf('Appareil'))
@@ -105,7 +111,7 @@ describe('FuelPanel', () => {
   describe('missing aircraft data', () => {
     it('shows the missing-regime message instead of the results when the aircraft has no regime', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() }, makeAircraft({ regimes: [] }))
-      const { container } = render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      const { container } = renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByText('Données manquantes : régime de croisière.')).toBeInTheDocument()
       expect(screen.queryByText('Autonomie requise')).not.toBeInTheDocument()
       expect(container.textContent).not.toMatch(/NaN|undefined/)
@@ -113,7 +119,7 @@ describe('FuelPanel', () => {
 
     it('shows an unknown capacity and max endurance as "—" when the aircraft has no wb', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() }, makeAircraft({ wb: undefined }))
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByText('Autonomie max').nextSibling).toHaveTextContent(/^—$/)
       for (const label of screen.getAllByText('Capacité')) expect(label.nextSibling).toHaveTextContent(/^—$/)
     })
@@ -124,19 +130,19 @@ describe('FuelPanel', () => {
 
     it('shows Facteur pilote input', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByLabelText(/Facteur pilote/i)).toBeInTheDocument()
     })
 
     it('shows the aircraft label', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByText('F-BPCT · DR400-120')).toBeInTheDocument()
     })
 
     it('does not show a "Changer" button when onChangeAircraft is not provided', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.queryByRole('button', { name: 'Changer' })).not.toBeInTheDocument()
     })
 
@@ -165,13 +171,13 @@ describe('FuelPanel', () => {
   describe('Bloc 2 — Segments', () => {
     it('shows segment name as an editable input', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByDisplayValue('Vol')).toBeInTheDocument()
     })
 
     it('shows distance and heading as editable inputs', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByLabelText(/Dist \(nm\)/i)).toBeInTheDocument()
       expect(screen.getByLabelText(/Cap°M/i)).toBeInTheDocument()
     })
@@ -179,7 +185,7 @@ describe('FuelPanel', () => {
     it('calls onUpdateBranches when the segment name is edited', async () => {
       const onUpdateBranches = vi.fn()
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={onUpdateBranches} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={onUpdateBranches} />)
       const nameInput = screen.getByDisplayValue('Vol')
       await userEvent.type(nameInput, 'X')
       expect(onUpdateBranches).toHaveBeenCalled()
@@ -188,7 +194,7 @@ describe('FuelPanel', () => {
     it('adds a segment when "+ Segment" is clicked', async () => {
       const onUpdateBranches = vi.fn()
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={onUpdateBranches} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={onUpdateBranches} />)
       await userEvent.click(screen.getByText('+ Segment'))
       const updated = onUpdateBranches.mock.calls[0][0] as FlightBranch[]
       expect(updated[0].segments).toHaveLength(2)
@@ -196,7 +202,7 @@ describe('FuelPanel', () => {
 
     it('shows wind direction and speed inputs', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getAllByLabelText(/Direction du vent/i)[0]).toBeInTheDocument()
       expect(screen.getAllByLabelText(/Force du vent/i)[0]).toBeInTheDocument()
     })
@@ -204,7 +210,7 @@ describe('FuelPanel', () => {
     it('calls onUpdateBranches when wind direction changes', async () => {
       const onUpdateBranches = vi.fn()
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={onUpdateBranches} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={onUpdateBranches} />)
       const dirInput = screen.getAllByLabelText(/Direction du vent/i)[0]
       const speedInput = screen.getAllByLabelText(/Force du vent/i)[0]
       await userEvent.type(dirInput, '270')
@@ -216,7 +222,7 @@ describe('FuelPanel', () => {
   describe('Bloc 3 — Temps complémentaires', () => {
     it('shows Roulage déc. and Intégration att. inputs', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByLabelText(/Roulage déc\./i)).toBeInTheDocument()
       expect(screen.getByLabelText(/Intégration att\./i)).toBeInTheDocument()
     })
@@ -226,7 +232,7 @@ describe('FuelPanel', () => {
       const dossier = makeDossier([makeBranch()], {
         b1: makeFuelInputs({ extras: [{ id: 'e1', label: 'Attente', durationMin: 5 }] }),
       })
-      render(<FuelPanel dossier={dossier} onUpdate={onUpdate} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={onUpdate} onUpdateBranches={vi.fn()} />)
       const removeButton = screen.getByRole('button', { name: /supprimer phase/i })
       expect(removeButton.querySelector('svg')).toBeInTheDocument()
       await userEvent.click(removeButton)
@@ -238,7 +244,7 @@ describe('FuelPanel', () => {
   describe('Bloc 4 — Déroutement planifié', () => {
     it('Intégration alt. is hidden when no ALTERNATE segment', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.queryByLabelText(/Intégration alt\./i)).not.toBeInTheDocument()
     })
 
@@ -247,18 +253,30 @@ describe('FuelPanel', () => {
         segments: [makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: 20 })],
       })
       const dossier = makeDossier([branch], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByLabelText(/Intégration alt\./i)).toBeInTheDocument()
     })
 
-    it('shows a formatted alternate label with OACI and aerodrome name', () => {
+    it('shows a formatted alternate label with OACI and aerodrome name', async () => {
       const branch = makeBranch({
         aerodromes: [{ id: 'a1', identifier: 'LFPO', role: 'ALTERNATE' }],
         segments: [makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: 20 })],
       })
       const dossier = makeDossier([branch], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
-      expect(screen.getByText('Déroutement planifié LFPO Paris Orly')).toBeInTheDocument()
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      expect(await screen.findByText('Déroutement planifié LFPO Paris Orly')).toBeInTheDocument()
+    })
+
+    it('shows the OACI code alone when the alternate aerodrome is not in the database', async () => {
+      const branch = makeBranch({
+        aerodromes: [{ id: 'a1', identifier: 'LFOB', role: 'ALTERNATE' }],
+        segments: [makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: 20 })],
+      })
+      const dossier = makeDossier([branch], { b1: makeFuelInputs() })
+      const queryClient = createTestQueryClient()
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />, queryClient)
+      await vi.waitFor(() => expect(queryClient.getQueryState(aerodromeKeys.all)?.status).toBe('success'))
+      expect(screen.getByText('Déroutement planifié LFOB')).toBeInTheDocument()
     })
 
     it('does not render an editable name input for the alternate segment', () => {
@@ -267,7 +285,7 @@ describe('FuelPanel', () => {
         segments: [makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: 20 })],
       })
       const dossier = makeDossier([branch], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       const alternateCard = screen.getByText('Déroutement planifié').parentElement as HTMLElement
       expect(within(alternateCard).queryByPlaceholderText('Nom du segment')).not.toBeInTheDocument()
     })
@@ -276,7 +294,7 @@ describe('FuelPanel', () => {
   describe('Bloc 5 — Réserve réglementaire', () => {
     it('shows Jour and Nuit toggle buttons', () => {
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByRole('button', { name: /Jour/i })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: /Nuit/i })).toBeInTheDocument()
     })
@@ -284,7 +302,7 @@ describe('FuelPanel', () => {
     it('clicking Nuit calls onUpdate with reserveMode: night', async () => {
       const onUpdate = vi.fn()
       const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
-      render(<FuelPanel dossier={dossier} onUpdate={onUpdate} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={onUpdate} onUpdateBranches={vi.fn()} />)
       await userEvent.click(screen.getByRole('button', { name: /Nuit/i }))
       const last = onUpdate.mock.calls.at(-1)![0] as Record<string, FuelInputs>
       expect(last['b1'].reserveMode).toBe('night')
@@ -299,14 +317,14 @@ describe('FuelPanel', () => {
     }
 
     it('renders a tab button for each branch', () => {
-      render(<FuelPanel dossier={makeTwo().dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={makeTwo().dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
       expect(screen.getByRole('button', { name: 'Aller' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Retour' })).toBeInTheDocument()
     })
 
     it('calls onUpdate with the active branch key when taxiMin changes', async () => {
       const onUpdate = vi.fn()
-      render(<FuelPanel dossier={makeTwo().dossier} onUpdate={onUpdate} onUpdateBranches={vi.fn()} />)
+      renderPanel(<FuelPanel dossier={makeTwo().dossier} onUpdate={onUpdate} onUpdateBranches={vi.fn()} />)
       await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
       const taxiInput = screen.getByLabelText(/Roulage déc\./i)
       await userEvent.clear(taxiInput)

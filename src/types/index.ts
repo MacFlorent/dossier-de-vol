@@ -5,34 +5,6 @@ import type { Aircraft } from '@/types/aircraft'
 /** Copy of the aircraft frozen into a dossier when it is created or the aircraft changed. */
 export type AircraftSnapshot = Aircraft & { snapshotAt: string }
 
-// ── Base aérodromes ────────────────────────────────────────────────────────────
-
-export interface RunwayInfo {
-  ident: string            // texte libre: "27", "09G", "27 herbe"
-  headingMag: number       // QFU — orientation magnétique de la piste
-  lengthFt: number
-  toda?: number            // m, optionnel
-  lda?: number             // m, optionnel
-  surface: 'hard' | 'grass'
-}
-
-export interface FrequencyInfo {
-  type: string             // ex : "TWR", "AFIS", "ATIS", "APP"
-  description: string
-  frequencyMhz: number
-}
-
-export interface StoredAerodrome {
-  icao: string
-  name: string
-  lat: number
-  lng: number
-  elevationFt: number
-  runways: RunwayInfo[]
-  frequencies?: FrequencyInfo[]
-  updatedAt: string        // ISO 8601
-}
-
 // ── Branches de vol ───────────────────────────────────────────────────────────
 
 export interface FlightAerodrome {
