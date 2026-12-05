@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Wind } from '@/types/wind'
+import { parseNumber } from '@/utils/parse'
 import { WindDialModal } from './WindDialModal'
 import { CompassIcon } from './icons'
 
@@ -33,10 +34,11 @@ export function WindInput({ label = 'Vent', value, onChange }: WindInputProps) {
       return
     }
     if (nextDirText === '' || nextSpeedText === '') return
-    const directionDeg = Number(nextDirText)
-    const speedKt = Number(nextSpeedText)
-    if (Number.isNaN(directionDeg) || Number.isNaN(speedKt)) return
-    onChange({ directionDeg, speedKt })
+    // « 1e400 » donne Infinity : tout ce que l'UI produit doit passer le garde `isWind` (valeurs finies).
+    const direction = parseNumber(nextDirText)
+    const speed = parseNumber(nextSpeedText)
+    if (direction.value === undefined || speed.value === undefined) return
+    onChange({ directionDeg: direction.value, speedKt: speed.value })
   }
 
   return (

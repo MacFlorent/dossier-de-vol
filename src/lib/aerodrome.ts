@@ -1,12 +1,9 @@
 import type { Aerodrome } from '@/types/aerodrome'
+import { isRecord } from '@/utils/guards'
 
 /** The key of an aerodrome: no space, uppercase. */
 export function normalizeIcao(icao: string): string {
   return icao.replace(/\s+/g, '').toUpperCase()
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isNum(value: unknown): value is number {

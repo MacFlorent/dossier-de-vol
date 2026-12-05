@@ -96,6 +96,7 @@ export function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
               <TimelineDot color="var(--color-amber)" connected={false} />
               <div className="flex-1 mb-2">
                 <SegmentCard
+                  key={alternateSegment.id}
                   segment={alternateSegment} tas={speedKt}
                   isLastEnroute={false}
                   onChange={updateSegment}

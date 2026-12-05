@@ -222,6 +222,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
             <TimelineDot color="var(--color-amber)" connected={false} />
             <div className="flex-1">
               <SegmentCard
+                key={alternateSegment.id}
                 segment={alternateSegment} tas={regime.tasKt}
                 isLastEnroute={false}
                 onChange={updateSegment}

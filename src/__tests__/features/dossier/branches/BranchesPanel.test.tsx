@@ -203,6 +203,20 @@ describe('BranchesPanel', () => {
       expect(updated[0].segments.some(s => s.role === 'ALTERNATE')).toBe(true)
     })
 
+    it('does not leak the alternate wind draft from one branch to the other', async () => {
+      const mk = (id: string, label: string) => makeBranch({
+        id, label,
+        aerodromes: [makeAerodrome('LFOB', 'ALTERNATE')],
+        segments: [makeSegment({ id: `${id}-s` }), makeSegment({ id: `${id}-alt`, role: 'ALTERNATE', name: 'Déroutement' })],
+      })
+      renderPanel(<BranchesPanel branches={[mk('a', 'Aller'), mk('b', 'Retour')]} aircraft={aircraftStub} onUpdate={vi.fn()} />)
+      const dirFields = () => screen.getAllByLabelText(/direction du vent/i)
+      await userEvent.type(dirFields()[dirFields().length - 1], '27')
+      expect(dirFields()[dirFields().length - 1]).toHaveValue(27)
+      await userEvent.click(screen.getByText('Retour'))
+      expect(dirFields()[dirFields().length - 1]).toHaveValue(null)
+    })
+
     it('auto-removes ALTERNATE segment when last ALTERNATE aerodrome is removed', async () => {
       const onUpdate = vi.fn()
       const altAero = makeAerodrome('LFOB', 'ALTERNATE')

@@ -1,6 +1,7 @@
 import type { Aircraft } from '@/types/aircraft'
 import { totalFuelCapacityL } from '@/lib/aviation/wbCalc'
 import { formatDuration } from '@/lib/format'
+import { isRecord } from '@/utils/guards'
 
 export function normalizeRegistration(registration: string): string {
   return registration.trim().toUpperCase()
@@ -31,10 +32,6 @@ export function aircraftCruiseSummary(aircraft: Pick<Aircraft, 'regimes' | 'wb'>
   const enduranceMin = maxEnduranceMin(aircraft)
   if (enduranceMin !== undefined) parts.push(`${formatDuration(enduranceMin)} autonomie`)
   return parts.join(' · ')
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isNum(value: unknown): value is number {

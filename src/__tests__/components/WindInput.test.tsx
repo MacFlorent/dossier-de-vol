@@ -56,4 +56,12 @@ describe('WindInput', () => {
     render(<WindInput label="Vent réel" value={undefined} onChange={vi.fn()} />)
     expect(screen.getByText('Vent réel')).toBeInTheDocument()
   })
+
+  it('never calls onChange with a non-finite value (1e400 overflows to Infinity)', () => {
+    const onChange = vi.fn()
+    render(<WindInput value={undefined} onChange={onChange} />)
+    fireEvent.change(screen.getByLabelText(/direction du vent/i), { target: { value: '1e400' } })
+    fireEvent.change(screen.getByLabelText(/force du vent/i), { target: { value: '15' } })
+    expect(onChange).not.toHaveBeenCalled()
+  })
 })
