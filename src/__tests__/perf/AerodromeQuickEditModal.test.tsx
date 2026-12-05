@@ -56,6 +56,11 @@ describe('AerodromeQuickEditModal', () => {
     expect((await aerodromeRepository.get('LFPN'))?.name).toBe('Toussus-le-Noble')
   })
 
+  it('opens the stored aerodrome for a non-normalized ICAO', async () => {
+    renderModal(<AerodromeQuickEditModal icao="lf pn" onClose={vi.fn()} />)
+    expect(await screen.findByDisplayValue('Toussus')).toBeInTheDocument()
+  })
+
   it('calls onClose without saving when cancelling', async () => {
     const onClose = vi.fn()
     renderModal(<AerodromeQuickEditModal icao="LFXX" onClose={onClose} />)

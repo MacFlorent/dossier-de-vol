@@ -164,6 +164,22 @@ describe('PerfPanel', () => {
     expect(onUpdate).toHaveBeenCalledWith({ LFPN: expect.objectContaining({ selectedRunway: '07', toda: 900, lda: 850 }) })
   })
 
+  it('resolves a non-normalized identifier to its aerodrome and runways', async () => {
+    const branch = makeBranch({ aerodromes: [makeAerodrome('lfpn ', 'DEP')] })
+    renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    expect(await screen.findByRole('heading', { name: 'lfpn — Toussus' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^07 \(70°/ })).toBeInTheDocument()
+  })
+
+  it('shows the saved name after a quick edit of a non-normalized identifier', async () => {
+    renderPanel(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LF XX'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    await userEvent.click(screen.getByLabelText('Éditer référentiel'))
+    await userEvent.type(await screen.findByLabelText('Nom'), 'Terrain privé')
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    expect(await screen.findByRole('heading', { name: 'LF XX — Terrain privé' })).toBeInTheDocument()
+    expect((await aerodromeRepository.get('LFXX'))?.name).toBe('Terrain privé')
+  })
+
   it('shows the new name after a quick edit of an unknown aerodrome', async () => {
     renderPanel(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LFXX'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     await userEvent.click(screen.getByLabelText('Éditer référentiel'))

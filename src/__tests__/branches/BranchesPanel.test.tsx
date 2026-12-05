@@ -234,6 +234,17 @@ describe('BranchesPanel', () => {
     })
   })
 
+  describe('ICAO normalization', () => {
+    it('resolves a non-normalized identifier to its aerodrome', async () => {
+      const altAero = makeAerodrome('lf po ', 'ALTERNATE')
+      const altSeg = makeSegment({ id: 'alt', role: 'ALTERNATE', name: 'Déroutement' })
+      const branch = makeBranch({ aerodromes: [makeAerodrome('lfpn ', 'DEP'), altAero], segments: [makeSegment(), altSeg] })
+      renderPanel(<BranchesPanel branches={[branch]} aircraft={aircraftStub} onUpdate={vi.fn()} />)
+      expect(await screen.findByText('Toussus-le-Noble')).toBeInTheDocument()
+      expect(screen.getByText('Déroutement planifié lf po Paris Orly')).toBeInTheDocument()
+    })
+  })
+
   describe('map', () => {
     it('draws the route polyline in the route color', async () => {
       const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP'), makeAerodrome('LFPO', 'ARR')] })

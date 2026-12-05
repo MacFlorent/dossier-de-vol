@@ -5,7 +5,7 @@ import iconUrl from 'leaflet/dist/images/marker-icon.png'
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
 import type { AircraftSnapshot, FlightBranch, FlightAerodrome, FlightSegment } from '../../types'
-import { useAerodromeList, useAerodromeMap } from '@/features/aerodromes/queries'
+import { findAerodrome, useAerodromeList, useAerodromeMap } from '@/features/aerodromes/queries'
 import { ROLE_LABELS, ROLE_COLORS, ROLE_CYCLE, formatAlternateLabel, type AeroRole } from '../../lib/aviation/aerodromeRoles'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -139,7 +139,7 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
   // While the base is loading, every aerodrome is unknown.
   const { data: aerodromeMap } = useAerodromeMap()
   const resolved = useMemo(() =>
-    branch.aerodromes.map(a => ({ a, aero: aerodromeMap?.get(a.identifier) }))
+    branch.aerodromes.map(a => ({ a, aero: findAerodrome(aerodromeMap, a.identifier) }))
   , [branch.aerodromes, aerodromeMap])
 
   // Only aerodromes with a known position are drawn on the map.
@@ -156,7 +156,7 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
   const alternateSegment = branch.segments.find(s => s.role === 'ALTERNATE')
   const alternateAero = branch.aerodromes.find(a => a.role === 'ALTERNATE')
   const alternateLabel = alternateAero
-    ? formatAlternateLabel(alternateAero.identifier, aerodromeMap?.get(alternateAero.identifier)?.name)
+    ? formatAlternateLabel(alternateAero.identifier, findAerodrome(aerodromeMap, alternateAero.identifier)?.name)
     : undefined
 
   const addAerodrome = (a: Omit<FlightAerodrome, 'id'>) => {

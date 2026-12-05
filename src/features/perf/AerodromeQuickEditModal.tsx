@@ -1,6 +1,6 @@
 import { Modal } from '@/components/ui/Modal'
 import { AerodromeEditForm } from '@/features/aerodromes/AerodromeEditForm'
-import { useAerodromeMap, useSaveAerodrome } from '@/features/aerodromes/queries'
+import { findAerodrome, useAerodromeMap, useSaveAerodrome } from '@/features/aerodromes/queries'
 import { AerodromeFactory } from '@/types/aerodrome'
 
 interface Props {
@@ -22,7 +22,7 @@ export function AerodromeQuickEditModal({ icao, onClose }: Props) {
       {aerodromeMap ? (
         // The form reads `initial` once: it is mounted only once the base is loaded.
         <AerodromeEditForm
-          initial={aerodromeMap.get(icao) ?? AerodromeFactory.empty(icao)}
+          initial={findAerodrome(aerodromeMap, icao) ?? AerodromeFactory.empty(icao)}
           onSave={(a) => save.mutate(a, { onSuccess: onClose })}
           onCancel={onClose}
         />

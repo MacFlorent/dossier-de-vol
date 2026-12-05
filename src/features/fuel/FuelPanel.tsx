@@ -5,7 +5,7 @@ import { totalFuelCapacityL } from '../../lib/aviation/wbCalc'
 import { aircraftLabel, maxEnduranceMin } from '@/lib/aircraft'
 import type { Aircraft } from '@/types/aircraft'
 import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
-import { useAerodromeMap } from '@/features/aerodromes/queries'
+import { findAerodrome, useAerodromeMap } from '@/features/aerodromes/queries'
 import { formatAlternateLabel } from '../../lib/aviation/aerodromeRoles'
 import { FlightTabStrip } from '../../components/ui/FlightTabStrip'
 import { formatDuration } from '../../lib/format'
@@ -89,7 +89,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
   const alternateSegment = activeBranch.segments.find(s => s.role === 'ALTERNATE')
   const alternateAero = activeBranch.aerodromes.find(a => a.role === 'ALTERNATE')
   const alternateLabel = alternateAero
-    ? formatAlternateLabel(alternateAero.identifier, aerodromeMap?.get(alternateAero.identifier)?.name)
+    ? formatAlternateLabel(alternateAero.identifier, findAerodrome(aerodromeMap, alternateAero.identifier)?.name)
     : undefined
 
   return (

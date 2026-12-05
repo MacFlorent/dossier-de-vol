@@ -267,6 +267,16 @@ describe('FuelPanel', () => {
       expect(await screen.findByText('Déroutement planifié LFPO Paris Orly')).toBeInTheDocument()
     })
 
+    it('resolves a non-normalized alternate identifier to its name', async () => {
+      const branch = makeBranch({
+        aerodromes: [{ id: 'a1', identifier: 'lfpo', role: 'ALTERNATE' }],
+        segments: [makeSegment(), makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: 20 })],
+      })
+      const dossier = makeDossier([branch], { b1: makeFuelInputs() })
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      expect(await screen.findByText('Déroutement planifié lfpo Paris Orly')).toBeInTheDocument()
+    })
+
     it('shows the OACI code alone when the alternate aerodrome is not in the database', async () => {
       const branch = makeBranch({
         aerodromes: [{ id: 'a1', identifier: 'LFOB', role: 'ALTERNATE' }],

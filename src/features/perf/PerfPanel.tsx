@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import type { FlightDossier, TerrainPerfInputs, PerfConditions } from '../../types'
 import { computeWB } from '../../lib/aviation/wbCalc'
 import { pressureAltitude, densityAltitude } from '../../lib/aviation/isa'
-import { useAerodromeMap } from '@/features/aerodromes/queries'
+import { findAerodrome, useAerodromeMap } from '@/features/aerodromes/queries'
 import { ROLE_LABELS, ROLE_COLORS, type AeroRole } from '../../lib/aviation/aerodromeRoles'
 import { Card } from '../../components/ui/Card'
 import { Badge } from '../../components/ui/Badge'
@@ -125,7 +125,7 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
 
         {activeTab && (() => {
           const icao = activeTab.icao
-          const aero = aerodromeMap?.get(icao)
+          const aero = findAerodrome(aerodromeMap, icao)
           const inputs = { ...DEFAULT_PERF, ...perfInputs[icao] }
           const elevation = inputs.elevation ?? aero?.elevationFt ?? 0
           const qnh = inputs.qnh ?? 1013

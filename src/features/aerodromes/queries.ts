@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { aerodromeRepository } from '@/lib/database'
 import type { Aerodrome } from '@/types/aerodrome'
+import { normalizeIcao } from '@/lib/aerodrome'
 import { mergeAerodromes } from '@/features/aerodromes/aerodromeFile'
 
 export const aerodromeKeys = {
@@ -22,6 +23,14 @@ export function useAerodromeMap() {
     queryFn: () => aerodromeRepository.list(),
     select: (list) => new Map(list.map((a) => [a.icao, a] as const)),
   })
+}
+
+/**
+ * Looks an aerodrome up in the map of useAerodromeMap by its normalized ICAO code (the key of the
+ * store), so an identifier typed as "lf xx" finds LFXX. `undefined` while the map is loading.
+ */
+export function findAerodrome(map: Map<string, Aerodrome> | undefined, icao: string): Aerodrome | undefined {
+  return map?.get(normalizeIcao(icao))
 }
 
 export function useSaveAerodrome() {
