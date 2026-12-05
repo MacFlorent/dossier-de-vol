@@ -3,7 +3,7 @@ import type { StoredAerodrome } from '../../types'
 import { getAerodrome, upsertAerodrome } from '../../lib/icao/aerodromeDb'
 import { Modal } from '../../components/ui/Modal'
 import { Button } from '../../components/ui/Button'
-import { AerodromeEditForm } from '../aerodromes/AerodromeEditForm'
+import { LegacyAerodromeEditForm } from '../aerodromes/AerodromeEditForm'
 
 interface Props {
   icao: string
@@ -22,7 +22,7 @@ export function AerodromeQuickEditModal({ icao, onClose }: Props) {
 
   return (
     <Modal open onClose={onClose} title={`Aérodrome ${icao}`}>
-      <AerodromeEditForm draft={draft} onChange={setDraft} />
+      <LegacyAerodromeEditForm draft={draft} onChange={setDraft} />
       <div className="flex gap-2 mt-3">
         <Button size="sm" onClick={save}>Enregistrer</Button>
         <Button variant="ghost" size="sm" onClick={onClose}>Annuler</Button>

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { aerodromeRepository } from '@/lib/database'
 import type { Aerodrome } from '@/types/aerodrome'
+import { mergeAerodromes } from '@/features/aerodromes/aerodromeFile'
 
 export const aerodromeKeys = {
   all: ['aerodromes'] as const,
@@ -35,6 +36,19 @@ export function useDeleteAerodrome() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (icao: string) => aerodromeRepository.delete(icao),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aerodromeKeys.all }),
+  })
+}
+
+/** Merges imported aerodromes into the stored base (all-or-nothing). */
+export function useImportAerodromes() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (incoming: Aerodrome[]) => {
+      const { toSave, added, updated } = mergeAerodromes(await aerodromeRepository.list(), incoming)
+      await aerodromeRepository.saveMany(toSave)
+      return { added, updated }
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: aerodromeKeys.all }),
   })
 }
