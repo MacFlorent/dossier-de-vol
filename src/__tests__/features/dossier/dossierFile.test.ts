@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import { DossierFileError, dossierFileName, parseDossierFile, serializeDossier } from '@/features/dossier/dossierFile'
+import { makeDossier } from '../../fixtures/dossier'
+
+describe('dossierFile', () => {
+  it('round-trips a dossier', () => {
+    const d = makeDossier()
+    expect(parseDossierFile(serializeDossier(d))).toEqual(d)
+  })
+
+  it('serializes as { version: 2, dossier }, indented by 2', () => {
+    const d = makeDossier()
+    const text = serializeDossier(d)
+    expect(JSON.parse(text)).toEqual({ version: 2, dossier: d })
+    expect(text).toContain('\n  "version": 2')
+  })
+
+  it('rejects malformed JSON', () => {
+    const text = serializeDossier(makeDossier()).slice(0, 40)
+    expect(() => parseDossierFile(text)).toThrow(DossierFileError)
+    expect(() => parseDossierFile(text)).toThrow('Fichier invalide — JSON malformé')
+  })
+
+  it('rejects a bare dossier without version', () => {
+    expect(() => parseDossierFile(JSON.stringify(makeDossier()))).toThrow(
+      "Fichier de dossier d'un format non pris en charge (version attendue : 2)",
+    )
+  })
+
+  it('rejects version 2 with a branch lacking segments', () => {
+    const d = makeDossier()
+    const broken: Record<string, unknown> = { ...d.branches[0] }
+    delete broken.segments
+    const text = JSON.stringify({ version: 2, dossier: { ...d, branches: [broken] } })
+    expect(() => parseDossierFile(text)).toThrow(DossierFileError)
+    expect(() => parseDossierFile(text)).toThrow('Fichier de dossier invalide')
+  })
+
+  it('builds the file name from the name and date', () => {
+    const d = makeDossier({ name: 'F-BPCT · DR400', date: '2026-12-05' })
+    expect(dossierFileName(d)).toBe('dossier-de-vol-F-BPCT___DR400-2026-12-05.json')
+  })
+})
