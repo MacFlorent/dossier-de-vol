@@ -11,6 +11,9 @@ import { ErrorBanner } from '@/app/errors/ErrorBanner'
 
 installGlobalErrorHandlers()
 
+// ancienne base d'aérodromes, remplacée par IndexedDB ; supprimable après quelques versions
+localStorage.removeItem('dossier-de-vol:aerodromes_v2')
+
 const queryClient = createQueryClient()
 
 createRoot(document.getElementById('root')!).render(

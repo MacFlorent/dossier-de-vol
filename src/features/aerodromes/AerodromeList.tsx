@@ -49,7 +49,7 @@ function AerodromeCard({ aerodrome }: { aerodrome: Aerodrome }) {
 }
 
 export function AerodromeList() {
-  const { data: aerodromes, isPending } = useAerodromeList()
+  const { data: aerodromes, isPending, isError } = useAerodromeList()
   const importAerodromes = useImportAerodromes()
   const [search, setSearch] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -122,6 +122,8 @@ export function AerodromeList() {
 
       {isPending ? (
         <p className="text-muted text-sm">Chargement…</p>
+      ) : isError ? (
+        <p className="text-red text-sm">Impossible de charger les aérodromes.</p>
       ) : (
         <div className="space-y-2">
           <p className="text-xs text-dim">{filtered.length} aérodrome{filtered.length !== 1 ? 's' : ''}</p>

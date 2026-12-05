@@ -1,5 +1,6 @@
 import { isAerodrome, normalizeIcao } from '@/lib/aerodrome'
-import { AerodromeFactory, type Aerodrome } from '@/types/aerodrome'
+import { aerodromeToForm, formToAerodrome } from '@/features/aerodromes/aerodromeForm'
+import type { Aerodrome } from '@/types/aerodrome'
 
 export const AERODROME_FILE_VERSION = 2
 
@@ -31,8 +32,11 @@ export function parseAerodromeFile(text: string): Aerodrome[] {
   const byIcao = new Map<string, Aerodrome>()
   for (const entry of file.aerodromes as unknown[]) {
     if (!isAerodrome(entry)) continue
-    const aerodrome = AerodromeFactory.fromObject(entry) // normalizes the ICAO, drops unknown keys
-    if (aerodrome.icao === '') continue
+    // Same rules as the editor (headings, lengths, ...): entries it would refuse are skipped.
+    // The result normalizes the ICAO and drops unknown keys; the entry keeps its own updatedAt.
+    const result = formToAerodrome(aerodromeToForm(entry), entry, new Date())
+    if (!result.aerodrome) continue
+    const aerodrome = { ...result.aerodrome, updatedAt: entry.updatedAt }
     byIcao.delete(aerodrome.icao) // re-insert so the surviving entry keeps its file position
     byIcao.set(aerodrome.icao, aerodrome)
   }

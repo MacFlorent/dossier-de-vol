@@ -106,4 +106,11 @@ describe('AerodromeList', () => {
     expect(container.textContent).not.toMatch(/undefined|NaN|\b0 ft/)
     expect(container.textContent).not.toMatch(/\d ft/)
   })
+
+  it('shows a message instead of an empty list when loading fails', async () => {
+    vi.spyOn(aerodromeRepository, 'list').mockRejectedValue(new Error('boom'))
+    renderWithRouter(<AerodromeList />)
+    expect(await screen.findByText('Impossible de charger les aérodromes.')).toBeInTheDocument()
+    expect(screen.queryByText(/\d+ aérodromes?$/)).not.toBeInTheDocument()
+  })
 })

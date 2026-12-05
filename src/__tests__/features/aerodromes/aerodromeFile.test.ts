@@ -52,4 +52,17 @@ describe('aerodromeFile', () => {
     expect(updated).toBe(1)
     expect(toSave.map((a) => a.icao)).toEqual(['LFPN', 'LFPO'])
   })
+
+  it('applies the editor rules: skips entries with an invalid heading or a zero length', () => {
+    const runway = { ident: '07', headingMagDeg: 70, lengthFt: 3000, surface: 'hard' as const }
+    const badHeading = makeAerodrome({ icao: 'LFAA', runways: [{ ...runway, headingMagDeg: 999 }] })
+    const zeroLength = makeAerodrome({ icao: 'LFBB', runways: [{ ...runway, lengthFt: 0 }] })
+    const valid = makeAerodrome({ icao: 'LFCC', runways: [runway] })
+    const text = JSON.stringify({ version: 2, aerodromes: [badHeading, zeroLength, valid] })
+    const parsed = parseAerodromeFile(text)
+    expect(parsed.map((a) => a.icao)).toEqual(['LFCC'])
+    expect(parsed[0].updatedAt).toBe(valid.updatedAt)
+    const onlyBad = JSON.stringify({ version: 2, aerodromes: [badHeading, zeroLength] })
+    expect(() => parseAerodromeFile(onlyBad)).toThrow("Fichier d'aérodromes invalide — aucun aérodrome valide")
+  })
 })
