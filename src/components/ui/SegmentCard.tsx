@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FlightSegment } from '../../types'
+import type { FlightSegment } from '@/types/dossier'
 import { computeSegmentTiming } from '../../lib/aviation/windTriangle'
 import { formatDuration } from '../../lib/format'
 import { Card } from './Card'

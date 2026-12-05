@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import type { AircraftSnapshot, PerfConditions } from '../../types'
+import type { AircraftSnapshot } from '@/types/dossier'
+import type { PerfConditions } from '@/types'
 import type { PerformanceTable } from '@/types/aircraft'
 import { computePerf } from '../../lib/aviation/perfCalc'
 import { validatePerformanceTable } from '../../lib/aviation/perfTableValidation'

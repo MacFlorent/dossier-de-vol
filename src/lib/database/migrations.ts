@@ -24,4 +24,8 @@ export const MIGRATIONS: Migration[] = [
     // Sans await : la transaction de mise à niveau se termine d'elle-même après les `put`.
     for (const aerodrome of aerodromeSeed as Aerodrome[]) void store.put(aerodrome)
   },
+  // v4 : dossiers de vol
+  (db) => {
+    db.createObjectStore('dossiers', { keyPath: 'id' })
+  },
 ]

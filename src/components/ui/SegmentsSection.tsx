@@ -1,4 +1,4 @@
-import type { FlightBranch, FlightSegment } from '../../types'
+import type { FlightBranch, FlightSegment } from '@/types/dossier'
 import { SegmentCard } from './SegmentCard'
 import { TimelineDot } from './TimelineDot'
 import { Button } from './Button'

@@ -20,7 +20,7 @@ vi.mock('leaflet/dist/images/marker-icon-2x.png', () => ({ default: '' }))
 vi.mock('leaflet/dist/images/marker-shadow.png', () => ({ default: '' }))
 
 import { BranchesPanel } from '../../features/branches/BranchesPanel'
-import type { AircraftSnapshot, FlightBranch, FlightSegment, FlightAerodrome } from '../../types'
+import type { AircraftSnapshot, FlightBranch, FlightSegment, FlightAerodrome } from '@/types/dossier'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
 import { aerodromeRepository } from '@/lib/database'
 import { resetDatabase } from '../fixtures/database'

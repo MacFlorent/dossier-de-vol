@@ -1,5 +1,5 @@
 import { normAngle } from './coordinates'
-import type { FlightSegment, Wind } from '../../types'
+import type { FlightSegment, Wind } from '@/types/dossier'
 
 export interface WindCorrectionResult {
   wca: number   // wind correction angle (°), positif = droite

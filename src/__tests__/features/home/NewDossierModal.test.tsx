@@ -2,10 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { aircraftRepository } from '@/lib/database'
-import { NewDossierModal } from '@/features/dossier/NewDossierModal'
-import { renderWithRouter } from '../renderWithRouter'
-import { resetDatabase } from '../fixtures/database'
-import { makeAircraft } from '../fixtures/aircraft'
+import { NewDossierModal } from '@/features/home/NewDossierModal'
+import { renderWithRouter } from '../../renderWithRouter'
+import { resetDatabase } from '../../fixtures/database'
+import { makeAircraft } from '../../fixtures/aircraft'
 
 beforeEach(resetDatabase)
 

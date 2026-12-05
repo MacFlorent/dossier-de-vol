@@ -1,5 +1,5 @@
 import type { Aircraft, PerformanceTable } from '@/types/aircraft'
-import type { AircraftSnapshot } from '@/types'
+import type { AircraftSnapshot } from '@/types/dossier'
 
 function makeTable(base: number): PerformanceTable {
   // weights x pressure altitudes x OATs = 2 x 2 x 2

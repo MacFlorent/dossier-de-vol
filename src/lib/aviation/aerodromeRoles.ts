@@ -1,4 +1,4 @@
-import type { FlightAerodrome } from '../../types'
+import type { FlightAerodrome } from '@/types/dossier'
 
 export type AeroRole = FlightAerodrome['role']
 

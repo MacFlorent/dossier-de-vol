@@ -14,6 +14,12 @@ installGlobalErrorHandlers()
 // ancienne base d'aérodromes, remplacée par IndexedDB ; supprimable après quelques versions
 localStorage.removeItem('dossier-de-vol:aerodromes_v2')
 
+// anciens dossiers, remplacés par IndexedDB et non repris ; supprimable après quelques versions
+localStorage.removeItem('dossier-de-vol:dossiers:index')
+for (const key of Object.keys(localStorage)) {
+  if (key.startsWith('dossier-de-vol:dossier:')) localStorage.removeItem(key)
+}
+
 const queryClient = createQueryClient()
 
 createRoot(document.getElementById('root')!).render(

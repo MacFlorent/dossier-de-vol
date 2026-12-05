@@ -24,7 +24,7 @@ afterEach(async () => {
 describe('DdvDatabase', () => {
   it('opens a new database at version MIGRATIONS.length with MIGRATIONS', async () => {
     const database = create({ migrations: MIGRATIONS })
-    expect((await database.db).version).toBe(3)
+    expect((await database.db).version).toBe(4)
   })
 
   it('applies every migration on a new database', async () => {

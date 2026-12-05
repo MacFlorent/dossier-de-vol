@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { FlightDossier, FuelInputs, FuelExtra, FlightBranch, FlightSegment } from '../../types'
+import type { FlightDossier, FuelInputs, FuelExtra, FlightBranch, FlightSegment } from '@/types/dossier'
 import { computeBranchFuel, DEFAULT_FUEL_INPUTS } from '../../lib/aviation/fuelCalc'
 import { totalFuelCapacityL } from '../../lib/aviation/wbCalc'
 import { aircraftLabel, maxEnduranceMin } from '@/lib/aircraft'
@@ -16,7 +16,7 @@ import { Badge } from '../../components/ui/Badge'
 import { SegmentCard } from '../../components/ui/SegmentCard'
 import { SegmentsSection } from '../../components/ui/SegmentsSection'
 import { TimelineDot } from '../../components/ui/TimelineDot'
-import { ChangeAircraftModal } from '../../components/ui/ChangeAircraftModal'
+import { ChangeAircraftModal } from '@/features/dossier/ChangeAircraftModal'
 import { DeleteIconButton } from '../../components/ui/DeleteIconButton'
 
 interface Props {

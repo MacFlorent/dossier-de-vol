@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Wind } from '../../types'
+import type { Wind } from '@/types/dossier'
 import { WindDialModal } from './WindDialModal'
 import { CompassIcon } from './icons'
 

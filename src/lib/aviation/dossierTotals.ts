@@ -1,5 +1,5 @@
 import { computeBranchFuel, DEFAULT_FUEL_INPUTS } from './fuelCalc'
-import type { FlightDossier } from '../../types'
+import type { FlightDossier } from '@/types/dossier'
 
 export interface DossierTotals {
   branchCount: number

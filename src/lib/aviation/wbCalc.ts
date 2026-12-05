@@ -1,4 +1,5 @@
-import type { StationLoading, WBResult } from '../../types'
+import type { StationLoading } from '@/types/dossier'
+import type { WBResult } from '@/types'
 import type { AircraftWb, WbPoint } from '@/types/aircraft'
 import { FUEL_DENSITY_KGL } from './constants'
 

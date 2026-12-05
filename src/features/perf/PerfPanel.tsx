@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
-import type { FlightDossier, TerrainPerfInputs, PerfConditions } from '../../types'
+import type { FlightDossier, TerrainPerfInputs } from '@/types/dossier'
+import type { PerfConditions } from '@/types'
 import { computeWB } from '../../lib/aviation/wbCalc'
 import { pressureAltitude, densityAltitude } from '../../lib/aviation/isa'
 import { findAerodrome, useAerodromeMap } from '@/features/aerodromes/queries'

@@ -1,13 +1,15 @@
-import { useState, useCallback, useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { listDossiers, deleteDossier, duplicateDossier, downloadDossier, loadDossierFromFile, saveDossier } from '../lib/storage'
-import { createNewDossier } from '../lib/dossierTransforms'
-import type { FlightDossier } from '../types'
+import { DossierFactory, type FlightDossier } from '@/types/dossier'
 import type { Aircraft } from '@/types/aircraft'
-import { Button } from '../components/ui/Button'
-import { DeleteIconButton } from '../components/ui/DeleteIconButton'
-import { Card } from '../components/ui/Card'
-import { NewDossierModal } from '../features/dossier/NewDossierModal'
+import { duplicateDossier } from '@/lib/dossier'
+import { downloadJson } from '@/utils/downloadJson'
+import { useDeleteDossier, useDossierList, useImportDossier, useSaveDossier } from '@/features/dossier/queries'
+import { DossierFileError, dossierFileName, parseDossierFile, serializeDossier } from '@/features/dossier/dossierFile'
+import { Button } from '@/components/ui/Button'
+import { DeleteIconButton } from '@/components/ui/DeleteIconButton'
+import { Card } from '@/components/ui/Card'
+import { NewDossierModal } from './NewDossierModal'
 
 function dossierRowKey(d: FlightDossier): string {
   return `${d.name}|${d.date}`
@@ -15,51 +17,53 @@ function dossierRowKey(d: FlightDossier): string {
 
 export function HomeScreen() {
   const navigate = useNavigate()
-  const [dossiers, setDossiers] = useState(() => listDossiers())
+  const { data: dossiers, isPending } = useDossierList()
+  const saveDossier = useSaveDossier()
+  const importDossier = useImportDossier()
+  const deleteDossier = useDeleteDossier()
   const [search, setSearch] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [showNewModal, setShowNewModal] = useState(false)
   const jsonFileInputRef = useRef<HTMLInputElement>(null)
 
-  const refresh = () => setDossiers(listDossiers())
+  const openDossier = (id: string) => navigate(`/dossier/${id}/branches`)
 
-  const openDossier = useCallback((dossier: FlightDossier) => {
-    saveDossier(dossier)
-    navigate(`/dossier/${dossier.id}/branches`)
-  }, [navigate])
+  /**
+   * Saves first, then opens: the dossier route reads it back from the database. `mutate`
+   * rather than `mutateAsync`: a write error is reported once, by the global banner.
+   */
+  const saveAndOpen = (dossier: FlightDossier) => {
+    saveDossier.mutate(dossier, { onSuccess: (saved) => openDossier(saved.id) })
+  }
 
-  const startNewDossier = useCallback((aircraft: Aircraft) => {
-    openDossier(createNewDossier(aircraft, new Date()))
-  }, [openDossier])
+  const startNewDossier = (aircraft: Aircraft) => saveAndOpen(DossierFactory.create(aircraft, new Date()))
 
-  const handleDelete = useCallback((id: string) => {
-    deleteDossier(id)
-    refresh()
-  }, [])
-
-  const handleDuplicate = useCallback((dossier: FlightDossier) => {
-    openDossier(duplicateDossier(dossier))
-  }, [openDossier])
-
-  const handleOpenFile = useCallback(async (file: File) => {
+  const handleOpenFile = async (file: File) => {
+    let dossier: FlightDossier
     try {
-      const dossier = await loadDossierFromFile(file)
-      openDossier(dossier)
+      dossier = parseDossierFile(await file.text())
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Fichier invalide')
+      // A bad file is the user's to fix: shown in the banner. Anything else is a bug: rethrown.
+      if (e instanceof DossierFileError) {
+        setError(e.message)
+        return
+      }
+      throw e
     }
-  }, [openDossier])
+    // Never overwrites a stored dossier: a copy of an existing one is saved under a new id.
+    importDossier.mutate(dossier, { onSuccess: (saved) => openDossier(saved.id) })
+  }
 
   const collisionKeys = useMemo(() => {
     const counts = new Map<string, number>()
-    for (const d of dossiers) {
+    for (const d of dossiers ?? []) {
       const key = dossierRowKey(d)
       counts.set(key, (counts.get(key) ?? 0) + 1)
     }
     return new Set([...counts.entries()].filter(([, count]) => count > 1).map(([key]) => key))
   }, [dossiers])
 
-  const filtered = dossiers.filter(d => d.name.toLowerCase().includes(search.toLowerCase()))
+  const filtered = (dossiers ?? []).filter((d) => d.name.toLowerCase().includes(search.toLowerCase()))
 
   return (
     <div className="min-h-full p-6 max-w-4xl mx-auto">
@@ -89,7 +93,7 @@ export function HomeScreen() {
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0]
-            if (file) handleOpenFile(file)
+            if (file) void handleOpenFile(file)
             e.target.value = ''
           }}
         />
@@ -102,13 +106,15 @@ export function HomeScreen() {
           </h2>
           <input
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher un dossier..."
             className="flex-1 min-w-48 max-w-xs text-sm bg-card border border-line rounded px-3 py-1.5 text-ink focus:border-amber focus:outline-none"
           />
         </div>
 
-        {dossiers.length === 0 ? (
+        {isPending ? (
+          <p className="text-muted text-sm">Chargement…</p>
+        ) : !dossiers || dossiers.length === 0 ? (
           <Card padding="lg" className="text-center">
             <p className="text-muted">Aucun dossier pour l'instant</p>
           </Card>
@@ -123,7 +129,7 @@ export function HomeScreen() {
                 key={d.id}
                 padding="md"
                 className="flex items-center gap-4 cursor-pointer"
-                onClick={() => openDossier(d)}
+                onClick={() => openDossier(d.id)}
               >
                 <div className="flex-1">
                   <div className="font-medium text-ink">
@@ -136,16 +142,16 @@ export function HomeScreen() {
                   </div>
                   <div className="text-sm text-muted">{d.date}</div>
                 </div>
-                <div className="flex gap-2" onClick={e => e.stopPropagation()}>
-                  <Button variant="ghost" size="sm" onClick={() => downloadDossier(d)}>
+                <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+                  <Button variant="ghost" size="sm" onClick={() => downloadJson(dossierFileName(d), serializeDossier(d))}>
                     ↓ Exporter
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleDuplicate(d)}>
+                  <Button variant="ghost" size="sm" onClick={() => saveAndOpen(duplicateDossier(d, new Date()))}>
                     Dupliquer
                   </Button>
                   <DeleteIconButton
                     ariaLabel={`Supprimer ${d.name}`}
-                    onDelete={() => handleDelete(d.id)}
+                    onDelete={() => deleteDossier.mutate(d.id)}
                     confirmMessage={`Supprimer le dossier "${d.name}" ?`}
                   />
                 </div>

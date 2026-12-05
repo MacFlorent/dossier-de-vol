@@ -1,6 +1,6 @@
 import { computeSegmentTiming } from './windTriangle'
 import { FUEL_DENSITY_KGL } from './constants'
-import type { FlightBranch, FuelInputs, FlightSegment } from '../../types'
+import type { FlightBranch, FuelInputs, FlightSegment } from '@/types/dossier'
 import type { AircraftRegime } from '@/types/aircraft'
 
 export const DEFAULT_FUEL_INPUTS: FuelInputs = {

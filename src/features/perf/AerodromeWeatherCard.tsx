@@ -1,4 +1,4 @@
-import type { TerrainPerfInputs, Wind } from '../../types'
+import type { TerrainPerfInputs, Wind } from '@/types/dossier'
 import type { Runway } from '@/types/aerodrome'
 import { headwindKt } from '../../lib/aviation/coordinates'
 import { Card } from '../../components/ui/Card'
