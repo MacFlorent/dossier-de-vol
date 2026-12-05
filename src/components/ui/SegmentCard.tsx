@@ -78,7 +78,7 @@ export function SegmentCard({
               onChange={e => onChange({ ...segment, distanceNm: Number(e.target.value) })} />
             <Input label="Cap°M" type="number" value={segment.headingMag ?? ''}
               onChange={e => onChange({ ...segment, headingMag: Number(e.target.value) })} />
-            <WindInput value={segment.wind} onChange={wind => onChange({ ...segment, wind })} />
+            <WindInput value={segment.wind ?? undefined} onChange={wind => onChange({ ...segment, wind: wind ?? null })} />
           </div>
           <div className="flex gap-4 text-xs text-dim">
             {timing ? (

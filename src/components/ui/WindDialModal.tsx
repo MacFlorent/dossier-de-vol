@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
-import type { Wind } from '@/types/dossier'
+import type { Wind } from '@/types/wind'
 import { pointToWind, windToPoint } from '../../lib/aviation/windDial'
 import { Modal } from './Modal'
 
@@ -13,7 +13,7 @@ const CARDINALS: [string, number][] = [['N', 0], ['E', 90], ['S', 180], ['W', 27
 interface WindDialModalProps {
   open: boolean
   onClose: () => void
-  value: Wind | null
+  value: Wind | undefined
   onChange: (wind: Wind) => void
 }
 
@@ -43,7 +43,7 @@ export function WindDialModal({ open, onClose, value, onChange }: WindDialModalP
 
   const roundedSpeedKt = value ? Math.round(value.speedKt) : 0
   const roundedDirectionDeg = value ? Math.round(value.directionDeg) : 0
-  const showArrow = value !== null && roundedSpeedKt > 0
+  const showArrow = value !== undefined && roundedSpeedKt > 0
   const base = showArrow ? windToPoint(value, RADIUS_PX, MAX_SPEED_KT) : { x: 0, y: 0 }
 
   return (

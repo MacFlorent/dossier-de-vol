@@ -1,4 +1,5 @@
 import type { Aircraft } from '@/types/aircraft'
+import type { Wind } from '@/types/wind'
 import { aircraftLabel } from '@/lib/aircraft'
 import { DEFAULT_FUEL_INPUTS } from '@/lib/aviation/fuelCalc'
 
@@ -11,11 +12,6 @@ export interface FlightAerodrome {
   id: string
   identifier: string             // code OACI
   role: 'DEP' | 'ARR' | 'ALTERNATE' | 'OVERFLY'
-}
-
-export interface Wind {
-  directionDeg: number  // °M, direction d'où vient le vent
-  speedKt: number
 }
 
 export type FlightSegmentRole = 'ENROUTE' | 'ALTERNATE'

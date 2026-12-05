@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react'
-import type { Wind } from '@/types/dossier'
+import { useState } from 'react'
+import type { Wind } from '@/types/wind'
 import { WindDialModal } from './WindDialModal'
 import { CompassIcon } from './icons'
 
 interface WindInputProps {
   label?: string
-  value: Wind | null
-  onChange: (wind: Wind | null) => void
+  value: Wind | undefined
+  onChange: (wind: Wind | undefined) => void
 }
 
 export function WindInput({ label = 'Vent', value, onChange }: WindInputProps) {
@@ -14,15 +14,22 @@ export function WindInput({ label = 'Vent', value, onChange }: WindInputProps) {
   const [speedText, setSpeedText] = useState(value?.speedKt?.toString() ?? '')
   const [dialOpen, setDialOpen] = useState(false)
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- TODO(refactor): resync text drafts from controlled value; needs key-based reset
+  // Les champs gardent un brouillon texte (on peut taper « 2 » avant « 270 »),
+  // mais doivent se recaler quand le parent change `value` (cadran, autre segment).
+  // Plutôt qu'un useEffect (rendu avec l'ancien brouillon, puis second rendu),
+  // on mémorise la valeur précédente et on remet les brouillons pendant le rendu :
+  // React rejoue alors tout de suite le composant, sans affichage intermédiaire.
+  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+  const [prevValue, setPrevValue] = useState(value)
+  if (value !== prevValue) {
+    setPrevValue(value)
     setDirText(value?.directionDeg?.toString() ?? '')
     setSpeedText(value?.speedKt?.toString() ?? '')
-  }, [value])
+  }
 
   const commit = (nextDirText: string, nextSpeedText: string) => {
     if (nextDirText === '' && nextSpeedText === '') {
-      onChange(null)
+      onChange(undefined)
       return
     }
     if (nextDirText === '' || nextSpeedText === '') return
