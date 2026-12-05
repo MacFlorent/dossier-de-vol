@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Aircraft } from '@/types/aircraft'
 import { aircraftCruiseSummary, aircraftLabel } from '@/lib/aircraft'
 import { useAircraftList } from '@/features/aircraft/queries'
-import { Button } from './Button'
+import { Button } from '@/components/ui/Button'
 
 interface ChangeAircraftModalProps {
   currentAircraftId: string

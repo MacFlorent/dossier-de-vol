@@ -1,24 +1,16 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import type { FlightDossier } from '@/types/dossier'
-import type { DossierTab } from '@/types'
 import { downloadDossier, getDossier, saveDossier } from '@/lib/storage'
-import { applyAircraftChange } from '@/lib/dossier'
-import { AppChrome } from '@/components/AppChrome'
+import { DossierHeader } from '@/features/dossier/DossierHeader'
+import { isDossierTab } from '@/features/dossier/tabs'
 import { DossierScreen } from '@/screens/DossierScreen'
+import { AppChrome } from './AppChrome'
 import { AppFrame } from './AppLayout'
-import { useChromeNavigation } from './useChromeNavigation'
-
-const DOSSIER_TABS: readonly DossierTab[] = ['branches', 'fuel', 'wb', 'perf']
-
-function isDossierTab(tab: string | undefined): tab is DossierTab {
-  return DOSSIER_TABS.includes(tab as DossierTab)
-}
 
 export function DossierRoute() {
   const { id = '', tab } = useParams()
   const navigate = useNavigate()
-  const chromeNav = useChromeNavigation()
 
   // Loaded once per id; re-synchronised during render when the URL points to another dossier.
   const [loaded, setLoaded] = useState(() => ({ id, dossier: getDossier(id) }))
@@ -30,7 +22,7 @@ export function DossierRoute() {
   if (!dossier) {
     return (
       <AppFrame>
-        <AppChrome screen="dossier" dossier={null} dossierTab={tab} onSetTab={() => {}} {...chromeNav} />
+        <AppChrome isHome={false} />
         <main className="flex-1 w-full max-w-7xl mx-auto p-6 text-center">
           <p className="text-ink mb-4">Dossier introuvable</p>
           <Link to="/" className="text-amber underline">Retour à l'accueil</Link>
@@ -46,18 +38,18 @@ export function DossierRoute() {
 
   return (
     <AppFrame>
-      <AppChrome
-        screen="dossier"
-        dossier={dossier}
-        dossierTab={tab}
-        // Re-clicking the active tab replaces the entry: one Back leaves the tab.
-        onSetTab={(t) => navigate(`/dossier/${id}/${t}`, { replace: t === tab })}
-        {...chromeNav}
-        onDownload={() => downloadDossier(dossier)}
-        onUpdateName={(name) => onUpdate({ ...dossier, name, updatedAt: new Date().toISOString() })}
-        onUpdateDate={(date) => onUpdate({ ...dossier, date, updatedAt: new Date().toISOString() })}
-        onChangeAircraft={(newAircraft) => onUpdate(applyAircraftChange(dossier, newAircraft))}
-      />
+      {/* App bar and dossier header stick together at the top. */}
+      <div className="sticky top-0 z-50">
+        <AppChrome isHome={false} compact />
+        <DossierHeader
+          dossier={dossier}
+          tab={tab}
+          // Re-clicking the active tab replaces the entry: one Back leaves the tab.
+          onSetTab={(t) => navigate(`/dossier/${id}/${t}`, { replace: t === tab })}
+          onUpdate={onUpdate}
+          onDownload={() => downloadDossier(dossier)}
+        />
+      </div>
       <main className="flex-1 overflow-auto w-full max-w-7xl mx-auto pb-16 md:pb-0">
         <DossierScreen dossier={dossier} activeTab={tab} onUpdate={onUpdate} />
       </main>

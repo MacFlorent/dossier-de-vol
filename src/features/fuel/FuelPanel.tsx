@@ -16,7 +16,7 @@ import { Badge } from '../../components/ui/Badge'
 import { SegmentCard } from '../../components/ui/SegmentCard'
 import { SegmentsSection } from '../../components/ui/SegmentsSection'
 import { TimelineDot } from '../../components/ui/TimelineDot'
-import { ChangeAircraftModal } from '../../components/ui/ChangeAircraftModal'
+import { ChangeAircraftModal } from '@/features/dossier/ChangeAircraftModal'
 import { DeleteIconButton } from '../../components/ui/DeleteIconButton'
 
 interface Props {

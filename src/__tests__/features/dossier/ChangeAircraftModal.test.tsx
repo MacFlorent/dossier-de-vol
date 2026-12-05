@@ -2,10 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { aircraftRepository } from '@/lib/database'
-import { ChangeAircraftModal } from '@/components/ui/ChangeAircraftModal'
-import { renderWithRouter } from '../renderWithRouter'
-import { resetDatabase } from '../fixtures/database'
-import { makeAircraft } from '../fixtures/aircraft'
+import { ChangeAircraftModal } from '@/features/dossier/ChangeAircraftModal'
+import { renderWithRouter } from '../../renderWithRouter'
+import { resetDatabase } from '../../fixtures/database'
+import { makeAircraft } from '../../fixtures/aircraft'
 
 const current = () => makeAircraft({ id: 'ac-1', registration: 'F-GABC', type: 'DR400' })
 const other = () => makeAircraft({ id: 'ac-2', registration: 'F-GXYZ', type: 'C172' })

@@ -7,7 +7,7 @@ interface Tab {
 }
 
 interface TabBarProps {
-  tabs: Tab[]
+  tabs: readonly Tab[]
   active: string
   onChange: (key: string) => void
   className?: string
