@@ -53,7 +53,7 @@ Les aérodromes restent identifiés par leur code OACI, qui est leur clé nature
 
    *Pourquoi :* les onglets cherchent plusieurs aérodromes à chaque rendu, et la base entière (environ 1200 entrées) tient en mémoire.
 4. **Code OACI normalisé** (espaces retirés, majuscules) à l'enregistrement, à la recherche et à l'import.
-5. **Ancien format refusé.** Les aérodromes modifiés à la main dans localStorage ne sont pas repris, et un export `version: 1` est refusé avec un message. *Si tu as saisi des TODA/LDA ou des aérodromes que tu veux garder, dis-le avant l'exécution : on ajoutera un import de l'ancien format.*
+5. **Ancien format refusé.** Les aérodromes modifiés à la main dans localStorage ne sont pas repris, et un export `version: 1` est refusé avec un message. Validé le 2026-12-05 : aucune donnée existante à reprendre, seul l'import JSON au format `version: 2` est gardé.
 6. **`findIcaoByCoords` est supprimé.** Rien ne l'utilise.
 
 ## Hors périmètre (noté pour la migration de l'onglet Perf)
