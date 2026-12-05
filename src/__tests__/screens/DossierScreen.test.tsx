@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { DossierScreen } from '../../screens/DossierScreen'
 import type { FlightDossier } from '../../types'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
+import { renderWithRouter } from '../renderWithRouter'
 
 function makeDossier(): FlightDossier {
   return {
@@ -24,12 +25,12 @@ function makeDossier(): FlightDossier {
 
 describe('DossierScreen', () => {
   it('always mounts the print sheet, regardless of the active tab', () => {
-    render(<DossierScreen dossier={makeDossier()} activeTab="fuel" onUpdate={vi.fn()} />)
+    renderWithRouter(<DossierScreen dossier={makeDossier()} activeTab="fuel" onUpdate={vi.fn()} />)
     expect(screen.getByText('Masse & Centrage')).toBeInTheDocument()
   })
 
   it('mounts the print sheet inside a .print-only wrapper', () => {
-    const { container } = render(<DossierScreen dossier={makeDossier()} activeTab="branches" onUpdate={vi.fn()} />)
+    const { container } = renderWithRouter(<DossierScreen dossier={makeDossier()} activeTab="branches" onUpdate={vi.fn()} />)
     const printOnly = container.querySelector('.print-only')
     expect(printOnly).not.toBeNull()
     expect(printOnly?.textContent).toContain('Masse & Centrage')

@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import type { FlightDossier, TerrainPerfInputs, PerfConditions } from '../../types'
 import { computeWB } from '../../lib/aviation/wbCalc'
 import { pressureAltitude, densityAltitude } from '../../lib/aviation/isa'
-import { getAerodrome } from '../../lib/icao/aerodromeDb'
+import { findAerodrome, useAerodromeMap } from '@/features/aerodromes/queries'
 import { ROLE_LABELS, ROLE_COLORS, type AeroRole } from '../../lib/aviation/aerodromeRoles'
 import { Card } from '../../components/ui/Card'
 import { Badge } from '../../components/ui/Badge'
@@ -35,6 +35,8 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
   const [activeIcao, setActiveIcao] = useState('')
   const [showAdd, setShowAdd] = useState(false)
   const [editingIcao, setEditingIcao] = useState<string | null>(null)
+  // While the base is loading, every aerodrome is unknown (ICAO shown alone, no runway).
+  const { data: aerodromeMap } = useAerodromeMap()
 
   // Departure weight, capped at the MTOW; unknown without weight and balance.
   const depWeight = useMemo(() => {
@@ -123,7 +125,7 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
 
         {activeTab && (() => {
           const icao = activeTab.icao
-          const aero = getAerodrome(icao)
+          const aero = findAerodrome(aerodromeMap, icao)
           const inputs = { ...DEFAULT_PERF, ...perfInputs[icao] }
           const elevation = inputs.elevation ?? aero?.elevationFt ?? 0
           const qnh = inputs.qnh ?? 1013

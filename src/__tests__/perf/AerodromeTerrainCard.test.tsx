@@ -2,11 +2,12 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AerodromeTerrainCard } from '../../features/perf/AerodromeTerrainCard'
-import type { RunwayInfo, TerrainPerfInputs } from '../../types'
+import type { TerrainPerfInputs } from '../../types'
+import type { Runway } from '@/types/aerodrome'
 
-const runways: RunwayInfo[] = [
-  { ident: '09', headingMag: 90, lengthFt: 3000, surface: 'hard', toda: 900, lda: 850 },
-  { ident: '27', headingMag: 270, lengthFt: 3000, surface: 'hard', toda: 900, lda: 850 },
+const runways: Runway[] = [
+  { ident: '09', headingMagDeg: 90, lengthFt: 3000, surface: 'hard', todaM: 900, ldaM: 850 },
+  { ident: '27', headingMagDeg: 270, lengthFt: 3000, surface: 'hard', todaM: 900, ldaM: 850 },
 ]
 
 function makeInputs(overrides: Partial<TerrainPerfInputs> = {}): TerrainPerfInputs {

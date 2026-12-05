@@ -1,42 +1,71 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type { ReactElement } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-
-const mockUpsert = vi.fn()
-vi.mock('../../lib/icao/aerodromeDb', () => ({
-  getAerodrome: (icao: string) =>
-    icao === 'LFPN' ? { icao: 'LFPN', name: 'Toussus', lat: 48.75, lng: 2.11, elevationFt: 538, runways: [], updatedAt: '' } : undefined,
-  upsertAerodrome: (a: unknown) => mockUpsert(a),
-}))
-
+import { QueryClientProvider } from '@tanstack/react-query'
 import { AerodromeQuickEditModal } from '../../features/perf/AerodromeQuickEditModal'
+import { aerodromeRepository } from '@/lib/database'
+import { resetDatabase } from '../fixtures/database'
+import { makeAerodrome } from '../fixtures/aerodrome'
+import { createTestQueryClient } from '../renderWithRouter'
+
+function renderModal(ui: ReactElement) {
+  return render(<QueryClientProvider client={createTestQueryClient()}>{ui}</QueryClientProvider>)
+}
 
 describe('AerodromeQuickEditModal', () => {
-  beforeEach(() => mockUpsert.mockClear())
-
-  it('shows the aerodrome name pre-filled from the referential', () => {
-    render(<AerodromeQuickEditModal icao="LFPN" onClose={vi.fn()} />)
-    expect(screen.getByDisplayValue('Toussus')).toBeInTheDocument()
+  beforeEach(async () => {
+    await resetDatabase()
+    await aerodromeRepository.save(makeAerodrome({ name: 'Toussus' }))
   })
 
-  it('starts with a blank draft when the ICAO is not in the referential', () => {
-    render(<AerodromeQuickEditModal icao="LFXX" onClose={vi.fn()} />)
-    expect(screen.getByDisplayValue('')).toBeInTheDocument()
+  it('shows the aerodrome name pre-filled from the database', async () => {
+    renderModal(<AerodromeQuickEditModal icao="LFPN" onClose={vi.fn()} />)
+    expect(await screen.findByDisplayValue('Toussus')).toBeInTheDocument()
   })
 
-  it('calls upsertAerodrome and onClose when saving', async () => {
+  it('opens an empty form for an unknown ICAO: no 0 in position or elevation', async () => {
+    renderModal(<AerodromeQuickEditModal icao="LFXX" onClose={vi.fn()} />)
+    expect(await screen.findByLabelText('Nom')).toHaveValue('')
+    expect(screen.getByLabelText('OACI')).toHaveValue('LFXX')
+    expect(screen.getByLabelText('Latitude (°)')).toHaveValue(null)
+    expect(screen.getByLabelText('Longitude (°)')).toHaveValue(null)
+    expect(screen.getByLabelText('Élévation (ft)')).toHaveValue(null)
+  })
+
+  it('saves an unknown aerodrome without position, then closes', async () => {
     const onClose = vi.fn()
-    render(<AerodromeQuickEditModal icao="LFPN" onClose={onClose} />)
-    await userEvent.click(screen.getByText('Enregistrer'))
-    expect(mockUpsert).toHaveBeenCalledWith(expect.objectContaining({ icao: 'LFPN', name: 'Toussus' }))
-    expect(onClose).toHaveBeenCalledOnce()
+    renderModal(<AerodromeQuickEditModal icao="LFXX" onClose={onClose} />)
+    await userEvent.type(await screen.findByLabelText('Nom'), 'Terrain privé')
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce())
+    const saved = await aerodromeRepository.get('LFXX')
+    expect(saved?.name).toBe('Terrain privé')
+    expect(saved).not.toHaveProperty('position')
+    expect(saved).not.toHaveProperty('elevationFt')
+  })
+
+  it('saves the changed name of a known aerodrome', async () => {
+    const onClose = vi.fn()
+    renderModal(<AerodromeQuickEditModal icao="LFPN" onClose={onClose} />)
+    const name = await screen.findByDisplayValue('Toussus')
+    await userEvent.clear(name)
+    await userEvent.type(name, 'Toussus-le-Noble')
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce())
+    expect((await aerodromeRepository.get('LFPN'))?.name).toBe('Toussus-le-Noble')
+  })
+
+  it('opens the stored aerodrome for a non-normalized ICAO', async () => {
+    renderModal(<AerodromeQuickEditModal icao="lf pn" onClose={vi.fn()} />)
+    expect(await screen.findByDisplayValue('Toussus')).toBeInTheDocument()
   })
 
   it('calls onClose without saving when cancelling', async () => {
     const onClose = vi.fn()
-    render(<AerodromeQuickEditModal icao="LFPN" onClose={onClose} />)
-    await userEvent.click(screen.getByText('Annuler'))
-    expect(mockUpsert).not.toHaveBeenCalled()
+    renderModal(<AerodromeQuickEditModal icao="LFXX" onClose={onClose} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Annuler' }))
     expect(onClose).toHaveBeenCalledOnce()
+    expect(await aerodromeRepository.get('LFXX')).toBeUndefined()
   })
 })

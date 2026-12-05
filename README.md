@@ -39,7 +39,6 @@ npm run dev
 | `npm run typecheck` | vérification des types (`tsc -b`) |
 | `npm test` | tests Vitest (mode watch) |
 | `npm run coverage` | tests avec couverture |
-| `npm run build:aerodromes` | régénère `resources/aerodromes.json` depuis OurAirports |
 
 ## Contribuer
 

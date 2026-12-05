@@ -1,32 +1,36 @@
-import { useState } from 'react'
-import type { StoredAerodrome } from '../../types'
-import { getAerodrome, upsertAerodrome } from '../../lib/icao/aerodromeDb'
-import { Modal } from '../../components/ui/Modal'
-import { Button } from '../../components/ui/Button'
-import { AerodromeEditForm } from '../aerodromes/AerodromeEditForm'
+import { Modal } from '@/components/ui/Modal'
+import { AerodromeEditForm } from '@/features/aerodromes/AerodromeEditForm'
+import { findAerodrome, useAerodromeMap, useSaveAerodrome } from '@/features/aerodromes/queries'
+import { AerodromeFactory } from '@/types/aerodrome'
 
 interface Props {
   icao: string
   onClose: () => void
 }
 
+/**
+ * Edits the aerodrome of a Perf tab. An ICAO missing from the base opens an empty form (no
+ * position or elevation invented). Saving invalidates the aerodrome query: the tab shows the
+ * new values.
+ */
 export function AerodromeQuickEditModal({ icao, onClose }: Props) {
-  const [draft, setDraft] = useState<StoredAerodrome>(
-    () => getAerodrome(icao) ?? { icao, name: '', lat: 0, lng: 0, elevationFt: 0, runways: [], updatedAt: '' }
-  )
-
-  const save = () => {
-    upsertAerodrome({ ...draft, updatedAt: new Date().toISOString() })
-    onClose()
-  }
+  const { data: aerodromeMap, isError } = useAerodromeMap()
+  const save = useSaveAerodrome()
 
   return (
     <Modal open onClose={onClose} title={`Aérodrome ${icao}`}>
-      <AerodromeEditForm draft={draft} onChange={setDraft} />
-      <div className="flex gap-2 mt-3">
-        <Button size="sm" onClick={save}>Enregistrer</Button>
-        <Button variant="ghost" size="sm" onClick={onClose}>Annuler</Button>
-      </div>
+      {aerodromeMap ? (
+        // The form reads `initial` once: it is mounted only once the base is loaded.
+        <AerodromeEditForm
+          initial={findAerodrome(aerodromeMap, icao) ?? AerodromeFactory.empty(icao)}
+          onSave={(a) => save.mutate(a, { onSuccess: onClose })}
+          onCancel={onClose}
+        />
+      ) : isError ? (
+        <p className="text-sm text-red">Base d'aérodromes indisponible.</p>
+      ) : (
+        <p className="text-muted text-sm">Chargement…</p>
+      )}
     </Modal>
   )
 }

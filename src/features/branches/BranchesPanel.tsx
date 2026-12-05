@@ -5,7 +5,7 @@ import iconUrl from 'leaflet/dist/images/marker-icon.png'
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
 import type { AircraftSnapshot, FlightBranch, FlightAerodrome, FlightSegment } from '../../types'
-import { getAerodromeDb, getAerodrome } from '../../lib/icao/aerodromeDb'
+import { findAerodrome, useAerodromeList, useAerodromeMap } from '@/features/aerodromes/queries'
 import { ROLE_LABELS, ROLE_COLORS, ROLE_CYCLE, formatAlternateLabel, type AeroRole } from '../../lib/aviation/aerodromeRoles'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -65,9 +65,9 @@ function AddAerodromeModal({ onAdd, onClose }: AddAerodromeModalProps) {
   const [role, setRole] = useState<AeroRole>('OVERFLY')
   const [freeMode, setFreeMode] = useState(false)
   const [identifier, setIdentifier] = useState('')
-  const db = useMemo(() => getAerodromeDb(), [])
+  const { data: db } = useAerodromeList()
   const suggestions = useMemo(() => {
-    if (query.length < 1) return []
+    if (query.length < 1 || !db) return []
     const q = query.toUpperCase()
     return db.filter(a => a.icao.startsWith(q) || a.name.toUpperCase().includes(q)).slice(0, 8)
   }, [query, db])
@@ -136,14 +136,17 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
   const [showAddAero, setShowAddAero] = useState(false)
   const [showMap, setShowMap] = useState(false)
 
+  // While the base is loading, every aerodrome is unknown.
+  const { data: aerodromeMap } = useAerodromeMap()
   const resolved = useMemo(() =>
-    branch.aerodromes.map(a => ({ a, aero: getAerodrome(a.identifier) }))
-  , [branch.aerodromes])
+    branch.aerodromes.map(a => ({ a, aero: findAerodrome(aerodromeMap, a.identifier) }))
+  , [branch.aerodromes, aerodromeMap])
 
-  const positions: [number, number][] = resolved.filter(r => r.aero).map(r => [r.aero!.lat, r.aero!.lng])
-  const routePositions: [number, number][] = resolved
-    .filter(r => r.aero && (r.a.role === 'DEP' || r.a.role === 'ARR'))
-    .map(r => [r.aero!.lat, r.aero!.lng])
+  // Only aerodromes with a known position are drawn on the map.
+  const located = resolved.flatMap(({ a, aero }) =>
+    aero?.position ? [{ a, aero, latLng: [aero.position.latDeg, aero.position.lonDeg] as [number, number] }] : [])
+  const positions = located.map(r => r.latLng)
+  const routePositions = located.filter(r => r.a.role === 'DEP' || r.a.role === 'ARR').map(r => r.latLng)
   const center: [number, number] = positions.length > 0
     ? [positions.reduce((s, p) => s + p[0], 0) / positions.length, positions.reduce((s, p) => s + p[1], 0) / positions.length]
     : [46.5, 2.5]
@@ -153,7 +156,7 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
   const alternateSegment = branch.segments.find(s => s.role === 'ALTERNATE')
   const alternateAero = branch.aerodromes.find(a => a.role === 'ALTERNATE')
   const alternateLabel = alternateAero
-    ? formatAlternateLabel(alternateAero.identifier, getAerodrome(alternateAero.identifier)?.name)
+    ? formatAlternateLabel(alternateAero.identifier, findAerodrome(aerodromeMap, alternateAero.identifier)?.name)
     : undefined
 
   const addAerodrome = (a: Omit<FlightAerodrome, 'id'>) => {
@@ -199,9 +202,9 @@ function BranchView({ branch, speedKt, onChange }: BranchViewProps) {
                 url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
                 subdomains="abcd" maxZoom={19} />
               {routePositions.length >= 2 && <Polyline positions={routePositions} color={ROUTE_COLOR_HEX} weight={2} opacity={0.8} />}
-              {resolved.filter(r => r.aero).map(({ a, aero }) => (
-                <Marker key={a.id} position={[aero!.lat, aero!.lng]} icon={ROLE_ICONS[a.role]}>
-                  <Popup>{ROLE_LABELS[a.role]} — {a.identifier} — {aero!.name}</Popup>
+              {located.map(({ a, aero, latLng }) => (
+                <Marker key={a.id} position={latLng} icon={ROLE_ICONS[a.role]}>
+                  <Popup>{ROLE_LABELS[a.role]} — {a.identifier} — {aero.name}</Popup>
                 </Marker>
               ))}
             </MapContainer>

@@ -5,7 +5,7 @@ import { totalFuelCapacityL } from '../../lib/aviation/wbCalc'
 import { aircraftLabel, maxEnduranceMin } from '@/lib/aircraft'
 import type { Aircraft } from '@/types/aircraft'
 import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
-import { getAerodrome } from '../../lib/icao/aerodromeDb'
+import { findAerodrome, useAerodromeMap } from '@/features/aerodromes/queries'
 import { formatAlternateLabel } from '../../lib/aviation/aerodromeRoles'
 import { FlightTabStrip } from '../../components/ui/FlightTabStrip'
 import { formatDuration } from '../../lib/format'
@@ -32,6 +32,8 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
   // Unknown (absent) without weight and balance: never shown as 0.
   const fuelCapacity = aircraft.wb ? totalFuelCapacityL(aircraft.wb) : undefined
   const enduranceMin = maxEnduranceMin(aircraft)
+  // While the base is loading, the alternate aerodrome is unknown: its code is shown alone.
+  const { data: aerodromeMap } = useAerodromeMap()
 
   const [activeBranchId, setActiveBranchId] = useState(() => branches[0]?.id ?? '')
   const [showChangeModal, setShowChangeModal] = useState(false)
@@ -87,7 +89,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
   const alternateSegment = activeBranch.segments.find(s => s.role === 'ALTERNATE')
   const alternateAero = activeBranch.aerodromes.find(a => a.role === 'ALTERNATE')
   const alternateLabel = alternateAero
-    ? formatAlternateLabel(alternateAero.identifier, getAerodrome(alternateAero.identifier)?.name)
+    ? formatAlternateLabel(alternateAero.identifier, findAerodrome(aerodromeMap, alternateAero.identifier)?.name)
     : undefined
 
   return (
