@@ -1,6 +1,7 @@
 // Form model of the aircraft editor. Numeric fields are kept as text ('' = absent) so that
 // the user can type freely; formToAircraft is the single place where text becomes a typed
 // Aircraft, or a list of French error messages. Pure functions, easy to test.
+import { isBlank, parseNumber } from '@/utils/parse'
 import { isAircraft, normalizeRegistration } from '@/lib/aircraft'
 import { validatePerformanceTable } from '@/lib/aviation/perfTableValidation'
 import type {
@@ -77,18 +78,6 @@ export function aircraftToForm(aircraft: Aircraft): AircraftForm {
     landingJson: toJson(aircraft.performance?.landing),
   }
 }
-
-type Parsed = { value: number } | { value?: undefined; invalid?: true }
-
-/** '' or spaces: absent. Decimal comma accepted. Anything else non numeric: invalid. */
-export function parseNumber(text: string): Parsed {
-  const trimmed = text.trim().replace(',', '.')
-  if (trimmed === '') return {}
-  const value = Number(trimmed)
-  return Number.isFinite(value) ? { value } : { invalid: true }
-}
-
-export const isBlank = (text: string) => text.trim() === ''
 
 function parseRegimes(rows: RegimeForm[], errors: string[]): AircraftRegime[] {
   const regimes: AircraftRegime[] = []
