@@ -6,7 +6,8 @@ interface AppChromeProps {
   isHome: boolean
   /**
    * Compact bar, used above the dossier header: no tagline, and a bottom border on the bar itself.
-   * The header below then draws the outer bottom border.
+   * The header below then draws the outer bottom border. Not sticky: the wrapper holding the
+   * bar and the header is the sticky element.
    */
   compact?: boolean
 }
@@ -18,7 +19,7 @@ export function AppChrome({ isHome, compact = false }: AppChromeProps) {
 
   return (
     <header
-      className="sticky top-0 z-50 flex flex-col no-print"
+      className={`${compact ? '' : 'sticky top-0 z-50 '}flex flex-col no-print`}
       style={{ backgroundColor: 'var(--color-chrome)', borderBottom: compact ? undefined : '1px solid var(--color-line)' }}
     >
       <div className={`flex items-center gap-3 px-4 py-2 ${compact ? 'border-b border-line' : ''}`}>

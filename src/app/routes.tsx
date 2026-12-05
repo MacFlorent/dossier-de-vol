@@ -3,8 +3,8 @@ import { HomeScreen } from '@/features/home/HomeScreen'
 import { AircraftList } from '@/features/aircraft/AircraftList'
 import { EditAircraftRoute, NewAircraftRoute } from '@/features/aircraft/AircraftEditorRoutes'
 import { AerodromeList } from '@/features/aerodromes/AerodromeList'
+import { DossierRoute } from '@/features/dossier/DossierRoute'
 import { AppLayout } from './AppLayout'
-import { DossierRoute } from './DossierRoute'
 import { DossierIndexRedirect, RethrowRouteError } from './routeElements'
 
 export const routes: RouteObject[] = [

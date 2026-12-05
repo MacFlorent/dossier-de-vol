@@ -18,6 +18,16 @@ describe('AppChrome — top bar', () => {
     expect(screen.queryByText('préparation de vol VFR')).not.toBeInTheDocument()
   })
 
+  it('is sticky when not compact', () => {
+    const { container } = renderWithRouter(<AppChrome isHome />)
+    expect(container.querySelector('header')).toHaveClass('sticky')
+  })
+
+  it('is not sticky when compact: the wrapper around it and the dossier header is', () => {
+    const { container } = renderWithRouter(<AppChrome isHome={false} compact />)
+    expect(container.querySelector('header')).not.toHaveClass('sticky')
+  })
+
   it('does not render the dossier identity block nor the mobile tab bar', () => {
     renderWithRouter(<AppChrome isHome />)
     expect(screen.queryByRole('button', { name: 'Changer' })).not.toBeInTheDocument()

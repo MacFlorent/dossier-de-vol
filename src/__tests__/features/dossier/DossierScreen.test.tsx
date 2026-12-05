@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { DossierScreen } from '../../screens/DossierScreen'
+import { DossierScreen } from '@/features/dossier/DossierScreen'
 import type { FlightDossier } from '@/types/dossier'
-import { makeAircraftSnapshot } from '../fixtures/aircraft'
-import { renderWithRouter } from '../renderWithRouter'
+import { makeAircraftSnapshot } from '@/__tests__/fixtures/aircraft'
+import { renderWithRouter } from '@/__tests__/renderWithRouter'
 
 function makeDossier(): FlightDossier {
   return {

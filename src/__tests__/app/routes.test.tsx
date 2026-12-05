@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from '@/app/routes'
 import { createQueryClient } from '@/app/queryClient'
@@ -20,10 +20,10 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
   }
 }
 
-function renderAt(initialEntries: string[]) {
+function renderAt(initialEntries: string[], queryClient: QueryClient = createQueryClient()) {
   const router = createMemoryRouter(routes, { initialEntries, initialIndex: initialEntries.length - 1 })
   render(
-    <QueryClientProvider client={createQueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
@@ -34,7 +34,18 @@ const tabButton = (label: string) => screen.getByRole('button', { name: label })
 const findTabButton = (label: string) => screen.findByRole('button', { name: label })
 
 beforeEach(resetDatabase)
-afterEach(() => localStorage.clear())
+afterEach(() => {
+  vi.restoreAllMocks()
+  localStorage.clear()
+})
+
+/** Renames the open dossier through the header. */
+async function renameTo(name: string) {
+  await userEvent.click(await screen.findByTitle('Cliquer pour renommer'))
+  const input = screen.getByRole('textbox')
+  await userEvent.clear(input)
+  await userEvent.type(input, `${name}{Enter}`)
+}
 
 describe('routes', () => {
   it('renders the home screen on /', () => {
@@ -135,6 +146,68 @@ describe('routes', () => {
     await userEvent.type(input, 'Nouveau nom{Enter}')
     await vi.waitFor(async () => expect((await dossierRepository.get('d-1'))?.name).toBe('Nouveau nom'))
     expect(screen.getByTitle('Cliquer pour renommer')).toHaveTextContent('Nouveau nom')
+  })
+
+  it('shows the new name after leaving and reopening a renamed dossier, and has it in the database', async () => {
+    await dossierRepository.save(makeDossier())
+    const router = renderAt(['/', '/dossier/d-1/branches'])
+    await renameTo('Nouveau nom')
+
+    // Leaving the dossier unmounts the route; opening it again mounts a new one.
+    await act(() => router.navigate('/'))
+    expect(screen.getByRole('button', { name: '+ Nouveau dossier' })).toBeInTheDocument()
+    await act(() => router.navigate('/dossier/d-1/branches'))
+
+    expect(await screen.findByTitle('Cliquer pour renommer')).toHaveTextContent('Nouveau nom')
+    expect((await dossierRepository.get('d-1'))?.name).toBe('Nouveau nom')
+  })
+
+  it('keeps the second of two renames made without waiting for the first save', async () => {
+    await dossierRepository.save(makeDossier())
+    const queryClient = createQueryClient()
+    renderAt(['/dossier/d-1/branches'], queryClient)
+    await renameTo('Premier')
+    await renameTo('Second')
+
+    await vi.waitFor(() => expect(queryClient.isMutating()).toBe(0))
+    expect((await dossierRepository.get('d-1'))?.name).toBe('Second')
+    expect(screen.getByTitle('Cliquer pour renommer')).toHaveTextContent('Second')
+  })
+
+  it('shows "Dossier introuvable" for an unknown id only once loading is over', async () => {
+    let release!: () => void
+    const gate = new Promise<void>(resolve => { release = resolve })
+    const realGet = dossierRepository.get.bind(dossierRepository)
+    vi.spyOn(dossierRepository, 'get').mockImplementation(async (id) => {
+      await gate
+      return realGet(id)
+    })
+    renderAt(['/dossier/inconnu/branches'])
+
+    expect(await screen.findByText('Chargement…')).toBeInTheDocument()
+    // Let the query run as far as it can: it stays pending on the gate.
+    await act(() => new Promise(resolve => setTimeout(resolve, 50)))
+    expect(screen.getByText('Chargement…')).toBeInTheDocument()
+    expect(screen.queryByText('Dossier introuvable')).not.toBeInTheDocument()
+
+    release()
+    expect(await screen.findByText('Dossier introuvable')).toBeInTheDocument()
+    expect(screen.queryByText('Chargement…')).not.toBeInTheDocument()
+  })
+
+  it('does not read the dossier again from the database when the tab changes', async () => {
+    await dossierRepository.save(makeDossier())
+    const get = vi.spyOn(dossierRepository, 'get')
+    renderAt(['/dossier/d-1/branches'])
+    await screen.findByTitle('Cliquer pour renommer')
+
+    await userEvent.click(tabButton('Carbu'))
+    await userEvent.click(tabButton('M&C'))
+    await userEvent.click(tabButton('Perf'))
+    await userEvent.click(tabButton('Vols'))
+    expect(tabButton('Vols')).toHaveClass('bg-amber')
+
+    expect(get).toHaveBeenCalledTimes(1)
   })
 
   it('prefills the editor with the duplicated aircraft on /aircraft/new?duplicate=<id>', async () => {
