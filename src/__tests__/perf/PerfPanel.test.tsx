@@ -154,7 +154,14 @@ describe('PerfPanel', () => {
     const onUpdateRegulatory = vi.fn()
     renderPanel(<PerfPanel dossier={makeDossier()} onUpdate={vi.fn()} onUpdateRegulatory={onUpdateRegulatory} onUpdateExtraAerodromes={vi.fn()} />)
     fireEvent.change(screen.getByDisplayValue('1'), { target: { value: '0.5' } })
-    expect(onUpdateRegulatory).not.toHaveBeenCalledWith(expect.toSatisfy((v: number) => v < 1))
+    expect(onUpdateRegulatory).toHaveBeenLastCalledWith(1)
+  })
+
+  it('writes 1 when the margin is not finite', () => {
+    const onUpdateRegulatory = vi.fn()
+    renderPanel(<PerfPanel dossier={makeDossier()} onUpdate={vi.fn()} onUpdateRegulatory={onUpdateRegulatory} onUpdateExtraAerodromes={vi.fn()} />)
+    fireEvent.change(screen.getByDisplayValue('1'), { target: { value: '1e999' } })
+    expect(onUpdateRegulatory).toHaveBeenLastCalledWith(1)
   })
 
   it('titles the aerodrome card with ICAO and name when the aerodrome is in the referential', async () => {

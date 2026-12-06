@@ -113,7 +113,10 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
             <input
               type="number" min={1} step={0.01}
               value={perfRegulatoryFactor}
-              onChange={e => onUpdateRegulatory(Math.max(1, Number(e.target.value) || 1))}
+              onChange={e => {
+                const value = Number(e.target.value)
+                onUpdateRegulatory(Number.isFinite(value) ? Math.max(1, value) : 1)
+              }}
               className="w-24 text-right font-mono text-sm bg-card border border-line rounded px-2 py-1 text-ink focus:outline-none focus:border-amber focus:ring-1 focus:ring-amber"
             />
             <span className="text-xs text-dim">1.15 pour clubs Alcyons</span>
