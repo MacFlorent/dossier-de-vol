@@ -4,7 +4,7 @@ Ce document décrit comment le code est organisé et pourquoi. Chaque règle est
 
 Il est écrit pour être repris tel quel dans un autre projet React + Vite + TypeScript (par exemple `heure-de-vol`). Les noms propres au métier (avion, dossier, aérodrome) n'apparaissent que comme exemples.
 
-Ce document décrit la **cible** de la refonte en cours. Les fonctionnalités **avion** (`features/aircraft/`, la référence), **aérodromes** (`features/aerodromes/`), **accueil** (`features/home/`), la **coquille du dossier** (`features/dossier/` : route, en-tête, enregistrement, import/export), l'onglet **Vols** (`features/dossier/branches/` et `features/dossier/segments/`, édition en fonctions pures dans `lib/branch.ts`), l'onglet **Carbu** (`features/dossier/fuel/`, saisies dans `lib/fuel.ts`), l'onglet **M&C** (`features/dossier/wb/`, chargement dans `lib/wb.ts`) et l'onglet **Perf** (`features/dossier/perf/`, saisies dans `lib/perf.ts`) sont migrées : repository IndexedDB, hooks `queries.ts` et factory de type (sections 2 et 3). La feuille d'**impression** (`features/dossier/print/`) est migrée aussi. Chaque onglet migré a renommé ses champs et renforcé `isDossier`, sans convertir les dossiers enregistrés (un dossier à l'ancienne forme est ignoré) : la vérification de `isDossier` couvre désormais toute la forme du dossier. Toutes les fonctionnalités sont donc migrées ; seuls subsistent, à l'étape 3, des utilitaires de `lib/` à replacer (`format.ts` vers `utils/`, `format/axisTicks.ts` vers `features/dossier/wb/`, `useMediaQuery.ts` vers `features/dossier/`). Le reste décrit l'état actuel du code.
+Ce document décrit la structure **réelle** du code : la refonte est terminée (2026-12-06), toutes les fonctionnalités suivent ces règles et chaque exemple cité existe. Les fonctionnalités sont **avion** (`features/aircraft/`, la référence), **aérodromes** (`features/aerodromes/`), **accueil** (`features/home/`) et **dossier** (`features/dossier/` : route, en-tête, enregistrement, import/export, et les onglets Vols `branches/` et `segments/`, Carbu `fuel/`, M&C `wb/`, Perf `perf/`, ainsi que la feuille d'impression `print/`). Chaque onglet a renommé ses champs et renforcé `isDossier`, sans convertir les dossiers enregistrés (un dossier à l'ancienne forme est ignoré) : la vérification de `isDossier` couvre toute la forme du dossier.
 
 ## Sommaire
 
@@ -28,10 +28,9 @@ src/
 ├── components/ui/        # Composants génériques partagés (Button, Card, Modal, …)
 ├── features/             # Un dossier par fonctionnalité (ex. aircraft/, dossier/fuel/)
 │   └── <x>/              #   composants, hooks, queries.ts, calculs propres à <x>
-├── lib/                  # Infrastructure et moteurs métier (database/, aviation/)
+├── lib/                  # Infrastructure et moteurs métier (database/, aviation/) et règles du domaine (aircraft.ts, dossier.ts, …)
 ├── types/                # Types métier partagés, un fichier par domaine
-├── utils/                # Petites fonctions génériques (format, nombres, dates, logger)
-├── constants/
+├── utils/                # Petites fonctions génériques (format, parse, guards, downloadJson, logger)
 └── __tests__/            # Arbre de tests miroir de src/ (voir section 7)
 ```
 
@@ -40,14 +39,14 @@ src/
 > Utilisé par une seule feature → vit dans le dossier de cette feature.
 > Utilisé par deux ou plus → remonte dans un dossier partagé (`types/`, `components/ui/`, `lib/`, `utils/`).
 
-**Exception connue : `features/dossier/DossierRoute.tsx` importe `AppChrome` et `AppFrame` depuis `app/`.** Une feature n'importe normalement pas `app/` (l'assemblage dépend des features, pas l'inverse). Ici la route du dossier n'utilise pas le layout partagé : elle rend sa propre barre compacte et l'en-tête du dossier collés en haut de page, ce qui impose de composer elle-même la barre de l'app et le cadre.
+**Exception connue : `features/dossier/DossierRoute.tsx` importe `AppChrome` (`app/AppChrome.tsx`) et `AppFrame` (`app/AppLayout.tsx`) depuis `app/`.** Une feature n'importe normalement pas `app/` (l'assemblage dépend des features, pas l'inverse). Ici la route du dossier n'utilise pas le layout partagé : elle rend sa propre barre compacte et l'en-tête du dossier collés en haut de page, ce qui impose de composer elle-même la barre de l'app et le cadre.
 
 *Pourquoi :* on n'a pas à deviner où ranger un fichier, et on sait en le voyant qui l'utilise. Un fichier dans `features/dossier/fuel/` ne sert qu'au carburant ; le supprimer ne casse rien ailleurs. C'est l'organisation « par fonctionnalité » courante dans les projets React, plutôt que « par type technique » (tous les composants ensemble, tous les hooks ensemble), qui disperse une même fonctionnalité dans dix dossiers.
 
 **`lib/` ou `utils/` ?**
 
 - `lib/` : l'infrastructure de l'app et les moteurs métier — accès à la base, calculs (ex. `lib/aviation/`). Du code qui connaît le domaine ou qui a un état.
-- `utils/` : petits helpers génériques sans connaissance du métier (formatage, arrondis, dates, `logger`). Ils pourraient être copiés dans n'importe quel projet.
+- `utils/` : petits helpers génériques sans connaissance du métier (formatage comme `formatDuration` dans `utils/format.ts`, lecture de nombres, gardes, `logger`). Ils pourraient être copiés dans n'importe quel projet.
 
 *Pourquoi :* séparer « ce qui fait tourner l'app » de « boîte à outils » évite un fourre-tout unique. Ce découpage est un choix de conception du projet, pas un standard React ; il peut être ajusté.
 
@@ -181,7 +180,7 @@ On importe le fichier précis : `import { Aircraft } from '@/types/aircraft'`. P
 
 *Pourquoi :* un barrel crée facilement des imports circulaires (A importe l'index, qui importe B, qui importe l'index…), masque la provenance réelle d'un type et peut alourdir le chargement. Un import direct dit exactement d'où vient le code.
 
-**Seule exception : le point d'entrée d'un module d'infrastructure qui détient un singleton.** `lib/database/index.ts` crée l'instance unique `ddvDatabase` et les repositories singletons (`aircraftRepository`), et réexporte leurs classes (`DdvDatabase`, `AircraftRepository`). Le reste de l'app importe la base depuis `@/lib/database`, jamais depuis `database.ts` ou un repository directement.
+**Seule exception : le point d'entrée d'un module d'infrastructure qui détient un singleton.** `lib/database/index.ts` crée l'instance unique `ddvDatabase` et les repositories singletons (`aircraftRepository`), et réexporte leurs classes (`DdvDatabase`, `AircraftRepository`, `AerodromeRepository`, `DossierRepository`). Le reste de l'app importe la base depuis `@/lib/database`, jamais depuis `database.ts` ou un repository directement.
 
 *Pourquoi cette exception :* un singleton doit être créé en un seul endroit. Si chaque appelant importait la classe et l'instanciait, ou si le singleton vivait à côté de la classe, les tests ne pourraient plus créer une `DdvDatabase` isolée (nom de base unique) sans ouvrir aussi la base réelle. Ce fichier est un point d'entrée explicite, court et sans `export *`, pas un barrel qui réexporte tout un dossier.
 
@@ -246,7 +245,7 @@ export function useSaveAircraft() {
 
 ## 4. Navigation
 
-- **React Router 7**, avec `createHashRouter` (`src/App.tsx`) : les adresses ont la forme `…/#/aircraft/123`.
+- **React Router 7**, avec `createHashRouter` (`src/app/App.tsx`) : les adresses ont la forme `…/#/aircraft/123`.
 - **L'URL porte l'état de navigation** : l'écran affiché, l'objet ouvert (par son id) et l'onglet actif viennent de l'URL. Un écran navigue avec `useNavigate()` ; il ne remonte pas de callback de navigation à un parent.
 - La table des routes est dans `src/app/routes.tsx` :
 
@@ -357,7 +356,13 @@ src/lib/aviation/wbCalc.ts
 src/__tests__/lib/aviation/wbCalc.test.ts
 ```
 
-Un fichier déplacé = son test déplacé au même chemin relatif.
+Un fichier déplacé = son test déplacé au même chemin relatif. Les tests importent le code par l'alias `@/` (section 1), jamais par un chemin relatif remontant vers `src/`.
+
+**Cas particuliers :**
+
+- **Deux tests restent à la racine de `__tests__/`**, car ils ne testent pas un fichier de `src/` : `alias.test.ts` teste l'alias `@/` de la configuration, `index-css-tokens.test.ts` teste `src/index.css`. Les aides de test (`setup.ts`, `renderWithRouter.tsx`, `fixtures/`) y vivent aussi.
+- **Un test d'intégration qui couvre plusieurs fichiers d'un même dossier** vit dans le miroir de ce dossier. Exemple : `__tests__/app/routeErrors.test.tsx` teste la gestion d'erreurs de `app/` (routes, `ErrorBoundary`, bandeau).
+- **Les fichiers hors de `src/`** : `resources/` est à la racine, hors de `src/`, et l'alias `@/` ne le couvre pas. On l'importe donc par un chemin relatif, depuis le code comme depuis les tests. Exemples : `src/lib/database/migrations.ts` (`../../../resources/aerodromes.json`) et `src/features/aircraft/templates.ts` (`import.meta.glob('../../../resources/*.json')`) ; côté tests, `__tests__/lib/database/migrations.test.ts`.
 
 *Pourquoi ce choix :* beaucoup de projets React placent le test à côté du fichier (`wbCalc.test.ts` près de `wbCalc.ts`). C'est pratique pour trouver le test, mais cela double le nombre de fichiers dans chaque dossier de code. L'arbre miroir garde `src/` lisible et regroupe les tests ; le prix est de devoir déplacer le test à la main quand on déplace le fichier testé. C'est un choix de l'auteur.
 
