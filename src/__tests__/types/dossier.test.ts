@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DossierFactory } from '@/types/dossier'
-import { makeAircraft } from '../fixtures/aircraft'
+import { makeAircraft } from '@/__tests__/fixtures/aircraft'
 
 describe('DossierFactory.create', () => {
   const now = new Date('2026-12-05T10:00:00Z')

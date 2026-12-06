@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { pointToWind, windToPoint } from '../../lib/aviation/windDial'
+import { pointToWind, windToPoint } from '@/lib/aviation/windDial'
 
 describe('pointToWind', () => {
   it('maps a point straight up to due north at max speed', () => {

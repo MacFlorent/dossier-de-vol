@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DossierFileError, dossierFileName, parseDossierFile, serializeDossier } from '@/features/dossier/dossierFile'
 import { createFuelInputs } from '@/lib/fuel'
-import { makeDossier } from '../../fixtures/dossier'
+import { makeDossier } from '@/__tests__/fixtures/dossier'
 
 describe('dossierFile', () => {
   it('round-trips a dossier', () => {

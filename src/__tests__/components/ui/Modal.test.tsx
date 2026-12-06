@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { Modal } from '../../components/ui/Modal'
+import { Modal } from '@/components/ui/Modal'
 
 describe('Modal', () => {
   it('renders nothing when closed', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isAerodrome, normalizeIcao } from '@/lib/aerodrome'
 import type { Aerodrome } from '@/types/aerodrome'
-import { makeAerodrome } from '../fixtures/aerodrome'
+import { makeAerodrome } from '@/__tests__/fixtures/aerodrome'
 
 describe('normalizeIcao', () => {
   it('trims and uppercases', () => {

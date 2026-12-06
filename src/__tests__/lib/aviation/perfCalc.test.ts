@@ -1,4 +1,4 @@
-import { interpolatePerf, computePerf, type PerfConditions } from '../../lib/aviation/perfCalc'
+import { interpolatePerf, computePerf, type PerfConditions } from '@/lib/aviation/perfCalc'
 
 import type { PerformanceTable } from '@/types/aircraft'
 

@@ -1,5 +1,5 @@
 import { aircraftToForm, emptyAircraftForm, formToAircraft } from '@/features/aircraft/aircraftForm'
-import { makeAircraft } from '../../fixtures/aircraft'
+import { makeAircraft } from '@/__tests__/fixtures/aircraft'
 
 const options = { id: 'id-1', otherRegistrations: [] as string[] }
 

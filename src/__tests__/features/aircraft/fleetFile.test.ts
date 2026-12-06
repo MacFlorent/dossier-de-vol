@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { FleetFileError, mergeFleet, parseFleetFile, serializeFleet } from '@/features/aircraft/fleetFile'
-import { makeAircraft } from '../../fixtures/aircraft'
+import { makeAircraft } from '@/__tests__/fixtures/aircraft'
 
 describe('fleetFile', () => {
   it('round-trips a fleet through serialize and parse', () => {

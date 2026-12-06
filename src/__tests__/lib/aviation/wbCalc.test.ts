@@ -1,4 +1,4 @@
-import { computeWB, totalFuelCapacityL } from '../../lib/aviation/wbCalc'
+import { computeWB, totalFuelCapacityL } from '@/lib/aviation/wbCalc'
 import type { AircraftWb } from '@/types/aircraft'
 
 const wb: AircraftWb = {

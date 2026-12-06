@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { screen, fireEvent } from '@testing-library/react'
 import { AppChrome } from '@/app/AppChrome'
-import { renderWithRouter } from '../renderWithRouter'
+import { renderWithRouter } from '@/__tests__/renderWithRouter'
 
 describe('AppChrome — top bar', () => {
   it('shows the tagline and no top bar border when not compact', () => {

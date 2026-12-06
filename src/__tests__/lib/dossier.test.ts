@@ -5,8 +5,8 @@ import { createWbLoading, retainWbLoading } from '@/lib/wb'
 import type { FlightDossier, FlightSegment } from '@/types/dossier'
 import type { Aircraft } from '@/types/aircraft'
 import { DossierFactory } from '@/types/dossier'
-import { makeAircraft, makeAircraftSnapshot } from '../fixtures/aircraft'
-import { makeDossier } from '../fixtures/dossier'
+import { makeAircraft, makeAircraftSnapshot } from '@/__tests__/fixtures/aircraft'
+import { makeDossier } from '@/__tests__/fixtures/dossier'
 
 const defaultSegment: FlightSegment = { id: 's1', role: 'ENROUTE', name: 'Vol' }
 

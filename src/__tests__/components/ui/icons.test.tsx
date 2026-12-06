@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render } from '@testing-library/react'
-import { PrintIcon, DownloadIcon, MapPinIcon, TrashIcon, ChevronIcon, CompassIcon } from '../../components/ui/icons'
+import { PrintIcon, DownloadIcon, MapPinIcon, TrashIcon, ChevronIcon, CompassIcon } from '@/components/ui/icons'
 
 describe('icons', () => {
   it.each([

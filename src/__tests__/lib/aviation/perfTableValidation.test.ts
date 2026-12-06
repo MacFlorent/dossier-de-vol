@@ -1,4 +1,4 @@
-import { validatePerformanceTable } from '../../lib/aviation/perfTableValidation'
+import { validatePerformanceTable } from '@/lib/aviation/perfTableValidation'
 
 // Minimal valid table reused across tests
 const validTable = {

@@ -1,4 +1,4 @@
-import { pressureAltitude, isaDeviation, densityAltitude, densityRatio } from '../../lib/aviation/isa'
+import { pressureAltitude, isaDeviation, densityAltitude, densityRatio } from '@/lib/aviation/isa'
 
 describe('pressureAltitude', () => {
   it('returns 0 at sea level with standard QNH', () => {

@@ -3,9 +3,9 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { aircraftRepository } from '@/lib/database'
 import { FleetImportModal } from '@/features/aircraft/FleetImportModal'
-import { renderWithRouter } from '../../renderWithRouter'
-import { resetDatabase } from '../../fixtures/database'
-import { makeAircraft } from '../../fixtures/aircraft'
+import { renderWithRouter } from '@/__tests__/renderWithRouter'
+import { resetDatabase } from '@/__tests__/fixtures/database'
+import { makeAircraft } from '@/__tests__/fixtures/aircraft'
 
 beforeEach(resetDatabase)
 

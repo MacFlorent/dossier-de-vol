@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { TabBar } from '../../components/ui/Tabs'
+import { TabBar } from '@/components/ui/Tabs'
 
 const tabs = [{ key: 'a', label: 'Vols' }, { key: 'b', label: 'Carbu' }]
 
