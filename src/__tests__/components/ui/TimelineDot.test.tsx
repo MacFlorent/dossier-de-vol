@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { TimelineDot } from '../../components/ui/TimelineDot'
+import { TimelineDot } from '@/components/ui/TimelineDot'
 
 describe('TimelineDot', () => {
   it('renders a dot with the given color', () => {

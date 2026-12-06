@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import { AddAerodromeModal } from '@/features/dossier/branches/AddAerodromeModal'
-import { createTestQueryClient } from '../../../renderWithRouter'
+import { createTestQueryClient } from '@/__tests__/renderWithRouter'
 
 describe('AddAerodromeModal', () => {
   it('free identifier mode adds the normalized ICAO', async () => {

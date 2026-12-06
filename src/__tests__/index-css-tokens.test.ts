@@ -38,4 +38,21 @@ describe('index.css design tokens', () => {
       .filter(f => /\[var\(--|var\(--(?!color-|font-)/.test(readFileSync(f, 'utf8')))
     expect(offenders).toEqual([])
   })
+
+  it('donne ses sauts de page à l’impression, et seulement à l’impression', () => {
+    const start = css.indexOf('@media print {')
+    // Le bloc se termine à l’accolade fermante de même niveau.
+    let depth = 0
+    let end = start
+    for (let i = css.indexOf('{', start); i < css.length; i++) {
+      if (css[i] === '{') depth++
+      if (css[i] === '}' && --depth === 0) { end = i; break }
+    }
+    const printBlock = css.slice(start, end)
+    const outside = css.slice(0, start) + css.slice(end)
+    expect(printBlock).toMatch(/\.print-sheet \+ \.print-sheet\s*\{[^}]*break-before:\s*page/)
+    expect(printBlock).toMatch(/\.no-print-break\s*\{[^}]*break-inside:\s*avoid/)
+    expect(outside).not.toContain('.print-sheet')
+    expect(outside).not.toContain('.no-print-break')
+  })
 })

@@ -1,14 +1,16 @@
-import { aircraftToForm, emptyAircraftForm, formToAircraft } from '@/features/aircraft/aircraftForm'
-import { makeAircraft } from '../../fixtures/aircraft'
+import { aircraftToForm, formToAircraft } from '@/features/aircraft/aircraftForm'
+import type { AircraftForm } from '@/features/aircraft/aircraftForm'
+import { AircraftFactory } from '@/types/aircraft'
+import { makeAircraft } from '@/__tests__/fixtures/aircraft'
 
 const options = { id: 'id-1', otherRegistrations: [] as string[] }
 
 /** A valid form: aircraft round-tripped, then patched. */
-function validForm(patch: Partial<ReturnType<typeof emptyAircraftForm>> = {}) {
+function validForm(patch: Partial<AircraftForm> = {}) {
   return { ...aircraftToForm(makeAircraft()), ...patch }
 }
 
-function errorsOf(form: ReturnType<typeof emptyAircraftForm>, opts = options): string[] {
+function errorsOf(form: AircraftForm, opts = options): string[] {
   const result = formToAircraft(form, opts)
   return result.aircraft ? [] : result.errors
 }
@@ -28,7 +30,7 @@ describe('formToAircraft', () => {
   })
 
   it('accepts an empty form except the registration', () => {
-    expect(errorsOf(emptyAircraftForm())).toEqual(['Immatriculation obligatoire'])
+    expect(errorsOf(aircraftToForm(AircraftFactory.empty()))).toEqual(['Immatriculation obligatoire'])
   })
 
   it('leaves wb absent (not 0) when every wb field is empty', () => {

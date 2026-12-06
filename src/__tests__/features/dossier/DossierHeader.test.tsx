@@ -5,10 +5,10 @@ import { aircraftRepository } from '@/lib/database'
 import type { FlightDossier } from '@/types/dossier'
 import type { DossierTab } from '@/features/dossier/tabs'
 import { DossierHeader } from '@/features/dossier/DossierHeader'
-import { renderWithRouter } from '../../renderWithRouter'
-import { resetDatabase } from '../../fixtures/database'
-import { makeAircraft, makeAircraftSnapshot } from '../../fixtures/aircraft'
-import { makeDossier as makeBaseDossier } from '../../fixtures/dossier'
+import { renderWithRouter } from '@/__tests__/renderWithRouter'
+import { resetDatabase } from '@/__tests__/fixtures/database'
+import { makeAircraft, makeAircraftSnapshot } from '@/__tests__/fixtures/aircraft'
+import { makeDossier as makeBaseDossier } from '@/__tests__/fixtures/dossier'
 
 /** One 120 nm en-route branch flown with a 120 kt / 30 L/h aircraft carrying 120 L. */
 function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {

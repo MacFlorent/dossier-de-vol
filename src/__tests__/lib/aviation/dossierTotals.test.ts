@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { computeDossierTotals } from '../../lib/aviation/dossierTotals'
+import { computeDossierTotals } from '@/lib/aviation/dossierTotals'
 import type { FlightDossier, FlightBranch, FlightSegment, FuelInputs } from '@/types/dossier'
 import type { AircraftRegime } from '@/types/aircraft'
-import { makeAircraftSnapshot } from '../fixtures/aircraft'
-import { makeDossier as makeBaseDossier } from '../fixtures/dossier'
+import { makeAircraftSnapshot } from '@/__tests__/fixtures/aircraft'
+import { makeDossier as makeBaseDossier } from '@/__tests__/fixtures/dossier'
 
 function makeSegment(overrides: Partial<FlightSegment> = {}): FlightSegment {
   return { id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270, ...overrides }

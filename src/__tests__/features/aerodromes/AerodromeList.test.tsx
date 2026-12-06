@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event'
 import { aerodromeRepository } from '@/lib/database'
 import { AerodromeList } from '@/features/aerodromes/AerodromeList'
 import { serializeAerodromes } from '@/features/aerodromes/aerodromeFile'
-import { renderWithRouter } from '../../renderWithRouter'
-import { resetDatabase } from '../../fixtures/database'
-import { makeAerodrome } from '../../fixtures/aerodrome'
+import { renderWithRouter } from '@/__tests__/renderWithRouter'
+import { resetDatabase } from '@/__tests__/fixtures/database'
+import { makeAerodrome } from '@/__tests__/fixtures/aerodrome'
 
 beforeEach(async () => {
   await resetDatabase()

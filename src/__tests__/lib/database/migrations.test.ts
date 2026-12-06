@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { DdvDatabase } from '@/lib/database/database'
 import { MIGRATIONS } from '@/lib/database/migrations'
 import { isAerodrome, normalizeIcao } from '@/lib/aerodrome'
-import { makeAircraft } from '../../fixtures/aircraft'
+import { makeAircraft } from '@/__tests__/fixtures/aircraft'
 import aerodromes from '../../../../resources/aerodromes.json'
 
 const opened: DdvDatabase[] = []

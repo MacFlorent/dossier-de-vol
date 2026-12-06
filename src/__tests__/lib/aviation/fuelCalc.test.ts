@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { computeBranchFuel } from '../../lib/aviation/fuelCalc'
+import { computeBranchFuel } from '@/lib/aviation/fuelCalc'
 import type { CompleteBranch, CompleteSegment, FuelInputs } from '@/types/dossier'
 import type { AircraftRegime } from '@/types/aircraft'
 

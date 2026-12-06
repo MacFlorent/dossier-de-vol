@@ -1,4 +1,4 @@
-import { formatDuration } from '../../lib/format'
+import { formatDuration } from '@/utils/format'
 
 describe('formatDuration', () => {
   it('formats whole hours with 00 minutes', () => {

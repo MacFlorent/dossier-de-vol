@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   AerodromeFileError, mergeAerodromes, parseAerodromeFile, serializeAerodromes,
 } from '@/features/aerodromes/aerodromeFile'
-import { makeAerodrome } from '../../fixtures/aerodrome'
+import { makeAerodrome } from '@/__tests__/fixtures/aerodrome'
 
 describe('aerodromeFile', () => {
   it('round-trips through serialize and parse', () => {

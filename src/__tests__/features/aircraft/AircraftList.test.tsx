@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event'
 import { aircraftRepository } from '@/lib/database'
 import { AircraftList } from '@/features/aircraft/AircraftList'
 import { serializeFleet } from '@/features/aircraft/fleetFile'
-import { renderWithRouter } from '../../renderWithRouter'
-import { resetDatabase } from '../../fixtures/database'
-import { makeAircraft } from '../../fixtures/aircraft'
+import { renderWithRouter } from '@/__tests__/renderWithRouter'
+import { resetDatabase } from '@/__tests__/fixtures/database'
+import { makeAircraft } from '@/__tests__/fixtures/aircraft'
 
 beforeEach(resetDatabase)
 afterEach(() => vi.restoreAllMocks())

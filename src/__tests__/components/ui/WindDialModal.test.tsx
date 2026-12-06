@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, fireEvent } from '@testing-library/react'
-import { WindDialModal } from '../../components/ui/WindDialModal'
+import { WindDialModal } from '@/components/ui/WindDialModal'
 
 function stubRect(svg: Element) {
   vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({

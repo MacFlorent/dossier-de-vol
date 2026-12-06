@@ -52,6 +52,8 @@ body {
   }
   .no-print { display: none !important; }
   .print-only { display: revert !important; }
+  .print-sheet + .print-sheet { break-before: page; }
+  .no-print-break { break-inside: avoid; }
   body {
     background: white;
     color: black;

@@ -1,5 +1,5 @@
 import type { WbPoint } from '@/types/aircraft'
-import { niceTicks } from '@/lib/format/axisTicks'
+import { niceTicks } from './axisTicks'
 
 export function EnvelopeChart({
   points,

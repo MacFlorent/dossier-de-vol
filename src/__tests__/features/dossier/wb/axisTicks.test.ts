@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { niceTicks } from '../../lib/format/axisTicks'
+import { niceTicks } from '@/features/dossier/wb/axisTicks'
 
 describe('niceTicks', () => {
   it('returns a single value when min equals max', () => {

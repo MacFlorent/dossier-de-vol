@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AerodromeEditForm } from '@/features/aerodromes/AerodromeEditForm'
-import { makeAerodrome } from '../../fixtures/aerodrome'
+import { makeAerodrome } from '@/__tests__/fixtures/aerodrome'
 
 describe('AerodromeEditForm', () => {
   it('shows the current values', () => {

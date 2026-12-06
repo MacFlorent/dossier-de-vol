@@ -1,4 +1,4 @@
-import { solveWindTriangle, computeSegmentWind, computeSegmentTiming } from '../../lib/aviation/windTriangle'
+import { solveWindTriangle, computeSegmentWind, computeSegmentTiming } from '@/lib/aviation/windTriangle'
 import type { CompleteSegment } from '@/types/dossier'
 
 function makeSegment(overrides: Partial<CompleteSegment> = {}): CompleteSegment {

@@ -21,11 +21,11 @@ vi.mock('leaflet/dist/images/marker-shadow.png', () => ({ default: '' }))
 
 import { BranchesPanel } from '@/features/dossier/branches/BranchesPanel'
 import type { AircraftSnapshot, FlightBranch, FlightSegment, FlightAerodrome } from '@/types/dossier'
-import { makeAircraftSnapshot } from '../../../fixtures/aircraft'
+import { makeAircraftSnapshot } from '@/__tests__/fixtures/aircraft'
 import { aerodromeRepository } from '@/lib/database'
-import { resetDatabase } from '../../../fixtures/database'
-import { makeAerodrome as makeDbAerodrome } from '../../../fixtures/aerodrome'
-import { createTestQueryClient } from '../../../renderWithRouter'
+import { resetDatabase } from '@/__tests__/fixtures/database'
+import { makeAerodrome as makeDbAerodrome } from '@/__tests__/fixtures/aerodrome'
+import { createTestQueryClient } from '@/__tests__/renderWithRouter'
 
 function renderPanel(ui: ReactElement) {
   return render(<QueryClientProvider client={createTestQueryClient()}>{ui}</QueryClientProvider>)

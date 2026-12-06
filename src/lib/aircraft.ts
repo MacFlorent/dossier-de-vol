@@ -1,6 +1,6 @@
 import type { Aircraft } from '@/types/aircraft'
 import { totalFuelCapacityL } from '@/lib/aviation/wbCalc'
-import { formatDuration } from '@/lib/format'
+import { formatDuration } from '@/utils/format'
 import { isRecord } from '@/utils/guards'
 
 export function normalizeRegistration(registration: string): string {

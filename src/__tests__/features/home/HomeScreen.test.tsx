@@ -5,10 +5,10 @@ import { aircraftRepository, dossierRepository } from '@/lib/database'
 import { HomeScreen } from '@/features/home/HomeScreen'
 import { serializeDossier } from '@/features/dossier/dossierFile'
 import * as download from '@/utils/downloadJson'
-import { renderWithRouter } from '../../renderWithRouter'
-import { resetDatabase } from '../../fixtures/database'
-import { makeAircraft } from '../../fixtures/aircraft'
-import { makeDossier } from '../../fixtures/dossier'
+import { renderWithRouter } from '@/__tests__/renderWithRouter'
+import { resetDatabase } from '@/__tests__/fixtures/database'
+import { makeAircraft } from '@/__tests__/fixtures/aircraft'
+import { makeDossier } from '@/__tests__/fixtures/dossier'
 
 beforeEach(resetDatabase)
 afterEach(() => vi.restoreAllMocks())

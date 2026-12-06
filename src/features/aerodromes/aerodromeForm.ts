@@ -28,10 +28,6 @@ export type AerodromeFormResult =
   | { aerodrome: Aerodrome; errors: [] }
   | { aerodrome?: undefined; errors: string[] }
 
-export function emptyAerodromeForm(icao = ''): AerodromeForm {
-  return { icao: normalizeIcao(icao), name: '', latDeg: '', lonDeg: '', elevationFt: '', runways: [] }
-}
-
 const text = (value: number | undefined): string => (value === undefined ? '' : String(value))
 
 export function aerodromeToForm(a: Aerodrome): AerodromeForm {
