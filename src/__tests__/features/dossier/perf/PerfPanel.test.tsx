@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { useState, type ReactElement } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -59,6 +59,8 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
 }
 
 describe('PerfPanel', () => {
+  afterEach(() => { vi.restoreAllMocks() })
+
   beforeEach(async () => {
     vi.clearAllMocks()
     await resetDatabase()
@@ -213,6 +215,21 @@ describe('PerfPanel', () => {
     renderPanel(<PerfPanel dossier={dossier} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     expect(await screen.findByText("Élévation inconnue : saisir l'élévation du terrain.")).toBeInTheDocument()
     expect(screen.getByText('Données manquantes : masse et centrage.')).toBeInTheDocument()
+  })
+
+  it('waits for the aerodrome base before showing results, even with a typed elevation', async () => {
+    const dossier = makeDossier({ perfExtraAerodromes: ['LFPN'], perfInputs: { LFPN: { surface: 'hard', elevationFt: 300 } } })
+    renderPanel(<PerfPanel dossier={dossier} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    expect(screen.queryByText('Décollage')).not.toBeInTheDocument()
+    expect(await screen.findByText('Décollage')).toBeInTheDocument()
+  })
+
+  it('shows an error and no result when the aerodrome base cannot be loaded', async () => {
+    vi.spyOn(aerodromeRepository, 'list').mockRejectedValue(new Error('boom'))
+    const dossier = makeDossier({ perfExtraAerodromes: ['LFPN'], perfInputs: { LFPN: { surface: 'hard', elevationFt: 300 } } })
+    renderPanel(<PerfPanel dossier={dossier} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    expect(await screen.findByText('Impossible de charger les aérodromes.')).toBeInTheDocument()
+    expect(screen.queryByText('Décollage')).not.toBeInTheDocument()
   })
 
   it('computes with the entered elevation of an aerodrome outside the base', async () => {

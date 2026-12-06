@@ -31,7 +31,7 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
   const [showAdd, setShowAdd] = useState(false)
   const [editingIcao, setEditingIcao] = useState<string | null>(null)
   // While the base is loading, every aerodrome is unknown (ICAO shown alone, no runway).
-  const { data: aerodromeMap } = useAerodromeMap()
+  const { data: aerodromeMap, isPending: aerodromesPending, isError: aerodromesFailed } = useAerodromeMap()
 
   // Departure weight, capped at the MTOW; unknown without weight and balance.
   const depWeight = useMemo(() => {
@@ -83,7 +83,6 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
       <div className="flex-1 overflow-auto p-4 space-y-5">
         {depWeight === undefined && <MissingAircraftData aircraftId={aircraft.id} what="masse et centrage" />}
 
-
         <Card padding="sm">
           <div className="flex items-center gap-4">
             <span className="text-xs font-medium text-muted uppercase tracking-wide whitespace-nowrap">
@@ -108,8 +107,6 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
           const aero = findAerodrome(aerodromeMap, icao)
           const inputs = perfInputs[icao] ?? createTerrainPerfInputs()
           const result = perfConditions(inputs, aero, depWeight)
-          // The map is still loading: the elevation is not unknown yet, so say nothing and compute nothing.
-          const aerodromePending = aerodromeMap === undefined && result.missing === 'elevation'
           const title = aero ? `${icao} — ${aero.name}` : icao
 
           return (
@@ -129,16 +126,20 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
                 onUpdate={changes => handleUpdate(icao, changes)}
                 onEditReferential={() => setEditingIcao(icao)}
               />
-              {!aerodromePending && result.missing === 'elevation' && (
+              {aerodromesFailed && (
+                <p className="text-red text-sm">Impossible de charger les aérodromes.</p>
+              )}
+              {/* Until the base has loaded, the elevation and the runways are not known: say and compute nothing. */}
+              {!aerodromesPending && !aerodromesFailed && result.missing === 'elevation' && (
                 <p className="text-sm text-amber">Élévation inconnue : saisir l'élévation du terrain.</p>
               )}
-              {!aerodromePending && result.conditions && (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <PerfResultCard label="Décollage" tableKey="to" aircraft={aircraft} cond={result.conditions}
-                  availableDistance={inputs.todaM} availableLabel="TODA" perfRegulatoryFactor={perfRegulatoryFactor} />
-                <PerfResultCard label="Atterrissage" tableKey="ldg" aircraft={aircraft} cond={result.conditions}
-                  availableDistance={inputs.ldaM} availableLabel="LDA" perfRegulatoryFactor={perfRegulatoryFactor} />
-              </div>
+              {!aerodromesPending && !aerodromesFailed && result.conditions && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <PerfResultCard label="Décollage" tableKey="to" aircraft={aircraft} cond={result.conditions}
+                    availableDistance={inputs.todaM} availableLabel="TODA" perfRegulatoryFactor={perfRegulatoryFactor} />
+                  <PerfResultCard label="Atterrissage" tableKey="ldg" aircraft={aircraft} cond={result.conditions}
+                    availableDistance={inputs.ldaM} availableLabel="LDA" perfRegulatoryFactor={perfRegulatoryFactor} />
+                </div>
               )}
             </div>
           )
