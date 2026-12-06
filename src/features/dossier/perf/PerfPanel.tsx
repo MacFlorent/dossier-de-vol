@@ -110,7 +110,7 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
           const title = aero ? `${icao} — ${aero.name}` : icao
 
           return (
-            <div className="space-y-4">
+            <div key={icao} className="space-y-4">
               <AerodromeWeatherCard
                 runways={aero?.runways ?? []}
                 inputs={inputs}

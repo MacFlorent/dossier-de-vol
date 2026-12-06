@@ -331,7 +331,19 @@ describe('PerfPanel', () => {
     const dossier = makeDossier({ branches: [branch], aircraft: makeAircraft({ wb: undefined }) })
     renderPanel(<PerfPanel dossier={dossier} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     expect(await screen.findByText('Données manquantes : masse et centrage.')).toBeInTheDocument()
+    // The base must have loaded, otherwise the absence of results proves nothing.
+    await screen.findByRole('heading', { name: 'LFPN — Toussus' })
     expect(screen.queryByText('Décollage')).not.toBeInTheDocument()
     expect(screen.queryByText('Atterrissage')).not.toBeInTheDocument()
+  })
+
+  it('does not carry a half-typed wind over to another aerodrome tab', async () => {
+    renderPanel(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LFPN', 'LFPO'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    await screen.findByRole('heading', { name: 'LFPN — Toussus' })
+    await userEvent.type(screen.getByLabelText(/direction du vent/i), '27')
+    expect(screen.getByLabelText(/direction du vent/i)).toHaveValue(27)
+    await userEvent.click(screen.getByRole('button', { name: 'LFPO' }))
+    await screen.findByRole('heading', { name: 'LFPO — Orly' })
+    expect(screen.getByLabelText(/direction du vent/i)).toHaveValue(null)
   })
 })

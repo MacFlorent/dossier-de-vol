@@ -60,7 +60,7 @@ export function AerodromeWeatherCard({ runways, inputs, pa, da, onUpdate }: Prop
           <p className="text-xs text-dim uppercase tracking-wider">Vent réel</p>
           <WindInput value={inputs.wind} onChange={updateWind} />
           {runways.length === 0 && (
-            <OptionalNumberInput label="Vent (kt) — manuel" className="text-right" placeholder="0 (+face / −arrière)" min={-50} max={50}
+            <OptionalNumberInput label="Vent (kt) — manuel" className="text-right" placeholder="0" hint="+face / −arrière" min={-50} max={50}
               value={inputs.manualHeadwindKt} onValueChange={v => updateOptional('manualHeadwindKt', v)} />
           )}
         </div>

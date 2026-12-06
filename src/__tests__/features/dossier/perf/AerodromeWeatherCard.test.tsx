@@ -89,4 +89,10 @@ describe('AerodromeWeatherCard', () => {
     expect(onUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ qnhHpa: 2000 }))
     expect(screen.getByText('Nombre ≤ 1100 attendu')).toBeInTheDocument()
   })
+
+  it('keeps the wind sign hint visible while a manual headwind is typed', async () => {
+    render(<AerodromeWeatherCard {...baseProps} runways={[]} inputs={makeInputs()} onUpdate={vi.fn()} />)
+    await userEvent.type(screen.getByLabelText(/vent [(]kt[)] — manuel/i), '5')
+    expect(screen.getByText('+face / −arrière')).toBeInTheDocument()
+  })
 })

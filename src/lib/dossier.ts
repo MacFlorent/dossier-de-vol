@@ -9,7 +9,7 @@ import { createWbLoading, isWbLoading, retainWbLoading } from '@/lib/wb'
 
 /**
  * Structural guard for untrusted data (stored or imported dossier). Checks the root fields,
- * the aircraft snapshot and the whole shape of the branches, fuel inputs and loading and performance inputs; `perfInputs` is only
+ * the aircraft snapshot and the whole shape of the branches, fuel inputs, loading and performance inputs; `perfInputs` is only
  * checked to be a record of valid inputs (its keys are free ICAO codes).
  */
 export function isDossier(value: unknown): value is FlightDossier {
