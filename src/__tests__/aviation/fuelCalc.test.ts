@@ -18,7 +18,7 @@ function makeBranch(segments: CompleteSegment[]): CompleteBranch {
 }
 
 const baseFi: FuelInputs = {
-  pilotFactor: 0, taxiMin: 10, landingMin: 15,
+  pilotFactorPct: 0, taxiMin: 10, landingMin: 15,
   alternateLandingMin: 15, extras: [], reserveMode: 'day',
 }
 
@@ -60,16 +60,16 @@ describe('computeBranchFuel', () => {
     expect(result.totalDistanceNm).toBe(100)
   })
 
-  it('totalFlightTimeMin = (rawFlight + taxi + landing) * factor + extras (pilotFactor=0, no extras)', () => {
+  it('totalFlightTimeMin = (rawFlight + taxi + landing) * factor + extras (pilotFactorPct=0, no extras)', () => {
     // (60 + 10 + 15) * 1.0 + 0 = 85
     const result = computeBranchFuel(makeBranch([makeSegment()]), baseFi, regime)
     expect(result.totalFlightTimeMin).toBeCloseTo(85, 1)
   })
 
-  it('pilotFactor applies to (rawFlight + taxi + landing) only, not extras', () => {
+  it('pilotFactorPct applies to (rawFlight + taxi + landing) only, not extras', () => {
     const fi: FuelInputs = {
       ...baseFi,
-      pilotFactor: 10,
+      pilotFactorPct: 10,
       extras: [{ id: 'e1', label: 'VEA', durationMin: 20 }],
     }
     // (60 + 10 + 15) * 1.10 + 20 = 85 * 1.10 + 20 = 93.5 + 20 = 113.5

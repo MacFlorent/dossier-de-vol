@@ -1,11 +1,11 @@
-import type { FlightDossier, FlightBranch, FuelInputs } from '@/types/dossier'
+import type { FlightDossier, FlightBranch } from '@/types/dossier'
 import type { DossierTab } from './tabs'
 import { BranchesPanel } from '@/features/dossier/branches/BranchesPanel'
 import { FuelPanel } from '@/features/fuel/FuelPanel'
 import { WBPanel } from '@/features/wb/WBPanel'
 import { PerfPanel } from '@/features/perf/PerfPanel'
 import { DossierPrintSheet } from './DossierPrintSheet'
-import { DEFAULT_FUEL_INPUTS } from '@/lib/aviation/fuelCalc'
+import { syncFuelInputs } from '@/lib/fuel'
 import { applyAircraftChange } from '@/lib/dossier'
 
 interface DossierScreenProps {
@@ -26,13 +26,8 @@ export function DossierScreen({ dossier, activeTab, onUpdate }: DossierScreenPro
           <BranchesPanel
             branches={dossier.branches}
             aircraft={dossier.aircraft}
-            onUpdate={(branches: FlightBranch[]) => {
-              const synced: Record<string, FuelInputs> = {}
-              for (const b of branches) {
-                synced[b.id] = dossier.fuelInputs[b.id] ?? { ...DEFAULT_FUEL_INPUTS }
-              }
-              update({ branches, fuelInputs: synced })
-            }}
+            onUpdate={(branches: FlightBranch[]) =>
+              update({ branches, fuelInputs: syncFuelInputs(branches, dossier.fuelInputs) })}
           />
         )}
         {activeTab === 'fuel' && (

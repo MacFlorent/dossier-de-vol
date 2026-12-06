@@ -2,7 +2,7 @@ import type { Aircraft } from '@/types/aircraft'
 import type { Wind } from '@/types/wind'
 import { aircraftLabel } from '@/lib/aircraft'
 import { createBranch } from '@/lib/branch'
-import { DEFAULT_FUEL_INPUTS } from '@/lib/aviation/fuelCalc'
+import { createFuelInputs } from '@/lib/fuel'
 
 /** Copy of the aircraft frozen into a dossier when it is created or the aircraft changed. */
 export type AircraftSnapshot = Aircraft & { snapshotAt: string }
@@ -52,7 +52,7 @@ export interface FuelExtra {
 }
 
 export interface FuelInputs {
-  pilotFactor: number           // pilot adjustment %, default 0
+  pilotFactorPct: number         // pilot adjustment %, default 0
   taxiMin: number               // taxi + takeoff, default 10
   landingMin: number            // integration + landing, default 15
   alternateLandingMin: number   // alternate integration + landing, default 15
@@ -120,7 +120,7 @@ export const DossierFactory = {
       departureTime: '',
       aircraft: { ...aircraft, snapshotAt: now.toISOString() },
       branches: [branch],
-      fuelInputs: { [branch.id]: { ...DEFAULT_FUEL_INPUTS } },
+      fuelInputs: { [branch.id]: createFuelInputs() },
       loading: emptyLoading(aircraft),
       perfRegulatory: 1.0,
       perfInputs: {},

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { FlightDossier, FuelInputs, FuelExtra, FlightBranch, FlightSegment } from '@/types/dossier'
-import { computeBranchFuel, DEFAULT_FUEL_INPUTS } from '../../lib/aviation/fuelCalc'
+import { computeBranchFuel } from '../../lib/aviation/fuelCalc'
+import { createFuelExtra, createFuelInputs } from '@/lib/fuel'
 import { completeBranch } from '@/lib/branch'
 import { totalFuelCapacityL } from '../../lib/aviation/wbCalc'
 import { aircraftLabel, maxEnduranceMin } from '@/lib/aircraft'
@@ -40,7 +41,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
   const [showChangeModal, setShowChangeModal] = useState(false)
   const validId = branches.some(b => b.id === activeBranchId) ? activeBranchId : (branches[0]?.id ?? '')
   const activeBranch = branches.find(b => b.id === validId)
-  const fi: FuelInputs = fuelInputs[validId] ?? DEFAULT_FUEL_INPUTS
+  const fi: FuelInputs = fuelInputs[validId] ?? createFuelInputs()
 
   // Undefined while a segment lacks its distance or heading: the branch is not computed.
   const result = useMemo(() => {
@@ -54,7 +55,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
   const updateSegment = (seg: FlightSegment) =>
     onUpdateBranches(branches.map(b => b.id === validId ? { ...b, segments: b.segments.map(s => s.id === seg.id ? seg : s) } : b))
 
-  const addExtra = () => update({ extras: [...fi.extras, { id: crypto.randomUUID(), label: '', durationMin: 15 }] })
+  const addExtra = () => update({ extras: [...fi.extras, createFuelExtra()] })
   const removeExtra = (id: string) => update({ extras: fi.extras.filter(e => e.id !== id) })
   const updateExtra = (id: string, changes: Partial<FuelExtra>) =>
     update({ extras: fi.extras.map(e => e.id === id ? { ...e, ...changes } : e) })
@@ -172,8 +173,8 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
           ))}
         </dl>
         <div className="max-w-xs">
-          <Input label="Facteur pilote (%)" type="number" value={fi.pilotFactor}
-            onChange={e => update({ pilotFactor: Number(e.target.value) })} />
+          <Input label="Facteur pilote (%)" type="number" value={fi.pilotFactorPct}
+            onChange={e => update({ pilotFactorPct: Number(e.target.value) })} />
         </div>
       </Card>
 

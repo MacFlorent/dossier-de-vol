@@ -3,11 +3,11 @@ import type { AircraftSnapshot, FlightDossier, StationLoading } from '@/types/do
 import { isAircraft } from '@/lib/aircraft'
 import { isFlightBranch } from '@/lib/branch'
 import { isRecord } from '@/utils/guards'
-import { DEFAULT_FUEL_INPUTS } from '@/lib/aviation/fuelCalc'
+import { isFuelInputs, syncFuelInputs } from '@/lib/fuel'
 
 /**
  * Structural guard for untrusted data (stored or imported dossier). Checks the root fields,
- * the aircraft snapshot and the whole shape of the branches; the other tab sub-objects are only
+ * the aircraft snapshot and the whole shape of the branches and fuel inputs; the other tab sub-objects are only
  * checked to be plain objects (each tab will deepen this when it migrates).
  */
 export function isDossier(value: unknown): value is FlightDossier {
@@ -20,7 +20,7 @@ export function isDossier(value: unknown): value is FlightDossier {
     isAircraft(value.aircraft) &&
     typeof (value.aircraft as unknown as Record<string, unknown>).snapshotAt === 'string' &&
     Array.isArray(value.branches) && value.branches.every(isFlightBranch) &&
-    isRecord(value.fuelInputs) &&
+    isRecord(value.fuelInputs) && Object.values(value.fuelInputs).every(isFuelInputs) &&
     isRecord(value.loading) &&
     typeof value.perfRegulatory === 'number' &&
     isRecord(value.perfInputs) &&
@@ -47,9 +47,7 @@ export function applyAircraftChange(dossier: FlightDossier, newAircraft: Aircraf
   return {
     ...dossier,
     aircraft: snapshot,
-    fuelInputs: Object.fromEntries(
-      dossier.branches.map(b => [b.id, dossier.fuelInputs[b.id] ?? { ...DEFAULT_FUEL_INPUTS }])
-    ),
+    fuelInputs: syncFuelInputs(dossier.branches, dossier.fuelInputs),
     loading: isReload ? reloadedLoading(dossier.loading, newAircraft) : emptyLoading(newAircraft),
     perfInputs: isReload ? dossier.perfInputs : {},
     updatedAt: new Date().toISOString(),

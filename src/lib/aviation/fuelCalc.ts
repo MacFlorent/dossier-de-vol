@@ -3,15 +3,6 @@ import { FUEL_DENSITY_KGL } from './constants'
 import type { CompleteBranch, CompleteSegment, FuelInputs } from '@/types/dossier'
 import type { AircraftRegime } from '@/types/aircraft'
 
-export const DEFAULT_FUEL_INPUTS: FuelInputs = {
-  pilotFactor: 0,
-  taxiMin: 10,
-  landingMin: 15,
-  alternateLandingMin: 15,
-  extras: [],
-  reserveMode: 'day',
-}
-
 export interface SegmentFuelDetail {
   segmentId: string
   name: string
@@ -57,7 +48,7 @@ export function computeBranchFuel(
   const alternateTimeMin = alternate?.timeMin ?? 0
   const extrasMin = fi.extras.reduce((s, e) => s + e.durationMin, 0)
 
-  const factor = 1 + fi.pilotFactor / 100
+  const factor = 1 + fi.pilotFactorPct / 100
   const totalFlightTimeMin = (rawFlightTimeMin + fi.taxiMin + fi.landingMin) * factor + extrasMin
   const flightFuelL = (totalFlightTimeMin / 60) * regime.fuelBurnLH
 

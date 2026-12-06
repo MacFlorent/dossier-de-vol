@@ -57,7 +57,7 @@ describe('computeDossierTotals', () => {
     expect(computeDossierTotals(dossier).totalDistanceNm).toBe(60)
   })
 
-  it('sums real flight time (raw + default taxi/landing) across branches using DEFAULT_FUEL_INPUTS when unset', () => {
+  it('sums real flight time (raw + default taxi/landing) across branches using the default fuel inputs when unset', () => {
     // Per branch: 120nm/120kt*60 = 60min raw; +10 taxi +15 landing, factor 1.0, no extras -> 85min. Two branches -> 170min.
     const dossier = makeDossier([makeBranch({ id: 'b1' }), makeBranch({ id: 'b2' })])
     expect(computeDossierTotals(dossier).totalFlightTimeMin).toBeCloseTo(170, 1)
@@ -80,7 +80,7 @@ describe('computeDossierTotals', () => {
     const b1 = makeBranch({ id: 'b1' })
     const fuelInputs: Record<string, FuelInputs> = {
       b1: {
-        pilotFactor: 10, taxiMin: 5, landingMin: 5, alternateLandingMin: 15,
+        pilotFactorPct: 10, taxiMin: 5, landingMin: 5, alternateLandingMin: 15,
         extras: [{ id: 'e1', label: 'Attente', durationMin: 20 }],
         reserveMode: 'night',
       },

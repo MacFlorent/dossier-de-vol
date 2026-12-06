@@ -23,7 +23,7 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
       { id: 'b1', label: 'Aller', aerodromes: [], segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270 }], notes: '' },
     ],
     fuelInputs: {
-      b1: { pilotFactor: 0, taxiMin: 10, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'day' },
+      b1: { pilotFactorPct: 0, taxiMin: 10, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'day' },
     },
     loading: { Carburant: 50 },
     perfRegulatory: 1.0,

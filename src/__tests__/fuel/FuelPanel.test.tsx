@@ -51,7 +51,7 @@ function makeBranch(overrides: Partial<FlightBranch> = {}): FlightBranch {
 
 function makeFuelInputs(overrides: Partial<FuelInputs> = {}): FuelInputs {
   return {
-    pilotFactor: 0, taxiMin: 10, landingMin: 15,
+    pilotFactorPct: 0, taxiMin: 10, landingMin: 15,
     alternateLandingMin: 15, extras: [], reserveMode: 'day',
     ...overrides,
   }
