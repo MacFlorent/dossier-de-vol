@@ -129,6 +129,13 @@ function parseStations(rows: StationForm[], errors: string[]): AircraftWbStation
       stations.push({ name: row.name.trim(), armMm: arm.value, kind: 'dry' })
     }
   })
+  // Two stations of the same name would share the same load.
+  const seen = new Set<string>()
+  for (const { name } of stations) {
+    const message = `Station "${name}" : nom en double`
+    if (seen.has(name) && !errors.includes(message)) errors.push(message)
+    seen.add(name)
+  }
   return stations
 }
 

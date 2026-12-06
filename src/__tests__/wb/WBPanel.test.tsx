@@ -22,7 +22,7 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
     id: 'd-1', name: 'Test', date: '2026-01-01', departureTime: '09:00',
     aircraft: makeAircraftSnapshot({ id: 'ac-1', wb: structuredClone(WB) }),
     branches: [], fuelInputs: {},
-    loading: { Pilote: 80, Carburant: 50 },
+    loading: { dryKg: { Pilote: 80 }, fuelL: { Carburant: 50 } },
     perfRegulatory: 1, perfInputs: {}, perfExtraAerodromes: [], notes: '',
     createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
     ...overrides,
@@ -111,8 +111,8 @@ describe('WBPanel — three W&B points', () => {
     render(<WBPanel dossier={makeDossier()} onUpdate={onUpdate} />)
     const input = screen.getByRole('spinbutton', { name: 'Carburant (L)' })
     fireEvent.change(input, { target: { value: '150' } })
-    const last = onUpdate.mock.calls.at(-1)![0] as Record<string, number>
-    expect(last['Carburant']).toBe(100)
+    const last = onUpdate.mock.calls.at(-1)![0] as { fuelL: Record<string, number> }
+    expect(last.fuelL['Carburant']).toBe(100)
   })
 })
 
@@ -136,5 +136,15 @@ describe('WBPanel — envelope graph', () => {
     expect(within(legend).getByText('Sans carburant')).toBeInTheDocument()
     expect(within(legend).getByText('Actuel')).toBeInTheDocument()
     expect(within(legend).getByText('Plein carburant')).toBeInTheDocument()
+  })
+
+  it('writes a dry load into dryKg and removes the station when the field is emptied', () => {
+    const onUpdate = vi.fn()
+    render(<WBPanel dossier={makeDossier()} onUpdate={onUpdate} />)
+    const input = screen.getAllByRole('spinbutton')[0]
+    fireEvent.change(input, { target: { value: '' } })
+    expect(onUpdate).toHaveBeenLastCalledWith({ dryKg: {}, fuelL: { Carburant: 50 } })
+    fireEvent.change(input, { target: { value: '70' } })
+    expect(onUpdate).toHaveBeenLastCalledWith({ dryKg: { Pilote: 70 }, fuelL: { Carburant: 50 } })
   })
 })

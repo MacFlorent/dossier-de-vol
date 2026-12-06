@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
-import type { FlightDossier, StationLoading } from '@/types/dossier'
-import type { WBResult } from '@/types'
+import type { FlightDossier, WbLoading } from '@/types/dossier'
 import type { AircraftWb, AircraftWbStation, WbPoint } from '@/types/aircraft'
-import { computeWB } from '../../lib/aviation/wbCalc'
+import { computeWB, type WbResult } from '../../lib/aviation/wbCalc'
+import { envelopeMaxWeightKg } from '@/lib/wb'
 import { FUEL_DENSITY_KGL } from '../../lib/aviation/constants'
 import { niceTicks } from '../../lib/format/axisTicks'
 import { Card } from '../../components/ui/Card'
@@ -11,7 +11,7 @@ import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 
 interface Props {
   dossier: FlightDossier
-  onUpdate: (loading: StationLoading) => void
+  onUpdate: (loading: WbLoading) => void
 }
 
 // ── SVG Envelope ─────────────────────────────────────────────────────────────
@@ -139,17 +139,13 @@ function EnvelopeSVG({
 function fmtKg(v: number) { return v.toFixed(1) + ' kg' }
 function fmtCg(v: number) { return v.toFixed(0) + ' mm' }
 
-function wbStatus(results: WBResult[]) {
+function wbStatus(results: WbResult[]) {
   if (results.some(r => !r.inEnvelope))
     return { variant: 'error' as const, label: 'HORS LIMITE' }
   return { variant: 'success' as const, label: 'OK' }
 }
 
-function zeroFuelLoading(fuelStationNames: string[]): StationLoading {
-  return Object.fromEntries(fuelStationNames.map(n => [n, 0]))
-}
-
-function fullFuelLoading(stations: AircraftWbStation[]): StationLoading {
+function fullFuelLoading(stations: AircraftWbStation[]): Record<string, number> {
   return Object.fromEntries(stations.flatMap(s => (s.kind === 'fuel' ? [[s.name, s.capacityL]] : [])))
 }
 
@@ -167,14 +163,12 @@ export function WBPanel({ dossier, onUpdate }: Props) {
   return <WBPanelContent wb={wb} loading={dossier.loading} onUpdate={onUpdate} />
 }
 
-function WBPanelContent({ wb, loading, onUpdate }: { wb: AircraftWb; loading: StationLoading; onUpdate: Props['onUpdate'] }) {
+function WBPanelContent({ wb, loading, onUpdate }: { wb: AircraftWb; loading: WbLoading; onUpdate: Props['onUpdate'] }) {
   const { stations, emptyWeightPoint, envelopePoints } = wb
   const emptyWeight = emptyWeightPoint.weightKg
 
   // Derive MTOW from envelope points (max weight in envelope)
-  const maxWeight = envelopePoints.length > 0
-    ? Math.max(...envelopePoints.map(p => p.weightKg))
-    : Infinity
+  const maxWeight = envelopeMaxWeightKg(wb) ?? Infinity
 
   const fuelStations = stations.filter(s => s.kind === 'fuel')
   const dryStations = stations.filter(s => s.kind === 'dry')
@@ -186,12 +180,12 @@ function WBPanelContent({ wb, loading, onUpdate }: { wb: AircraftWb; loading: St
   )
 
   const zfwResult = useMemo(
-    () => computeWB(wb, { ...loading, ...zeroFuelLoading(fuelStationNames) }),
-    [wb, loading, fuelStationNames],
+    () => computeWB(wb, { ...loading, fuelL: {} }),
+    [wb, loading],
   )
 
   const fullResult = useMemo(
-    () => computeWB(wb, { ...loading, ...fullFuelLoading(fuelStations) }),
+    () => computeWB(wb, { ...loading, fuelL: fullFuelLoading(fuelStations) }),
     // eslint-disable-next-line react-hooks/preserve-manual-memoization -- TODO(refactor): fuelStations is re-derived each render
     [wb, loading, fuelStations],
   )
@@ -199,13 +193,20 @@ function WBPanelContent({ wb, loading, onUpdate }: { wb: AircraftWb; loading: St
   const status = wbStatus([zfwResult, curResult, fullResult])
 
   const handleChange = (name: string, value: string) => {
-    let v = value === '' ? 0 : Math.max(0, Number(value))
     const st = stations.find(s => s.name === name)
-    if (st?.kind === 'fuel') v = Math.min(v, st.capacityL)
-    onUpdate({ ...loading, [name]: v })
+    if (!st) return
+    const bucket = st.kind === 'fuel' ? 'fuelL' : 'dryKg'
+    const next = { ...loading[bucket] }
+    if (value === '') {
+      delete next[name]
+    } else {
+      const v = Math.max(0, Number(value))
+      next[name] = st.kind === 'fuel' ? Math.min(v, st.capacityL) : v
+    }
+    onUpdate({ ...loading, [bucket]: next })
   }
 
-  const dryTotal = dryStations.reduce((s, st) => s + (loading[st.name] ?? 0), 0)
+  const dryTotal = dryStations.reduce((s, st) => s + (loading.dryKg[st.name] ?? 0), 0)
 
   return (
     <div className="flex flex-col h-full">
@@ -233,7 +234,7 @@ function WBPanelContent({ wb, loading, onUpdate }: { wb: AircraftWb; loading: St
 
                 {/* Dry stations */}
                 {dryStations.map(st => {
-                  const val = loading[st.name] ?? 0
+                  const val = loading.dryKg[st.name] ?? 0
                   return (
                     <tr key={st.name}>
                       <td className="py-1.5 text-ink-2">{st.name}</td>
@@ -256,7 +257,7 @@ function WBPanelContent({ wb, loading, onUpdate }: { wb: AircraftWb; loading: St
 
                 {/* Fuel stations */}
                 {fuelStations.map(st => {
-                  const val = loading[st.name] ?? 0
+                  const val = loading.fuelL[st.name] ?? 0
                   const valKg = val * FUEL_DENSITY_KGL
                   return (
                     <tr key={st.name}>
@@ -336,8 +337,8 @@ function WBPanelContent({ wb, loading, onUpdate }: { wb: AircraftWb; loading: St
                       <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: row.color }} />
                       <span className="text-ink-2">{row.label}</span>
                     </td>
-                    <td className="py-2 text-right font-mono text-ink">{fmtKg(row.result.totalWeight)}</td>
-                    <td className="py-2 text-right font-mono text-ink pl-3">{fmtCg(row.result.cg)}</td>
+                    <td className="py-2 text-right font-mono text-ink">{fmtKg(row.result.totalWeightKg)}</td>
+                    <td className="py-2 text-right font-mono text-ink pl-3">{fmtCg(row.result.cgMm)}</td>
                     <td className="py-2 text-right pl-3">
                       {row.result.inEnvelope ? <Badge variant="success">OK</Badge> : <Badge variant="error">HORS</Badge>}
                     </td>
@@ -359,10 +360,10 @@ function WBPanelContent({ wb, loading, onUpdate }: { wb: AircraftWb; loading: St
             { label: 'actuel', result: curResult },
             { label: 'plein carburant', result: fullResult },
           ] as const).map(({ label, result }) => (
-            result.totalWeight > maxWeight ? (
+            result.totalWeightKg > maxWeight ? (
               <Card key={`mtow-${label}`} padding="sm">
                 <p className="text-red text-sm font-medium">
-                  Masse {label} ({fmtKg(result.totalWeight)}) dépasse le MTOW ({maxWeight} kg)
+                  Masse {label} ({fmtKg(result.totalWeightKg)}) dépasse le MTOW ({maxWeight} kg)
                 </p>
               </Card>
             ) : null
@@ -381,9 +382,9 @@ function WBPanelContent({ wb, loading, onUpdate }: { wb: AircraftWb; loading: St
         <p className="text-xs text-dim uppercase tracking-wider mb-2">Enveloppe de centrage</p>
         <EnvelopeSVG
           points={envelopePoints}
-          zeroFuel={{ weight: zfwResult.totalWeight, cg: zfwResult.cg }}
-          current={{ weight: curResult.totalWeight, cg: curResult.cg }}
-          full={{ weight: fullResult.totalWeight, cg: fullResult.cg }}
+          zeroFuel={{ weight: zfwResult.totalWeightKg, cg: zfwResult.cgMm }}
+          current={{ weight: curResult.totalWeightKg, cg: curResult.cgMm }}
+          full={{ weight: fullResult.totalWeightKg, cg: fullResult.cgMm }}
         />
       </Card>
       </div>

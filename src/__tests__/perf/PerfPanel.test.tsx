@@ -50,7 +50,7 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
     id: 'd-1', name: 'Test', date: '2026-01-01', departureTime: '09:00',
     aircraft: makeAircraft(),
     branches: [makeBranch()], fuelInputs: {},
-    loading: {}, perfRegulatory: 1.0, perfInputs: {}, perfExtraAerodromes: [], notes: '',
+    loading: { dryKg: {}, fuelL: {} }, perfRegulatory: 1.0, perfInputs: {}, perfExtraAerodromes: [], notes: '',
     createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
     ...overrides,
   }

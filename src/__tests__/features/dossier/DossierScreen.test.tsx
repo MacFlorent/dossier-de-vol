@@ -15,7 +15,7 @@ function makeDossier(): FlightDossier {
       { id: 'b1', label: 'Aller', aerodromes: [], segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270 }], notes: '' },
     ],
     fuelInputs: { b1: { pilotFactorPct: 0, taxiMin: 10, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'day' } },
-    loading: {},
+    loading: { dryKg: {}, fuelL: {} },
     perfRegulatory: 1.0,
     perfInputs: {},
     perfExtraAerodromes: [],

@@ -25,7 +25,7 @@ function makeDossier(
     aircraft: makeAircraftSnapshot({ regimes }),
     branches,
     fuelInputs,
-    loading: {},
+    loading: { dryKg: {}, fuelL: {} },
     perfRegulatory: 1.0,
     perfInputs: {},
     perfExtraAerodromes: [],

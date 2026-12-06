@@ -1,28 +1,36 @@
-import type { StationLoading } from '@/types/dossier'
-import type { WBResult } from '@/types'
+import type { WbLoading } from '@/types/dossier'
 import type { AircraftWb, WbPoint } from '@/types/aircraft'
 import { FUEL_DENSITY_KGL } from './constants'
 
+export interface WbResult {
+  totalWeightKg: number
+  totalMomentKgMm: number
+  cgMm: number          // mm from the datum
+  inEnvelope: boolean
+}
+
 export function computeWB(
   wb: AircraftWb,
-  loading: StationLoading,
+  loading: WbLoading,
   fuelDensity = FUEL_DENSITY_KGL,
-): WBResult {
+): WbResult {
   const { emptyWeightPoint } = wb
   let totalWeight = emptyWeightPoint.weightKg
   let totalMoment = emptyWeightPoint.weightKg * emptyWeightPoint.armMm
 
   for (const station of wb.stations) {
-    const raw = loading[station.name] ?? 0
-    const w = station.kind === 'fuel' ? raw * fuelDensity : raw
+    // A station absent from the loading is empty (0).
+    const w = station.kind === 'fuel'
+      ? (loading.fuelL[station.name] ?? 0) * fuelDensity
+      : (loading.dryKg[station.name] ?? 0)
     totalWeight += w
     totalMoment += w * station.armMm
   }
 
-  const cg = totalWeight > 0 ? totalMoment / totalWeight : 0
-  const inEnvelope = pointInPolygon(totalWeight, cg, wb.envelopePoints)
+  const cgMm = totalWeight > 0 ? totalMoment / totalWeight : 0
+  const inEnvelope = pointInPolygon(totalWeight, cgMm, wb.envelopePoints)
 
-  return { totalWeight, totalMoment, cg, inEnvelope }
+  return { totalWeightKg: totalWeight, totalMomentKgMm: totalMoment, cgMm, inEnvelope }
 }
 
 export function totalFuelCapacityL(wb: AircraftWb): number {

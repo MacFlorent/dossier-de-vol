@@ -38,6 +38,18 @@ describe('formToAircraft', () => {
     expect(result.aircraft?.wb).toBeUndefined()
   })
 
+  it('refuses two stations with the same name', () => {
+    const form = validForm({
+      stations: [
+        { name: 'Pilote', armMm: '300', kind: 'dry', capacityL: '' },
+        { name: ' Pilote ', armMm: '500', kind: 'dry', capacityL: '' },
+      ],
+    })
+    const result = formToAircraft(form, options)
+    expect(result.aircraft).toBeUndefined()
+    expect(result.errors).toContain('Station "Pilote" : nom en double')
+  })
+
   it('refuses a half-filled wb', () => {
     expect(errorsOf(validForm({ emptyWeightKg: '' }))).toContain('Masse à vide obligatoire')
   })

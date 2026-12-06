@@ -121,15 +121,15 @@ export function DossierPrintSheet({ dossier }: Props) {
                         <td className="text-right py-1 font-mono">{st.armMm}</td>
                         <td className="text-right py-1 font-mono">
                           {st.kind === 'fuel'
-                            ? ((loading[st.name] ?? 0) * FUEL_DENSITY_KGL).toFixed(1)
-                            : (loading[st.name] ?? 0).toFixed(1)}
+                            ? ((loading.fuelL[st.name] ?? 0) * FUEL_DENSITY_KGL).toFixed(1)
+                            : (loading.dryKg[st.name] ?? 0).toFixed(1)}
                         </td>
                       </tr>
                     ))}
                     <tr className="border-t border-line font-semibold">
                       <td className="py-1">TOTAL départ</td>
-                      <td className="text-right py-1 font-mono">{wbDep.cg.toFixed(0)}</td>
-                      <td className="text-right py-1 font-mono">{wbDep.totalWeight.toFixed(0)}</td>
+                      <td className="text-right py-1 font-mono">{wbDep.cgMm.toFixed(0)}</td>
+                      <td className="text-right py-1 font-mono">{wbDep.totalWeightKg.toFixed(0)}</td>
                     </tr>
                   </tbody>
                 </table>

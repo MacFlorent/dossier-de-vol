@@ -1,13 +1,14 @@
 import type { Aircraft } from '@/types/aircraft'
-import type { AircraftSnapshot, FlightDossier, StationLoading } from '@/types/dossier'
+import type { AircraftSnapshot, FlightDossier } from '@/types/dossier'
 import { isAircraft } from '@/lib/aircraft'
 import { isFlightBranch } from '@/lib/branch'
 import { isRecord } from '@/utils/guards'
 import { isFuelInputs, syncFuelInputs } from '@/lib/fuel'
+import { createWbLoading, isWbLoading, retainWbLoading } from '@/lib/wb'
 
 /**
  * Structural guard for untrusted data (stored or imported dossier). Checks the root fields,
- * the aircraft snapshot and the whole shape of the branches and fuel inputs; the other tab sub-objects are only
+ * the aircraft snapshot and the whole shape of the branches, fuel inputs and loading; the other tab sub-objects are only
  * checked to be plain objects (each tab will deepen this when it migrates).
  */
 export function isDossier(value: unknown): value is FlightDossier {
@@ -21,7 +22,7 @@ export function isDossier(value: unknown): value is FlightDossier {
     typeof (value.aircraft as unknown as Record<string, unknown>).snapshotAt === 'string' &&
     Array.isArray(value.branches) && value.branches.every(isFlightBranch) &&
     isRecord(value.fuelInputs) && Object.values(value.fuelInputs).every(isFuelInputs) &&
-    isRecord(value.loading) &&
+    isWbLoading(value.loading) &&
     typeof value.perfRegulatory === 'number' &&
     isRecord(value.perfInputs) &&
     Array.isArray(value.perfExtraAerodromes) && value.perfExtraAerodromes.every(a => typeof a === 'string') &&
@@ -29,15 +30,6 @@ export function isDossier(value: unknown): value is FlightDossier {
     typeof value.createdAt === 'string' &&
     typeof value.updatedAt === 'string'
   )
-}
-
-/** Stations that still exist keep their loading, new ones start at 0, removed ones are dropped. */
-function reloadedLoading(previous: StationLoading, aircraft: Aircraft): StationLoading {
-  return Object.fromEntries((aircraft.wb?.stations ?? []).map(s => [s.name, previous[s.name] ?? 0]))
-}
-
-function emptyLoading(aircraft: Aircraft): StationLoading {
-  return Object.fromEntries((aircraft.wb?.stations ?? []).map(s => [s.name, 0]))
 }
 
 export function applyAircraftChange(dossier: FlightDossier, newAircraft: Aircraft): FlightDossier {
@@ -48,7 +40,7 @@ export function applyAircraftChange(dossier: FlightDossier, newAircraft: Aircraf
     ...dossier,
     aircraft: snapshot,
     fuelInputs: syncFuelInputs(dossier.branches, dossier.fuelInputs),
-    loading: isReload ? reloadedLoading(dossier.loading, newAircraft) : emptyLoading(newAircraft),
+    loading: isReload ? retainWbLoading(dossier.loading, newAircraft.wb) : createWbLoading(),
     perfInputs: isReload ? dossier.perfInputs : {},
     updatedAt: new Date().toISOString(),
   }

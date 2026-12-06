@@ -25,7 +25,7 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
     fuelInputs: {
       b1: { pilotFactorPct: 0, taxiMin: 10, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'day' },
     },
-    loading: { Carburant: 50 },
+    loading: { dryKg: {}, fuelL: { Carburant: 50 } },
     perfRegulatory: 1.0,
     perfInputs: {},
     perfExtraAerodromes: [],
