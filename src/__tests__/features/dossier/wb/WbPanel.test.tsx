@@ -154,7 +154,7 @@ describe('WbPanel — envelope graph', () => {
   it('writes a dry load into dryKg and removes the station when the field is emptied', () => {
     const onUpdate = vi.fn()
     render(<WbPanel dossier={makeDossier()} onUpdate={onUpdate} />)
-    const input = screen.getAllByRole('textbox')[0]
+    const input = screen.getByRole('textbox', { name: 'Pilote (kg)' })
     fireEvent.change(input, { target: { value: '' } })
     expect(onUpdate).toHaveBeenLastCalledWith({ dryKg: {}, fuelL: { Carburant: 50 } })
     fireEvent.change(input, { target: { value: '70' } })

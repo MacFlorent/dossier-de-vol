@@ -17,6 +17,12 @@ const wb: AircraftWb = {
 const L = (dryKg: Record<string, number> = {}, fuelL: Record<string, number> = {}) => ({ dryKg, fuelL })
 
 describe('computeWB', () => {
+  it('ignores an inherited Object.prototype member for a station named like it', () => {
+    const odd: AircraftWb = { ...wb, stations: [{ name: 'constructor', armMm: 375, kind: 'dry' }] }
+    const result = computeWB(odd, L())
+    expect(result.totalWeightKg).toBe(615)
+  })
+
   it('counts a station absent from the loading for 0', () => {
     const result = computeWB(wb, L({ Pilote: 75 }))
     expect(result.totalWeightKg).toBe(615 + 75)

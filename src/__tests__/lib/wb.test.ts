@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createWbLoading, envelopeMaxWeightKg, isWbLoading, retainWbLoading } from '@/lib/wb'
+import { createWbLoading, envelopeMaxWeightKg, isWbLoading, retainWbLoading, stationLoad } from '@/lib/wb'
 import type { AircraftWb } from '@/types/aircraft'
 
 const wb: AircraftWb = {
@@ -65,5 +65,20 @@ describe('envelopeMaxWeightKg', () => {
 
   it('is undefined for an empty envelope', () => {
     expect(envelopeMaxWeightKg({ ...wb, envelopePoints: [] })).toBeUndefined()
+  })
+})
+
+describe('stationLoad', () => {
+  it('reads own properties only: an inherited member is not a load', () => {
+    expect(stationLoad({}, 'constructor')).toBeUndefined()
+    expect(stationLoad({ Pilote: 75 }, 'Pilote')).toBe(75)
+    expect(stationLoad({ Pilote: 75 }, 'Passager')).toBeUndefined()
+  })
+})
+
+describe('retainWbLoading with a station named like an Object.prototype member', () => {
+  it('keeps nothing from an empty loading', () => {
+    const odd: AircraftWb = { ...wb, stations: [{ name: 'constructor', armMm: 700, kind: 'dry' }] }
+    expect(retainWbLoading({ dryKg: {}, fuelL: {} }, odd)).toEqual({ dryKg: {}, fuelL: {} })
   })
 })

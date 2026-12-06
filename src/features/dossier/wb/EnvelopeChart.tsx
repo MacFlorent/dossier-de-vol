@@ -8,9 +8,9 @@ export function EnvelopeChart({
   full,
 }: {
   points: WbPoint[]
-  zeroFuel: { weight: number; cg: number } | null
-  current: { weight: number; cg: number } | null
-  full: { weight: number; cg: number } | null
+  zeroFuel: { weightKg: number; cgMm: number } | null
+  current: { weightKg: number; cgMm: number } | null
+  full: { weightKg: number; cgMm: number } | null
 }) {
   if (points.length < 3) {
     return (
@@ -22,10 +22,10 @@ export function EnvelopeChart({
   const height = 400
   const pad = 56
 
-  const allWeights = [points.map(p => p.weightKg), [zeroFuel?.weight, current?.weight, full?.weight]]
+  const allWeights = [points.map(p => p.weightKg), [zeroFuel?.weightKg, current?.weightKg, full?.weightKg]]
     .flat()
     .filter((w): w is number => w !== undefined && w !== null)
-  const allCgs = [points.map(p => p.armMm), [zeroFuel?.cg, current?.cg, full?.cg]]
+  const allCgs = [points.map(p => p.armMm), [zeroFuel?.cgMm, current?.cgMm, full?.cgMm]]
     .flat()
     .filter((c): c is number => c !== undefined && c !== null)
 
@@ -84,20 +84,20 @@ export function EnvelopeChart({
 
         {zeroFuel && full && (
           <line
-            x1={scaleX(zeroFuel.cg)} y1={scaleY(zeroFuel.weight)}
-            x2={scaleX(full.cg)} y2={scaleY(full.weight)}
+            x1={scaleX(zeroFuel.cgMm)} y1={scaleY(zeroFuel.weightKg)}
+            x2={scaleX(full.cgMm)} y2={scaleY(full.weightKg)}
             stroke="var(--color-dim)" strokeWidth="1.5" strokeDasharray="4,3"
           />
         )}
 
         {zeroFuel && (
-          <circle cx={scaleX(zeroFuel.cg)} cy={scaleY(zeroFuel.weight)} r="6" fill="none" stroke="var(--color-blue)" strokeWidth="2" />
+          <circle cx={scaleX(zeroFuel.cgMm)} cy={scaleY(zeroFuel.weightKg)} r="6" fill="none" stroke="var(--color-blue)" strokeWidth="2" />
         )}
         {full && (
-          <circle cx={scaleX(full.cg)} cy={scaleY(full.weight)} r="6" fill="none" stroke="var(--color-green)" strokeWidth="2" />
+          <circle cx={scaleX(full.cgMm)} cy={scaleY(full.weightKg)} r="6" fill="none" stroke="var(--color-green)" strokeWidth="2" />
         )}
         {current && (
-          <circle cx={scaleX(current.cg)} cy={scaleY(current.weight)} r="8" fill="var(--color-ink)" stroke="var(--color-card)" strokeWidth="2" />
+          <circle cx={scaleX(current.cgMm)} cy={scaleY(current.weightKg)} r="8" fill="var(--color-ink)" stroke="var(--color-card)" strokeWidth="2" />
         )}
       </svg>
 

@@ -54,9 +54,9 @@ function WbPanelContent({ wb, loading, onUpdate }: { wb: AircraftWb; loading: Wb
           <p className="text-xs text-dim uppercase tracking-wider mb-2">Enveloppe de centrage</p>
           <EnvelopeChart
             points={wb.envelopePoints}
-            zeroFuel={{ weight: zeroFuel.totalWeightKg, cg: zeroFuel.cgMm }}
-            current={{ weight: current.totalWeightKg, cg: current.cgMm }}
-            full={{ weight: fullFuel.totalWeightKg, cg: fullFuel.cgMm }}
+            zeroFuel={{ weightKg: zeroFuel.totalWeightKg, cgMm: zeroFuel.cgMm }}
+            current={{ weightKg: current.totalWeightKg, cgMm: current.cgMm }}
+            full={{ weightKg: fullFuel.totalWeightKg, cgMm: fullFuel.cgMm }}
           />
         </Card>
       </div>

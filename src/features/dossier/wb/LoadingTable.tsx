@@ -1,6 +1,7 @@
 import type { AircraftWb } from '@/types/aircraft'
 import type { WbLoading } from '@/types/dossier'
 import { FUEL_DENSITY_KGL } from '@/lib/aviation/constants'
+import { stationLoad } from '@/lib/wb'
 import { Card } from '@/components/ui/Card'
 import { OptionalNumberInput } from '@/components/ui/NumberInput'
 
@@ -21,7 +22,7 @@ function withStation(record: Record<string, number>, name: string, value: number
 export function LoadingTable({ wb, loading, onUpdate }: Props) {
   const dryStations = wb.stations.filter(s => s.kind === 'dry')
   const fuelStations = wb.stations.filter(s => s.kind === 'fuel')
-  const dryTotal = dryStations.reduce((sum, st) => sum + (loading.dryKg[st.name] ?? 0), 0)
+  const dryTotal = dryStations.reduce((sum, st) => sum + (stationLoad(loading.dryKg, st.name) ?? 0), 0)
 
   return (
     <Card padding="sm" inset>
@@ -46,7 +47,7 @@ export function LoadingTable({ wb, loading, onUpdate }: Props) {
                   <div className="w-20 shrink-0">
                     <OptionalNumberInput aria-label={`${st.name} (kg)`} className="text-right font-mono"
                       placeholder="0"
-                      value={loading.dryKg[st.name]}
+                      value={stationLoad(loading.dryKg, st.name)}
                       onValueChange={v => onUpdate({ ...loading, dryKg: withStation(loading.dryKg, st.name, v) })} />
                   </div>
                   <span className="text-xs text-dim py-1.5">kg</span>
@@ -56,7 +57,7 @@ export function LoadingTable({ wb, loading, onUpdate }: Props) {
           ))}
 
           {fuelStations.map(st => {
-            const valKg = (loading.fuelL[st.name] ?? 0) * FUEL_DENSITY_KGL
+            const valKg = (stationLoad(loading.fuelL, st.name) ?? 0) * FUEL_DENSITY_KGL
             return (
               <tr key={st.name}>
                 <td className="py-1.5">
@@ -68,7 +69,7 @@ export function LoadingTable({ wb, loading, onUpdate }: Props) {
                     <div className="w-20 shrink-0">
                       <OptionalNumberInput aria-label={`${st.name} (L)`} className="text-right font-mono"
                         placeholder="0" max={st.capacityL}
-                        value={loading.fuelL[st.name]}
+                        value={stationLoad(loading.fuelL, st.name)}
                         onValueChange={v => onUpdate({ ...loading, fuelL: withStation(loading.fuelL, st.name, v) })} />
                     </div>
                     <span className="text-xs text-dim py-1.5">L</span>

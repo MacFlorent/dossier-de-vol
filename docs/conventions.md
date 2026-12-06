@@ -4,7 +4,7 @@ Ce document décrit comment le code est organisé et pourquoi. Chaque règle est
 
 Il est écrit pour être repris tel quel dans un autre projet React + Vite + TypeScript (par exemple `heure-de-vol`). Les noms propres au métier (avion, dossier, aérodrome) n'apparaissent que comme exemples.
 
-Ce document décrit la **cible** de la refonte en cours. Les fonctionnalités **avion** (`features/aircraft/`, la référence), **aérodromes** (`features/aerodromes/`), **accueil** (`features/home/`), la **coquille du dossier** (`features/dossier/` : route, en-tête, enregistrement, import/export), l'onglet **Vols** (`features/dossier/branches/` et `features/dossier/segments/`, édition en fonctions pures dans `lib/branch.ts`) l'onglet **Carbu** (`features/dossier/fuel/`, saisies dans `lib/fuel.ts`) et l'onglet **M&C** (`features/dossier/wb/`, chargement dans `lib/wb.ts`) sont migrées : repository IndexedDB, hooks `queries.ts` et factory de type (sections 2 et 3). Les autres **onglets** du dossier (`perf`, impression) sont encore sur l'ancien chemin (`features/perf/`, `features/dossier/DossierPrintSheet.tsx`) : leurs champs gardent leurs anciens noms (`windKt`, `toda`…) et leur vérification dans `isDossier` reste superficielle (celle des branches, des saisies carburant et du chargement est complète) ; chacun les renommera et la renforcera en migrant, en passant sous `features/dossier/<onglet>/`, sans convertir les dossiers enregistrés (un dossier à l'ancienne forme est ignoré). Le reste décrit l'état actuel du code.
+Ce document décrit la **cible** de la refonte en cours. Les fonctionnalités **avion** (`features/aircraft/`, la référence), **aérodromes** (`features/aerodromes/`), **accueil** (`features/home/`), la **coquille du dossier** (`features/dossier/` : route, en-tête, enregistrement, import/export), l'onglet **Vols** (`features/dossier/branches/` et `features/dossier/segments/`, édition en fonctions pures dans `lib/branch.ts`), l'onglet **Carbu** (`features/dossier/fuel/`, saisies dans `lib/fuel.ts`) et l'onglet **M&C** (`features/dossier/wb/`, chargement dans `lib/wb.ts`) sont migrées : repository IndexedDB, hooks `queries.ts` et factory de type (sections 2 et 3). Les autres **onglets** du dossier (`perf`, impression) sont encore sur l'ancien chemin (`features/perf/`, `features/dossier/DossierPrintSheet.tsx`) : leurs champs gardent leurs anciens noms (`windKt`, `toda`…) et leur vérification dans `isDossier` reste superficielle (celle des branches, des saisies carburant et du chargement est complète) ; chacun les renommera et la renforcera en migrant, en passant sous `features/dossier/<onglet>/`, sans convertir les dossiers enregistrés (un dossier à l'ancienne forme est ignoré). Le reste décrit l'état actuel du code.
 
 ## Sommaire
 
@@ -401,8 +401,10 @@ La version de Node est fixée dans `.nvmrc` (lu par `nvm use` et par la CI) et d
 Une désactivation est **ciblée, sur une seule ligne, avec sa raison** :
 
 ```ts
-// eslint-disable-next-line react-hooks/set-state-in-effect -- resync from controlled value: reset by key is not possible here
+// eslint-disable-next-line react-hooks/set-state-in-effect -- the router is an external resource owned by this effect
 ```
+
+Pour resynchroniser un brouillon depuis une valeur contrôlée, on ajuste l'état pendant le rendu (comme `NumberInput` et `WindInput`), jamais dans un effet.
 
 Jamais de `/* eslint-disable */` sur un fichier entier.
 

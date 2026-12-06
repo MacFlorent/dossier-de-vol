@@ -5,6 +5,7 @@ import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 import { FUEL_DENSITY_KGL } from '../../lib/aviation/constants'
 import { computeBranchFuel } from '../../lib/aviation/fuelCalc'
 import { completeBranch, enrouteDistanceNm } from '@/lib/branch'
+import { stationLoad } from '@/lib/wb'
 import { Badge } from '../../components/ui/Badge'
 
 interface Props { dossier: FlightDossier }
@@ -121,8 +122,8 @@ export function DossierPrintSheet({ dossier }: Props) {
                         <td className="text-right py-1 font-mono">{st.armMm}</td>
                         <td className="text-right py-1 font-mono">
                           {st.kind === 'fuel'
-                            ? ((loading.fuelL[st.name] ?? 0) * FUEL_DENSITY_KGL).toFixed(1)
-                            : (loading.dryKg[st.name] ?? 0).toFixed(1)}
+                            ? ((stationLoad(loading.fuelL, st.name) ?? 0) * FUEL_DENSITY_KGL).toFixed(1)
+                            : (stationLoad(loading.dryKg, st.name) ?? 0).toFixed(1)}
                         </td>
                       </tr>
                     ))}

@@ -1,5 +1,6 @@
 import type { WbLoading } from '@/types/dossier'
 import type { AircraftWb, WbPoint } from '@/types/aircraft'
+import { stationLoad } from '@/lib/wb'
 import { FUEL_DENSITY_KGL } from './constants'
 
 export interface WbResult {
@@ -21,8 +22,8 @@ export function computeWB(
   for (const station of wb.stations) {
     // A station absent from the loading is empty (0).
     const w = station.kind === 'fuel'
-      ? (loading.fuelL[station.name] ?? 0) * fuelDensity
-      : (loading.dryKg[station.name] ?? 0)
+      ? (stationLoad(loading.fuelL, station.name) ?? 0) * fuelDensity
+      : (stationLoad(loading.dryKg, station.name) ?? 0)
     totalWeight += w
     totalMoment += w * station.armMm
   }
