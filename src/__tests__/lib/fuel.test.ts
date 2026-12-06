@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { createFuelExtra, createFuelInputs, isFuelInputs, syncFuelInputs } from '@/lib/fuel'
+import { branchFuelInputs, createFuelExtra, createFuelInputs, isFuelInputs, syncFuelInputs } from '@/lib/fuel'
 import { createBranch } from '@/lib/branch'
 
 describe('createFuelInputs', () => {
@@ -85,5 +85,20 @@ describe('syncFuelInputs', () => {
     expect(result).toEqual({ [b1.id]: fi1, [b3.id]: createFuelInputs() })
     expect(result[b1.id]).toBe(fi1)
     expect(b2.id in result).toBe(false)
+  })
+})
+
+describe('branchFuelInputs', () => {
+  it('returns the existing entry as is', () => {
+    const fi = { ...createFuelInputs(), taxiMin: 20 }
+    expect(branchFuelInputs({ b1: fi }, 'b1')).toBe(fi)
+  })
+
+  it('gives the defaults for an absent id', () => {
+    expect(branchFuelInputs({}, 'b1')).toEqual(createFuelInputs())
+  })
+
+  it('looks up own properties only', () => {
+    expect(branchFuelInputs({}, '__proto__')).toEqual(createFuelInputs())
   })
 })
