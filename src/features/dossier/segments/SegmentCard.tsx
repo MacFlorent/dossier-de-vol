@@ -3,11 +3,10 @@ import type { FlightSegment } from '@/types/dossier'
 import type { Wind } from '@/types/wind'
 import { computeSegmentTiming } from '@/lib/aviation/windTriangle'
 import { isSegmentComplete } from '@/lib/branch'
-import { parseNumber } from '@/utils/parse'
 import { formatDuration } from '@/lib/format'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
-import { Input } from '@/components/ui/Input'
+import { OptionalNumberInput } from '@/components/ui/NumberInput'
 import { WindInput } from '@/components/ui/WindInput'
 import { ChevronIcon } from '@/components/ui/icons'
 import { DeleteIconButton } from '@/components/ui/DeleteIconButton'
@@ -24,29 +23,6 @@ interface SegmentCardProps {
   canMoveUp?: boolean
   canMoveDown?: boolean
   alternateLabel?: string
-}
-
-interface NumberFieldProps {
-  label: string
-  value: number | undefined
-  onValueChange: (value: number | undefined) => void
-}
-
-/**
- * Numeric input that keeps what the user types (a trailing "12," must survive) and reports
- * a number, or undefined when the text is blank or invalid. The text is resynchronised during
- * render when the value changes from outside (no effect needed).
- */
-function NumberField({ label, value, onValueChange }: NumberFieldProps) {
-  const [text, setText] = useState(value?.toString() ?? '')
-  if (parseNumber(text).value !== value) setText(value?.toString() ?? '')
-  return (
-    <Input label={label} type="text" inputMode="decimal" value={text}
-      onChange={e => {
-        setText(e.target.value)
-        onValueChange(parseNumber(e.target.value).value)
-      }} />
-  )
 }
 
 export function SegmentCard({
@@ -113,9 +89,9 @@ export function SegmentCard({
       {!collapsed && (
         <>
           <div className="grid grid-cols-2 gap-2 mb-2" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
-            <NumberField label="Dist (nm)" value={segment.distanceNm}
+            <OptionalNumberInput label="Dist (nm)" value={segment.distanceNm}
               onValueChange={v => setNumber('distanceNm', v)} />
-            <NumberField label="Cap°M" value={segment.headingMagDeg}
+            <OptionalNumberInput label="Cap°M" value={segment.headingMagDeg}
               onValueChange={v => setNumber('headingMagDeg', v)} />
             <WindInput value={segment.wind} onChange={setWind} />
           </div>

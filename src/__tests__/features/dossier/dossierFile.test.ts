@@ -47,6 +47,11 @@ describe('dossierFile', () => {
     expect(() => parseDossierFile(text)).toThrow('Fichier de dossier invalide')
   })
 
+  it('rejects a dossier whose loading is in the old shape', () => {
+    const text = JSON.stringify({ version: 2, dossier: { ...makeDossier(), loading: { Pilote: 80 } } })
+    expect(() => parseDossierFile(text)).toThrow('Fichier de dossier invalide')
+  })
+
   it('rejects a dossier whose fuel inputs are in the old shape', () => {
     const d = makeDossier()
     const rest: Record<string, unknown> = { ...createFuelInputs() }

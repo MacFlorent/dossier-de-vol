@@ -3,6 +3,7 @@ import type { Wind } from '@/types/wind'
 import { aircraftLabel } from '@/lib/aircraft'
 import { createBranch } from '@/lib/branch'
 import { createFuelInputs } from '@/lib/fuel'
+import { createWbLoading } from '@/lib/wb'
 
 /** Copy of the aircraft frozen into a dossier when it is created or the aircraft changed. */
 export type AircraftSnapshot = Aircraft & { snapshotAt: string }
@@ -62,8 +63,11 @@ export interface FuelInputs {
 
 // ── Masse & centrage ──────────────────────────────────────────────────────────
 
-// stationName → kg (dry stations) ou L (fuel stations, converti en kg par computeWB)
-export type StationLoading = Record<string, number>
+/** Loads by station name; a station absent is empty (0). Fuel is in litres, converted to kg by `computeWB`. */
+export interface WbLoading {
+  dryKg: Record<string, number>   // dry station name → kg
+  fuelL: Record<string, number>   // fuel station name → L
+}
 
 // ── Performances ─────────────────────────────────────────────────────────────
 
@@ -92,7 +96,7 @@ export interface FlightDossier {
   branches: FlightBranch[]
   fuelInputs: Record<string, FuelInputs>  // key = branch id
 
-  loading: StationLoading
+  loading: WbLoading
   perfRegulatory: number
   perfInputs: Record<string, TerrainPerfInputs>
   perfExtraAerodromes: string[]   // ICAO ajoutés manuellement sur Performances (hors DEP/ARR/DVRT)
@@ -103,13 +107,8 @@ export interface FlightDossier {
   updatedAt: string
 }
 
-/** Every station of the aircraft at 0; empty when the aircraft has no weight and balance. */
-function emptyLoading(aircraft: Aircraft): StationLoading {
-  return Object.fromEntries((aircraft.wb?.stations ?? []).map(s => [s.name, 0]))
-}
-
 export const DossierFactory = {
-  /** A fresh dossier for the aircraft: one "Aller" branch with one "Vol" segment, loading at 0. */
+  /** A fresh dossier for the aircraft: one "Aller" branch with one "Vol" segment, empty loading. */
   create(aircraft: Aircraft, now: Date): FlightDossier {
     const branch = createBranch('Aller')
     const today = now.toISOString().slice(0, 10)
@@ -121,7 +120,7 @@ export const DossierFactory = {
       aircraft: { ...aircraft, snapshotAt: now.toISOString() },
       branches: [branch],
       fuelInputs: { [branch.id]: createFuelInputs() },
-      loading: emptyLoading(aircraft),
+      loading: createWbLoading(),
       perfRegulatory: 1.0,
       perfInputs: {},
       perfExtraAerodromes: [],

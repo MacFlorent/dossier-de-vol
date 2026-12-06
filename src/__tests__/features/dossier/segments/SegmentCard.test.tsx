@@ -48,6 +48,17 @@ describe('SegmentCard', () => {
     expect(onChange).toHaveBeenCalled()
   })
 
+  it('does not call onChange and shows an error when the distance is not a number', async () => {
+    const onChange = vi.fn()
+    render(<SegmentCard segment={makeSegment({ distanceNm: 45 })} tas={120} isLastEnroute={false} onChange={onChange} />)
+    const distInput = screen.getByLabelText(/Dist \(nm\)/i)
+    await userEvent.clear(distInput)
+    onChange.mockClear()
+    await userEvent.type(distInput, 'abc')
+    expect(onChange).not.toHaveBeenCalled()
+    expect(screen.getByText('Nombre ≥ 0 attendu')).toBeInTheDocument()
+  })
+
   it('calls onChange when the segment name is edited', async () => {
     const onChange = vi.fn()
     render(<SegmentCard segment={makeSegment({ name: 'Vol' })} tas={120} isLastEnroute={false} onChange={onChange} />)

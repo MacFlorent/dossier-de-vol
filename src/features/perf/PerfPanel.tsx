@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import type { FlightDossier, TerrainPerfInputs } from '@/types/dossier'
 import type { PerfConditions } from '@/types'
 import { computeWB } from '../../lib/aviation/wbCalc'
+import { envelopeMaxWeightKg } from '@/lib/wb'
 import { pressureAltitude, densityAltitude } from '../../lib/aviation/isa'
 import { findAerodrome, useAerodromeMap } from '@/features/aerodromes/queries'
 import { ROLE_LABELS, ROLE_COLORS, type AeroRole } from '../../lib/aviation/aerodromeRoles'
@@ -42,8 +43,9 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
   // Departure weight, capped at the MTOW; unknown without weight and balance.
   const depWeight = useMemo(() => {
     if (!aircraft.wb) return undefined
-    const maxWeight = Math.max(...aircraft.wb.envelopePoints.map(p => p.weightKg))
-    return Math.min(computeWB(aircraft.wb, loading).totalWeight, maxWeight)
+    const maxWeightKg = envelopeMaxWeightKg(aircraft.wb)
+    const weightKg = computeWB(aircraft.wb, loading).totalWeightKg
+    return maxWeightKg === undefined ? weightKg : Math.min(weightKg, maxWeightKg)
   }, [aircraft, loading])
 
   const aerodromeTabs = useMemo<AerodromeTab[]>(() => {

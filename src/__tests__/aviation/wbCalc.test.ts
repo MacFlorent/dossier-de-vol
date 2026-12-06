@@ -14,68 +14,82 @@ const wb: AircraftWb = {
   ],
 }
 
+const L = (dryKg: Record<string, number> = {}, fuelL: Record<string, number> = {}) => ({ dryKg, fuelL })
+
 describe('computeWB', () => {
+  it('ignores an inherited Object.prototype member for a station named like it', () => {
+    const odd: AircraftWb = { ...wb, stations: [{ name: 'constructor', armMm: 375, kind: 'dry' }] }
+    const result = computeWB(odd, L())
+    expect(result.totalWeightKg).toBe(615)
+  })
+
+  it('counts a station absent from the loading for 0', () => {
+    const result = computeWB(wb, L({ Pilote: 75 }))
+    expect(result.totalWeightKg).toBe(615 + 75)
+    expect(result.totalMomentKgMm).toBeCloseTo(615 * 345 + 75 * 375, 0)
+  })
+
   it('computes correct totals with no loading (empty aircraft)', () => {
-    const result = computeWB(wb, {})
-    expect(result.totalWeight).toBe(615)
-    expect(result.totalMoment).toBe(615 * 345)
-    expect(result.cg).toBe(345)
+    const result = computeWB(wb, L())
+    expect(result.totalWeightKg).toBe(615)
+    expect(result.totalMomentKgMm).toBe(615 * 345)
+    expect(result.cgMm).toBe(345)
   })
 
   it('computes correct totals with nominal loading (pilot only)', () => {
-    const result = computeWB(wb, { Pilote: 75 })
+    const result = computeWB(wb, L({ Pilote: 75 }))
     const expectedWeight = 615 + 75
     const expectedMoment = 615 * 345 + 75 * 375
-    expect(result.totalWeight).toBe(expectedWeight)
-    expect(result.totalMoment).toBeCloseTo(expectedMoment, 0)
-    expect(result.cg).toBeCloseTo(expectedMoment / expectedWeight, 1)
+    expect(result.totalWeightKg).toBe(expectedWeight)
+    expect(result.totalMomentKgMm).toBeCloseTo(expectedMoment, 0)
+    expect(result.cgMm).toBeCloseTo(expectedMoment / expectedWeight, 1)
   })
 
   it('empty aircraft CG is within envelope', () => {
-    const result = computeWB(wb, {})
+    const result = computeWB(wb, L())
     expect(result.inEnvelope).toBe(true)
   })
 
   it('nominal loading is within envelope', () => {
-    const result = computeWB(wb, { Pilote: 75 })
+    const result = computeWB(wb, L({ Pilote: 75 }))
     expect(result.inEnvelope).toBe(true)
   })
 
   it('accumulates multiple station weights', () => {
     // Carburant is fuel: 60 L × 0.72 kg/L = 43.2 kg
-    const result = computeWB(wb, { Pilote: 75, Passager: 80, Carburant: 60 })
+    const result = computeWB(wb, L({ Pilote: 75, Passager: 80 }, { Carburant: 60 }))
     const expectedWeight = 615 + 75 + 80 + 43.2
     const expectedMoment = 615 * 345 + 75 * 375 + 80 * 505 + 43.2 * 350
-    expect(result.totalWeight).toBeCloseTo(expectedWeight, 1)
-    expect(result.totalMoment).toBeCloseTo(expectedMoment, 0)
-    expect(result.cg).toBeCloseTo(expectedMoment / expectedWeight, 1)
+    expect(result.totalWeightKg).toBeCloseTo(expectedWeight, 1)
+    expect(result.totalMomentKgMm).toBeCloseTo(expectedMoment, 0)
+    expect(result.cgMm).toBeCloseTo(expectedMoment / expectedWeight, 1)
   })
 
   it('ignores unknown station names', () => {
-    const result = computeWB(wb, { UnknownStation: 100 })
-    // Unknown station is not in wb.stations so it gets no arm — totalWeight should still be correct
+    const result = computeWB(wb, L({ UnknownStation: 100 }))
+    // Unknown station is not in wb.stations so it gets no arm — totalWeightKg should still be correct
     // Actually computeWB only iterates wb.stations, so unknown keys are ignored
-    expect(result.totalWeight).toBe(615)
+    expect(result.totalWeightKg).toBe(615)
   })
 
   it('fuel station: converts litres to kg using default density (0.72)', () => {
     // 50 L × 0.72 = 36 kg
-    const result = computeWB(wb, { Carburant: 50 })
+    const result = computeWB(wb, L({}, { Carburant: 50 }))
     const expectedWeight = 615 + 36
     const expectedMoment = 615 * 345 + 36 * 350
-    expect(result.totalWeight).toBeCloseTo(expectedWeight, 1)
-    expect(result.totalMoment).toBeCloseTo(expectedMoment, 0)
+    expect(result.totalWeightKg).toBeCloseTo(expectedWeight, 1)
+    expect(result.totalMomentKgMm).toBeCloseTo(expectedMoment, 0)
   })
 
   it('dry station: uses kg directly', () => {
-    const result = computeWB(wb, { Pilote: 80 })
-    expect(result.totalWeight).toBeCloseTo(615 + 80, 1)
+    const result = computeWB(wb, L({ Pilote: 80 }))
+    expect(result.totalWeightKg).toBeCloseTo(615 + 80, 1)
   })
 
   it('custom fuelDensity is applied to fuel stations', () => {
     // density 0.80 kg/L: 50 L → 40 kg
-    const result = computeWB(wb, { Carburant: 50 }, 0.80)
-    expect(result.totalWeight).toBeCloseTo(615 + 40, 1)
+    const result = computeWB(wb, L({}, { Carburant: 50 }), 0.80)
+    expect(result.totalWeightKg).toBeCloseTo(615 + 40, 1)
   })
 })
 

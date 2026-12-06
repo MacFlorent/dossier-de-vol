@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { applyAircraftChange, duplicateDossier, isDossier } from '@/lib/dossier'
 import { createFuelInputs } from '@/lib/fuel'
+import { createWbLoading, retainWbLoading } from '@/lib/wb'
 import type { FlightDossier, FlightSegment } from '@/types/dossier'
 import type { Aircraft } from '@/types/aircraft'
 import { DossierFactory } from '@/types/dossier'
@@ -31,7 +32,7 @@ const baseDossier: FlightDossier = {
     'b1': { pilotFactorPct: 0, taxiMin: 15, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'day' },
     'b2': { pilotFactorPct: 0, taxiMin: 10, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'night' },
   },
-  loading: { 'Pilote': 80 },
+  loading: { dryKg: { Pilote: 80 }, fuelL: {} },
   perfRegulatory: 1.15,
   perfInputs: { 'b1': { surface: 'hard', windKt: 5, wind: null } },
   perfExtraAerodromes: [],
@@ -55,13 +56,13 @@ describe('applyAircraftChange', () => {
     expect(result.fuelInputs['b2'].reserveMode).toBe('night')
   })
 
-  it('resets loading to 0 for all new aircraft stations', () => {
+  it('starts another aircraft with an empty loading', () => {
     const result = applyAircraftChange(baseDossier, newAircraft)
-    expect(result.loading).toEqual({ 'Passager': 0 })
+    expect(result.loading).toEqual(createWbLoading())
   })
 
-  it('resets loading to an empty record when the new aircraft has no wb', () => {
-    expect(applyAircraftChange(baseDossier, makeAircraft({ wb: undefined })).loading).toEqual({})
+  it('empties the loading when the new aircraft has no wb', () => {
+    expect(applyAircraftChange(baseDossier, makeAircraft({ wb: undefined })).loading).toEqual(createWbLoading())
   })
 
   it('clears perfInputs', () => {
@@ -93,9 +94,10 @@ describe('applyAircraftChange — reload of the same aircraft', () => {
     },
   })
 
-  it('keeps the loading of stations that still exist, new stations at 0, removed ones dropped', () => {
-    const dossier = { ...baseDossier, loading: { Pilote: 80, Obsolete: 12 } }
-    expect(applyAircraftChange(dossier, reloaded).loading).toEqual({ Pilote: 80, Bagages: 0 })
+  it('keeps the loading of stations that still exist, drops the renamed ones', () => {
+    const dossier = { ...baseDossier, loading: { dryKg: { Pilote: 80, Obsolete: 12 }, fuelL: {} } }
+    expect(applyAircraftChange(dossier, reloaded).loading).toEqual(retainWbLoading(dossier.loading, reloaded.wb))
+    expect(applyAircraftChange(dossier, reloaded).loading).toEqual({ dryKg: { Pilote: 80 }, fuelL: {} })
   })
 
   it('keeps perfInputs', () => {
@@ -108,7 +110,7 @@ describe('applyAircraftChange — reload of the same aircraft', () => {
 
   it('still resets loading and perfInputs for a different aircraft', () => {
     const result = applyAircraftChange(baseDossier, { ...reloaded, id: 'ac-other' })
-    expect(result.loading).toEqual({ Pilote: 0, Bagages: 0 })
+    expect(result.loading).toEqual(createWbLoading())
     expect(result.perfInputs).toEqual({})
   })
 })
@@ -136,7 +138,7 @@ describe('DossierFactory.create', () => {
     expect(branch.segments).toHaveLength(1)
     expect(branch.segments[0].role).toBe('ENROUTE')
     expect(result.fuelInputs[branch.id]).toEqual(createFuelInputs())
-    expect(result.loading).toEqual({ Pilote: 0, Bagages: 0 })
+    expect(result.loading).toEqual(createWbLoading())
     expect(result.perfRegulatory).toBe(1.0)
     expect(result.aircraft.snapshotAt).toBe(now.toISOString())
     expect(result.createdAt).toBe(now.toISOString())
@@ -144,7 +146,7 @@ describe('DossierFactory.create', () => {
   })
 
   it('starts with an empty loading when the aircraft has no wb', () => {
-    expect(DossierFactory.create(makeAircraft({ wb: undefined }), now).loading).toEqual({})
+    expect(DossierFactory.create(makeAircraft({ wb: undefined }), now).loading).toEqual(createWbLoading())
   })
 })
 
@@ -160,6 +162,10 @@ describe('isDossier', () => {
     const rest: Record<string, unknown> = { ...createFuelInputs() }
     delete rest.pilotFactorPct
     expect(isDossier({ ...valid(), fuelInputs: { [id]: { ...rest, pilotFactor: 0 } } })).toBe(false)
+  })
+
+  it('rejects a loading in the old flat shape', () => {
+    expect(isDossier(makeDossier({ loading: { Pilote: 80 } as never }))).toBe(false)
   })
 
   it('rejects an aircraft in the old format', () => {
