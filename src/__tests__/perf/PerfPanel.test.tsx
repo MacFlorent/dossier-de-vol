@@ -50,7 +50,7 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
     id: 'd-1', name: 'Test', date: '2026-01-01', departureTime: '09:00',
     aircraft: makeAircraft(),
     branches: [makeBranch()], fuelInputs: {},
-    loading: { dryKg: {}, fuelL: {} }, perfRegulatory: 1.0, perfInputs: {}, perfExtraAerodromes: [], notes: '',
+    loading: { dryKg: {}, fuelL: {} }, perfRegulatoryFactor: 1.0, perfInputs: {}, perfExtraAerodromes: [], notes: '',
     createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
     ...overrides,
   }
@@ -161,7 +161,7 @@ describe('PerfPanel', () => {
     const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
     renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={onUpdate} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
     await userEvent.click(await screen.findByRole('button', { name: /^07 \(70°/ }))
-    expect(onUpdate).toHaveBeenCalledWith({ LFPN: expect.objectContaining({ selectedRunway: '07', toda: 900, lda: 850 }) })
+    expect(onUpdate).toHaveBeenCalledWith({ LFPN: expect.objectContaining({ selectedRunway: '07', todaM: 900, ldaM: 850 }) })
   })
 
   it('resolves a non-normalized identifier to its aerodrome and runways', async () => {

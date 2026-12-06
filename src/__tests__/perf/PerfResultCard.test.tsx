@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { PerfResultCard } from '../../features/perf/PerfResultCard'
 import type { AircraftSnapshot } from '@/types/dossier'
-import type { PerfConditions } from '@/types'
+import type { PerfConditions } from '@/lib/aviation/perfCalc'
 import type { AircraftPerformance, PerformanceTable } from '@/types/aircraft'
 import { makeAircraftSnapshot } from '../fixtures/aircraft'
 
@@ -15,7 +15,7 @@ function makeAircraft(performance: Partial<AircraftPerformance> = {}): AircraftS
 }
 
 function makeCond(overrides: Partial<PerfConditions> = {}): PerfConditions {
-  return { weight: 750, pa: 0, oat: 15, surfaceGrass: false, windKt: 0, ...overrides }
+  return { weightKg: 750, pressureAltitudeFt: 0, oatC: 15, surfaceGrass: false, headwindKt: 0, ...overrides }
 }
 
 describe('PerfResultCard', () => {

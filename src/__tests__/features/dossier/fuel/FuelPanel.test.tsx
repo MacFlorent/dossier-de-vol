@@ -66,7 +66,7 @@ function makeDossier(
     id: 'dos-1', name: 'Test', date: '2026-06-17', departureTime: '09:00',
     aircraft,
     branches, fuelInputs,
-    loading: { dryKg: {}, fuelL: {} }, perfRegulatory: 1.0, perfInputs: {}, perfExtraAerodromes: [], notes: '',
+    loading: { dryKg: {}, fuelL: {} }, perfRegulatoryFactor: 1.0, perfInputs: {}, perfExtraAerodromes: [], notes: '',
     createdAt: '2026-06-17T00:00:00Z', updatedAt: '2026-06-17T00:00:00Z',
   }
 }

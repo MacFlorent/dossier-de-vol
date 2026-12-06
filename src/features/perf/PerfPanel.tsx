@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react'
 import type { FlightDossier, TerrainPerfInputs } from '@/types/dossier'
-import type { PerfConditions } from '@/types'
 import { computeWB } from '../../lib/aviation/wbCalc'
 import { envelopeMaxWeightKg } from '@/lib/wb'
+import { type PerfConditions } from '../../lib/aviation/perfCalc'
+import { createTerrainPerfInputs, headwindForPerfKt } from '@/lib/perf'
 import { pressureAltitude, densityAltitude } from '../../lib/aviation/isa'
 import { findAerodrome, useAerodromeMap } from '@/features/aerodromes/queries'
 import { ROLE_LABELS, ROLE_COLORS, type AeroRole } from '../../lib/aviation/aerodromeRoles'
@@ -16,7 +17,6 @@ import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 import { AddPerfAerodromeModal } from './AddPerfAerodromeModal'
 import { AerodromeQuickEditModal } from './AerodromeQuickEditModal'
 
-const DEFAULT_PERF: TerrainPerfInputs = { surface: 'hard', windKt: 0, toda: undefined, lda: undefined, wind: null }
 const ROLE_ORDER: AeroRole[] = ['DEP', 'ALTERNATE', 'ARR']
 
 interface AerodromeTab {
@@ -33,7 +33,7 @@ interface Props {
 }
 
 export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtraAerodromes }: Props) {
-  const { aircraft, loading, perfInputs, branches, perfRegulatory, perfExtraAerodromes } = dossier
+  const { aircraft, loading, perfInputs, branches, perfRegulatoryFactor, perfExtraAerodromes } = dossier
   const [activeIcao, setActiveIcao] = useState('')
   const [showAdd, setShowAdd] = useState(false)
   const [editingIcao, setEditingIcao] = useState<string | null>(null)
@@ -70,8 +70,8 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
 
   const activeTab = aerodromeTabs.find(t => t.icao === activeIcao) ?? aerodromeTabs[0]
 
-  const handleUpdate = (icao: string, changes: Partial<TerrainPerfInputs>) =>
-    onUpdate({ ...perfInputs, [icao]: { ...DEFAULT_PERF, ...perfInputs[icao], ...changes } })
+  const handleUpdate = (icao: string, inputs: TerrainPerfInputs) =>
+    onUpdate({ ...perfInputs, [icao]: inputs })
 
   const addAerodrome = (icao: string) => {
     if (!perfExtraAerodromes.includes(icao)) onUpdateExtraAerodromes([...perfExtraAerodromes, icao])
@@ -112,7 +112,7 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
             </label>
             <input
               type="number" min={1} step={0.01}
-              value={perfRegulatory ?? 1.0}
+              value={perfRegulatoryFactor}
               onChange={e => onUpdateRegulatory(Number(e.target.value) || 1.0)}
               className="w-24 text-right font-mono text-sm bg-card border border-line rounded px-2 py-1 text-ink focus:outline-none focus:border-amber focus:ring-1 focus:ring-amber"
             />
@@ -129,15 +129,18 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
         {activeTab && (() => {
           const icao = activeTab.icao
           const aero = findAerodrome(aerodromeMap, icao)
-          const inputs = { ...DEFAULT_PERF, ...perfInputs[icao] }
-          const elevation = inputs.elevation ?? aero?.elevationFt ?? 0
-          const qnh = inputs.qnh ?? 1013
-          const temp = inputs.temp ?? 15
+          const inputs = perfInputs[icao] ?? createTerrainPerfInputs()
+          const elevation = inputs.elevationFt ?? aero?.elevationFt ?? 0
+          const qnh = inputs.qnhHpa ?? 1013
+          const temp = inputs.oatC ?? 15
           const pa = pressureAltitude(elevation, qnh)
           const da = densityAltitude(pa, temp)
           const cond: PerfConditions | undefined = depWeight === undefined
             ? undefined
-            : { weight: depWeight, pa, oat: temp, surfaceGrass: inputs.surface === 'grass', windKt: inputs.windKt }
+            : {
+              weightKg: depWeight, pressureAltitudeFt: pa, oatC: temp,
+              surfaceGrass: inputs.surface === 'grass', headwindKt: headwindForPerfKt(inputs, aero?.runways ?? []),
+            }
           const title = aero ? `${icao} — ${aero.name}` : icao
 
           return (
@@ -162,9 +165,9 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
               {cond && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <PerfResultCard label="Décollage" tableKey="to" aircraft={aircraft} cond={cond}
-                  availableDistance={inputs.toda} availableLabel="TODA" perfRegulatory={perfRegulatory ?? 1.0} />
+                  availableDistance={inputs.todaM} availableLabel="TODA" perfRegulatory={perfRegulatoryFactor} />
                 <PerfResultCard label="Atterrissage" tableKey="ldg" aircraft={aircraft} cond={cond}
-                  availableDistance={inputs.lda} availableLabel="LDA" perfRegulatory={perfRegulatory ?? 1.0} />
+                  availableDistance={inputs.ldaM} availableLabel="LDA" perfRegulatory={perfRegulatoryFactor} />
               </div>
               )}
             </div>

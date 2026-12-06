@@ -26,7 +26,7 @@ function makeDossier(
     branches,
     fuelInputs,
     loading: { dryKg: {}, fuelL: {} },
-    perfRegulatory: 1.0,
+    perfRegulatoryFactor: 1.0,
     perfInputs: {},
     perfExtraAerodromes: [],
     notes: '',

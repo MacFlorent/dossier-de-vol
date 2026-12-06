@@ -3,13 +3,14 @@ import type { Runway } from '@/types/aerodrome'
 import { headwindKt, crosswindKt } from '../../lib/aviation/coordinates'
 import { Card } from '../../components/ui/Card'
 import { Input } from '../../components/ui/Input'
+import { applyRunway, withOptional } from '@/lib/perf'
 
 interface Props {
   title: string
   runways: Runway[]
   inputs: TerrainPerfInputs
   elevation: number
-  onUpdate: (changes: Partial<TerrainPerfInputs>) => void
+  onUpdate: (inputs: TerrainPerfInputs) => void
   onEditReferential: () => void
 }
 
@@ -19,8 +20,7 @@ export function AerodromeTerrainCard({
   const handleRunwaySelect = (ident: string) => {
     const rwy = runways.find(r => r.ident === ident)
     if (!rwy) return
-    const wkt = inputs.wind ? headwindKt(inputs.wind, rwy.headingMagDeg) : inputs.windKt
-    onUpdate({ selectedRunway: ident, windKt: wkt, surface: rwy.surface, toda: rwy.todaM, lda: rwy.ldaM })
+    onUpdate(applyRunway(inputs, rwy))
   }
 
   return (
@@ -63,11 +63,11 @@ export function AerodromeTerrainCard({
 
       <div className="grid grid-cols-2 gap-2">
         <Input label="Élév. (ft)" type="number" value={elevation === 0 ? '' : elevation} placeholder="0"
-          onChange={e => onUpdate({ elevation: e.target.value === '' ? 0 : Number(e.target.value) })} />
+          onChange={e => onUpdate(withOptional(inputs, 'elevationFt', e.target.value))} />
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-muted uppercase tracking-wide">Surface</label>
           <button type="button"
-            onClick={() => onUpdate({ surface: inputs.surface === 'hard' ? 'grass' : 'hard' })}
+            onClick={() => onUpdate({ ...inputs, surface: inputs.surface === 'hard' ? 'grass' : 'hard' })}
             className={`px-3 py-2 rounded text-xs font-medium border transition-colors ${
               inputs.surface === 'hard'
                 ? 'border-amber text-amber bg-amber/10'
@@ -76,10 +76,10 @@ export function AerodromeTerrainCard({
             {inputs.surface === 'hard' ? 'Dur' : 'Herbe'}
           </button>
         </div>
-        <Input label="TODA (m)" type="number" value={inputs.toda ?? ''} placeholder="optionnel"
-          onChange={e => onUpdate({ toda: e.target.value === '' ? undefined : Number(e.target.value) })} />
-        <Input label="LDA (m)" type="number" value={inputs.lda ?? ''} placeholder="optionnel"
-          onChange={e => onUpdate({ lda: e.target.value === '' ? undefined : Number(e.target.value) })} />
+        <Input label="TODA (m)" type="number" value={inputs.todaM ?? ''} placeholder="optionnel"
+          onChange={e => onUpdate(withOptional(inputs, 'todaM', e.target.value))} />
+        <Input label="LDA (m)" type="number" value={inputs.ldaM ?? ''} placeholder="optionnel"
+          onChange={e => onUpdate(withOptional(inputs, 'ldaM', e.target.value))} />
       </div>
     </Card>
   )

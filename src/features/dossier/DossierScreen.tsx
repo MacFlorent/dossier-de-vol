@@ -45,7 +45,7 @@ export function DossierScreen({ dossier, activeTab, onUpdate }: DossierScreenPro
           <PerfPanel
             dossier={dossier}
             onUpdate={(perfInputs) => update({ perfInputs })}
-            onUpdateRegulatory={(perfRegulatory) => update({ perfRegulatory })}
+            onUpdateRegulatory={(perfRegulatoryFactor) => update({ perfRegulatoryFactor })}
             onUpdateExtraAerodromes={(perfExtraAerodromes) => update({ perfExtraAerodromes })}
           />
         )}

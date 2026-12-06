@@ -11,7 +11,7 @@ const runways: Runway[] = [
 ]
 
 function makeInputs(overrides: Partial<TerrainPerfInputs> = {}): TerrainPerfInputs {
-  return { surface: 'hard', windKt: 0, wind: null, ...overrides }
+  return { surface: 'hard', ...overrides }
 }
 
 const baseProps = { qnh: 1013, temp: 15, pa: 538, da: 600 }
@@ -36,7 +36,7 @@ describe('AerodromeWeatherCard', () => {
         onUpdate={onUpdate} />
     )
     fireEvent.change(screen.getByLabelText(/force du vent/i), { target: { value: '20' } })
-    expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ selectedRunway: '27', windKt: 20, surface: 'hard', toda: 900, lda: 850 }))
+    expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ selectedRunway: '27', surface: 'hard', todaM: 900, ldaM: 850 }))
   })
 
   it('does not re-select a runway once one was chosen manually, even if wind changes', async () => {
@@ -50,7 +50,7 @@ describe('AerodromeWeatherCard', () => {
     await userEvent.clear(speedInput)
     await userEvent.type(speedInput, '5')
     for (const call of onUpdate.mock.calls) {
-      expect(call[0].selectedRunway).toBeUndefined()
+      expect(call[0].selectedRunway).toBe('09')
     }
   })
 

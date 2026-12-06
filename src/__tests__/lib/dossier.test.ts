@@ -33,8 +33,8 @@ const baseDossier: FlightDossier = {
     'b2': { pilotFactorPct: 0, taxiMin: 10, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'night' },
   },
   loading: { dryKg: { Pilote: 80 }, fuelL: {} },
-  perfRegulatory: 1.15,
-  perfInputs: { 'b1': { surface: 'hard', windKt: 5, wind: null } },
+  perfRegulatoryFactor: 1.15,
+  perfInputs: { 'b1': { surface: 'hard', wind: { directionDeg: 270, speedKt: 5 } } },
   perfExtraAerodromes: [],
   notes: 'vol test',
   createdAt: '2026-06-18T10:00:00.000Z',
@@ -69,11 +69,11 @@ describe('applyAircraftChange', () => {
     expect(applyAircraftChange(baseDossier, newAircraft).perfInputs).toEqual({})
   })
 
-  it('preserves branches, notes, perfRegulatory', () => {
+  it('preserves branches, notes, perfRegulatoryFactor', () => {
     const result = applyAircraftChange(baseDossier, newAircraft)
     expect(result.branches).toBe(baseDossier.branches)
     expect(result.notes).toBe('vol test')
-    expect(result.perfRegulatory).toBe(1.15)
+    expect(result.perfRegulatoryFactor).toBe(1.15)
   })
 
   it('updates updatedAt', () => {
@@ -139,7 +139,7 @@ describe('DossierFactory.create', () => {
     expect(branch.segments[0].role).toBe('ENROUTE')
     expect(result.fuelInputs[branch.id]).toEqual(createFuelInputs())
     expect(result.loading).toEqual(createWbLoading())
-    expect(result.perfRegulatory).toBe(1.0)
+    expect(result.perfRegulatoryFactor).toBe(1.0)
     expect(result.aircraft.snapshotAt).toBe(now.toISOString())
     expect(result.createdAt).toBe(now.toISOString())
     expect(result.updatedAt).toBe(now.toISOString())
@@ -152,6 +152,17 @@ describe('DossierFactory.create', () => {
 
 describe('isDossier', () => {
   const valid = () => makeDossier() as unknown as Record<string, unknown>
+
+  it('rejects perf inputs in the old shape', () => {
+    const old = { surface: 'hard', windKt: 0, wind: null } as never
+    expect(isDossier(makeDossier({ perfInputs: { LFPN: old } }))).toBe(false)
+  })
+
+  it('rejects the old perfRegulatory key and a factor below 1', () => {
+    const { perfRegulatoryFactor, ...rest } = makeDossier()
+    expect(isDossier({ ...rest, perfRegulatory: perfRegulatoryFactor })).toBe(false)
+    expect(isDossier(makeDossier({ perfRegulatoryFactor: 0.5 }))).toBe(false)
+  })
 
   it('accepts a dossier built by the factory', () => {
     expect(isDossier(makeDossier())).toBe(true)

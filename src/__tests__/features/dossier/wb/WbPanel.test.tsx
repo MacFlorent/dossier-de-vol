@@ -23,7 +23,7 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
     aircraft: makeAircraftSnapshot({ id: 'ac-1', wb: structuredClone(WB) }),
     branches: [], fuelInputs: {},
     loading: { dryKg: { Pilote: 80 }, fuelL: { Carburant: 50 } },
-    perfRegulatory: 1, perfInputs: {}, perfExtraAerodromes: [], notes: '',
+    perfRegulatoryFactor: 1, perfInputs: {}, perfExtraAerodromes: [], notes: '',
     createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
     ...overrides,
   }
