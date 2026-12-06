@@ -77,4 +77,30 @@ describe('AerodromeTerrainCard', () => {
     expect(onUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ elevationFt: 99999 }))
     expect(screen.getByText('Nombre ≤ 15000 attendu')).toBeInTheDocument()
   })
+
+  describe('active runway warning', () => {
+    const wind = { directionDeg: 270, speedKt: 20 }
+    const renderCard = (rw: Runway[], inputs: TerrainPerfInputs) =>
+      render(<AerodromeTerrainCard {...baseProps} runways={rw} inputs={inputs} onUpdate={vi.fn()} onEditReferential={vi.fn()} />)
+
+    it('is shown when a wind is set, runways exist and none is selected', () => {
+      renderCard(runways, makeInputs({ wind }))
+      expect(screen.getByText('Choisir une piste active')).toBeInTheDocument()
+    })
+
+    it('is hidden once a runway is selected', () => {
+      renderCard(runways, makeInputs({ wind, selectedRunway: '27' }))
+      expect(screen.queryByText('Choisir une piste active')).not.toBeInTheDocument()
+    })
+
+    it('is hidden without wind', () => {
+      renderCard(runways, makeInputs())
+      expect(screen.queryByText('Choisir une piste active')).not.toBeInTheDocument()
+    })
+
+    it('is hidden when the aerodrome has no runways', () => {
+      renderCard([], makeInputs({ wind }))
+      expect(screen.queryByText('Choisir une piste active')).not.toBeInTheDocument()
+    })
+  })
 })

@@ -66,6 +66,9 @@ export function AerodromeTerrainCard({
               )
             })}
           </div>
+          {inputs.wind && !runways.some(r => r.ident === inputs.selectedRunway) && (
+            <p className="text-sm text-amber mt-2">Choisir une piste active</p>
+          )}
         </div>
       )}
 
