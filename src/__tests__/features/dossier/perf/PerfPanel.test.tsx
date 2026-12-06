@@ -194,6 +194,27 @@ describe('PerfPanel', () => {
     expect(screen.queryByText('Atterrissage')).not.toBeInTheDocument()
   })
 
+  it('does not warn about the elevation while the aerodromes load, then shows the results', async () => {
+    const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
+    renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    expect(screen.queryByText(/Élévation inconnue/)).not.toBeInTheDocument()
+    expect(await screen.findByText('Décollage')).toBeInTheDocument()
+    expect(screen.queryByText(/Élévation inconnue/)).not.toBeInTheDocument()
+  })
+
+  it('shows the missing-data message at the top with no aerodrome at all', () => {
+    const dossier = makeDossier({ aircraft: makeAircraft({ wb: undefined }) })
+    renderPanel(<PerfPanel dossier={dossier} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    expect(screen.getByText('Données manquantes : masse et centrage.')).toBeInTheDocument()
+  })
+
+  it('shows both the missing-data message and the unknown elevation message', async () => {
+    const dossier = makeDossier({ perfExtraAerodromes: ['LFXX'], aircraft: makeAircraft({ wb: undefined }) })
+    renderPanel(<PerfPanel dossier={dossier} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    expect(await screen.findByText("Élévation inconnue : saisir l'élévation du terrain.")).toBeInTheDocument()
+    expect(screen.getByText('Données manquantes : masse et centrage.')).toBeInTheDocument()
+  })
+
   it('computes with the entered elevation of an aerodrome outside the base', async () => {
     const dossier = makeDossier({ perfExtraAerodromes: ['LFXX'], perfInputs: { LFXX: { surface: 'hard', elevationFt: 300 } } })
     renderPanel(<PerfPanel dossier={dossier} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)

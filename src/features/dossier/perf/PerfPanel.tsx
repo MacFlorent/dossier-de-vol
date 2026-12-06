@@ -81,6 +81,8 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
       />
 
       <div className="flex-1 overflow-auto p-4 space-y-5">
+        {depWeight === undefined && <MissingAircraftData aircraftId={aircraft.id} what="masse et centrage" />}
+
 
         <Card padding="sm">
           <div className="flex items-center gap-4">
@@ -106,6 +108,8 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
           const aero = findAerodrome(aerodromeMap, icao)
           const inputs = perfInputs[icao] ?? createTerrainPerfInputs()
           const result = perfConditions(inputs, aero, depWeight)
+          // The map is still loading: the elevation is not unknown yet, so say nothing and compute nothing.
+          const aerodromePending = aerodromeMap === undefined && result.missing === 'elevation'
           const title = aero ? `${icao} — ${aero.name}` : icao
 
           return (
@@ -125,11 +129,10 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
                 onUpdate={changes => handleUpdate(icao, changes)}
                 onEditReferential={() => setEditingIcao(icao)}
               />
-              {result.missing === 'elevation' && (
+              {!aerodromePending && result.missing === 'elevation' && (
                 <p className="text-sm text-amber">Élévation inconnue : saisir l'élévation du terrain.</p>
               )}
-              {result.missing === 'weight' && <MissingAircraftData aircraftId={aircraft.id} what="masse et centrage" />}
-              {result.conditions && (
+              {!aerodromePending && result.conditions && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <PerfResultCard label="Décollage" tableKey="to" aircraft={aircraft} cond={result.conditions}
                   availableDistance={inputs.todaM} availableLabel="TODA" perfRegulatoryFactor={perfRegulatoryFactor} />
