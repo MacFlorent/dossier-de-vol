@@ -1,5 +1,5 @@
 import type { BranchFuelResult } from '@/lib/aviation/fuelCalc'
-import { formatDuration } from '@/lib/format'
+import { formatDuration } from '@/utils/format'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { fuelStatus } from './fuelStatus'
