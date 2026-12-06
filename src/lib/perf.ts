@@ -71,14 +71,3 @@ export function bestRunway(runways: Runway[], wind: Wind): Runway {
     headwindKt(wind, r.headingMagDeg) > headwindKt(wind, best.headingMagDeg) ? r : best,
   )
 }
-
-type OptionalNumberKey = 'manualHeadwindKt' | 'todaM' | 'ldaM' | 'elevationFt' | 'qnhHpa' | 'oatC'
-
-/** Sets an optional number from typed text; empty or non-numeric text removes the key (never stores NaN). */
-export function withOptional(inputs: TerrainPerfInputs, key: OptionalNumberKey, text: string): TerrainPerfInputs {
-  const next: TerrainPerfInputs = { ...inputs }
-  const value = text.trim() === '' ? NaN : Number(text)
-  if (Number.isFinite(value)) next[key] = value
-  else delete next[key]
-  return next
-}

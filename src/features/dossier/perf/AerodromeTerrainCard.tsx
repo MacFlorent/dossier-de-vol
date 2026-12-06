@@ -1,22 +1,30 @@
 import type { TerrainPerfInputs } from '@/types/dossier'
 import type { Runway } from '@/types/aerodrome'
-import { headwindKt, crosswindKt } from '../../lib/aviation/coordinates'
-import { Card } from '../../components/ui/Card'
-import { Input } from '../../components/ui/Input'
-import { applyRunway, withOptional } from '@/lib/perf'
+import { headwindKt, crosswindKt } from '@/lib/aviation/coordinates'
+import { Card } from '@/components/ui/Card'
+import { OptionalNumberInput } from '@/components/ui/NumberInput'
+import { applyRunway } from '@/lib/perf'
 
 interface Props {
   title: string
   runways: Runway[]
   inputs: TerrainPerfInputs
-  elevation: number
+  /** Elevation of the aerodrome in the base, shown as a hint; undefined when unknown. */
+  aerodromeElevationFt?: number
   onUpdate: (inputs: TerrainPerfInputs) => void
   onEditReferential: () => void
 }
 
 export function AerodromeTerrainCard({
-  title, runways, inputs, elevation, onUpdate, onEditReferential,
+  title, runways, inputs, aerodromeElevationFt, onUpdate, onEditReferential,
 }: Props) {
+  const updateOptional = (key: 'elevationFt' | 'todaM' | 'ldaM', value: number | undefined) => {
+    const next: TerrainPerfInputs = { ...inputs }
+    if (value === undefined) delete next[key]
+    else next[key] = value
+    onUpdate(next)
+  }
+
   const handleRunwaySelect = (ident: string) => {
     const rwy = runways.find(r => r.ident === ident)
     if (!rwy) return
@@ -62,8 +70,9 @@ export function AerodromeTerrainCard({
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <Input label="Élév. (ft)" type="number" value={elevation === 0 ? '' : elevation} placeholder="0"
-          onChange={e => onUpdate(withOptional(inputs, 'elevationFt', e.target.value))} />
+        <OptionalNumberInput label="Élév. (ft)" className="text-right" min={-1500} max={15000}
+          placeholder={aerodromeElevationFt === undefined ? '' : String(aerodromeElevationFt)}
+          value={inputs.elevationFt} onValueChange={v => updateOptional('elevationFt', v)} />
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-muted uppercase tracking-wide">Surface</label>
           <button type="button"
@@ -76,10 +85,10 @@ export function AerodromeTerrainCard({
             {inputs.surface === 'hard' ? 'Dur' : 'Herbe'}
           </button>
         </div>
-        <Input label="TODA (m)" type="number" value={inputs.todaM ?? ''} placeholder="optionnel"
-          onChange={e => onUpdate(withOptional(inputs, 'todaM', e.target.value))} />
-        <Input label="LDA (m)" type="number" value={inputs.ldaM ?? ''} placeholder="optionnel"
-          onChange={e => onUpdate(withOptional(inputs, 'ldaM', e.target.value))} />
+        <OptionalNumberInput label="TODA (m)" className="text-right" placeholder="optionnel"
+          value={inputs.todaM} onValueChange={v => updateOptional('todaM', v)} />
+        <OptionalNumberInput label="LDA (m)" className="text-right" placeholder="optionnel"
+          value={inputs.ldaM} onValueChange={v => updateOptional('ldaM', v)} />
       </div>
     </Card>
   )

@@ -3,11 +3,11 @@ import type { ReactElement } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { AerodromeQuickEditModal } from '../../features/perf/AerodromeQuickEditModal'
+import { AerodromeQuickEditModal } from '@/features/dossier/perf/AerodromeQuickEditModal'
 import { aerodromeRepository } from '@/lib/database'
-import { resetDatabase } from '../fixtures/database'
-import { makeAerodrome } from '../fixtures/aerodrome'
-import { createTestQueryClient } from '../renderWithRouter'
+import { resetDatabase } from '@/__tests__/fixtures/database'
+import { makeAerodrome } from '@/__tests__/fixtures/aerodrome'
+import { createTestQueryClient } from '@/__tests__/renderWithRouter'
 
 function renderModal(ui: ReactElement) {
   return render(<QueryClientProvider client={createTestQueryClient()}>{ui}</QueryClientProvider>)

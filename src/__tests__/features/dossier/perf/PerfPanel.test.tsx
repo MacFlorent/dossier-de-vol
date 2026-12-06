@@ -1,21 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import type { AircraftSnapshot, FlightDossier, FlightBranch, FlightAerodrome, FlightSegment } from '@/types/dossier'
 import type { Aircraft } from '@/types/aircraft'
-import { makeAircraftSnapshot } from '../fixtures/aircraft'
+import { makeAircraftSnapshot } from '@/__tests__/fixtures/aircraft'
 import { aerodromeRepository } from '@/lib/database'
-import { resetDatabase } from '../fixtures/database'
-import { makeAerodrome as makeDbAerodrome } from '../fixtures/aerodrome'
-import { createTestQueryClient } from '../renderWithRouter'
+import { resetDatabase } from '@/__tests__/fixtures/database'
+import { makeAerodrome as makeDbAerodrome } from '@/__tests__/fixtures/aerodrome'
+import { createTestQueryClient } from '@/__tests__/renderWithRouter'
+import { computePerf } from '@/lib/aviation/perfCalc'
+import { pressureAltitude } from '@/lib/aviation/isa'
 
 function renderPanel(ui: ReactElement) {
   return render(<QueryClientProvider client={createTestQueryClient()}>{ui}</QueryClientProvider>)
 }
 
-import { PerfPanel } from '../../features/perf/PerfPanel'
+import { PerfPanel } from '@/features/dossier/perf/PerfPanel'
 
 function makeAircraft(overrides: Partial<Aircraft> = {}): AircraftSnapshot {
   return makeAircraftSnapshot({
@@ -118,10 +120,10 @@ describe('PerfPanel', () => {
     expect(screen.queryByLabelText(/supprimer/i)).not.toBeInTheDocument()
   })
 
-  it('shows both Décollage and Atterrissage blocks for the active tab', () => {
+  it('shows both Décollage and Atterrissage blocks for the active tab', async () => {
     const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
     renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
-    expect(screen.getByText('Décollage')).toBeInTheDocument()
+    expect(await screen.findByText('Décollage')).toBeInTheDocument()
     expect(screen.getByText('Atterrissage')).toBeInTheDocument()
   })
 
@@ -150,18 +152,94 @@ describe('PerfPanel', () => {
     expect(onUpdateRegulatory).toHaveBeenCalledWith(1.15)
   })
 
-  it('never writes a regulatory margin below 1', () => {
+  it('refuses a regulatory margin below 1 with an error and no call', () => {
     const onUpdateRegulatory = vi.fn()
     renderPanel(<PerfPanel dossier={makeDossier()} onUpdate={vi.fn()} onUpdateRegulatory={onUpdateRegulatory} onUpdateExtraAerodromes={vi.fn()} />)
     fireEvent.change(screen.getByDisplayValue('1'), { target: { value: '0.5' } })
-    expect(onUpdateRegulatory).toHaveBeenLastCalledWith(1)
+    expect(onUpdateRegulatory).not.toHaveBeenCalled()
+    expect(screen.getByText('Nombre ≥ 1 attendu')).toBeInTheDocument()
   })
 
-  it('writes 1 when the margin is not finite', () => {
-    const onUpdateRegulatory = vi.fn()
-    renderPanel(<PerfPanel dossier={makeDossier()} onUpdate={vi.fn()} onUpdateRegulatory={onUpdateRegulatory} onUpdateExtraAerodromes={vi.fn()} />)
-    fireEvent.change(screen.getByDisplayValue('1'), { target: { value: '1e999' } })
-    expect(onUpdateRegulatory).toHaveBeenLastCalledWith(1)
+  it('clearing the QNH stores inputs without qnhHpa', async () => {
+    const onUpdate = vi.fn()
+    const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
+    const dossier = makeDossier({ branches: [branch], perfInputs: { LFPN: { surface: 'hard', qnhHpa: 1000 } } })
+    renderPanel(<PerfPanel dossier={dossier} onUpdate={onUpdate} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    await screen.findByRole('heading', { name: 'LFPN — Toussus' })
+    await userEvent.clear(screen.getByLabelText('QNH (hPa)'))
+    expect(onUpdate).toHaveBeenLastCalledWith({ LFPN: { surface: 'hard' } })
+  })
+
+  it('shows the pressure altitude of 1013 hPa when no QNH is entered', async () => {
+    const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
+    renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    expect(await screen.findByText(`${Math.round(pressureAltitude(538, 1013))} ft`)).toBeInTheDocument()
+  })
+
+  it('typing 0 in the temperature stores oatC 0 and shows 0', async () => {
+    const onUpdate = vi.fn()
+    const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
+    renderPanel(<PerfPanel dossier={makeDossier({ branches: [branch] })} onUpdate={onUpdate} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    await screen.findByRole('heading', { name: 'LFPN — Toussus' })
+    const field = screen.getByLabelText('Temp (°C)')
+    await userEvent.type(field, '0')
+    expect(onUpdate).toHaveBeenLastCalledWith({ LFPN: { surface: 'hard', oatC: 0 } })
+    expect(field).toHaveValue('0')
+  })
+
+  it('asks for the elevation of an aerodrome outside the base and shows no result card', async () => {
+    renderPanel(<PerfPanel dossier={makeDossier({ perfExtraAerodromes: ['LFXX'] })} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    expect(await screen.findByText("Élévation inconnue : saisir l'élévation du terrain.")).toBeInTheDocument()
+    expect(screen.queryByText('Décollage')).not.toBeInTheDocument()
+    expect(screen.queryByText('Atterrissage')).not.toBeInTheDocument()
+  })
+
+  it('computes with the entered elevation of an aerodrome outside the base', async () => {
+    const dossier = makeDossier({ perfExtraAerodromes: ['LFXX'], perfInputs: { LFXX: { surface: 'hard', elevationFt: 300 } } })
+    renderPanel(<PerfPanel dossier={dossier} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
+    expect(await screen.findByText('Décollage')).toBeInTheDocument()
+    expect(screen.queryByText(/Élévation inconnue/)).not.toBeInTheDocument()
+  })
+
+  it('picks runway 27 for a 270/15 wind, then takes off with a -10 kt headwind for a 090/10 wind', async () => {
+    await aerodromeRepository.saveMany([makeDbAerodrome({
+      icao: 'LFRW', name: 'Deux pistes',
+      runways: [
+        { ident: '09', headingMagDeg: 90, lengthFt: 3000, surface: 'hard' },
+        { ident: '27', headingMagDeg: 270, lengthFt: 3000, surface: 'hard' },
+      ],
+    })])
+    const aircraft = makeAircraft({
+      performance: {
+        takeoff: { weightsKg: [600, 900], pressureAltitudesFt: [0], oatsC: [15], valuesM: [[[300]], [[500]]] },
+        landing: { weightsKg: [900], pressureAltitudesFt: [0], oatsC: [15], valuesM: [[[350]]] },
+      },
+    })
+    const branch = makeBranch({ aerodromes: [makeAerodrome('LFRW', 'DEP')] })
+    function Harness() {
+      const [dossier, setDossier] = useState(makeDossier({ branches: [branch], aircraft }))
+      return <PerfPanel dossier={dossier} onUpdate={perfInputs => setDossier(d => ({ ...d, perfInputs }))}
+        onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />
+    }
+    renderPanel(<Harness />)
+    await screen.findByRole('heading', { name: 'LFRW — Deux pistes' })
+    const dir = screen.getByLabelText(/direction du vent/i)
+    const speed = screen.getByLabelText(/force du vent/i)
+
+    fireEvent.change(dir, { target: { value: '270' } })
+    fireEvent.change(speed, { target: { value: '15' } })
+    expect(screen.getByRole('button', { name: /^27 \(270°/ }).className).toContain('border-amber')
+
+    fireEvent.change(dir, { target: { value: '090' } })
+    fireEvent.change(speed, { target: { value: '10' } })
+    const takeoff = computePerf(aircraft.performance!.takeoff!, {
+      weightKg: 600, pressureAltitudeFt: pressureAltitude(538, 1013), oatC: 15, surfaceGrass: false, headwindKt: -10,
+    })
+    const noWind = computePerf(aircraft.performance!.takeoff!, {
+      weightKg: 600, pressureAltitudeFt: pressureAltitude(538, 1013), oatC: 15, surfaceGrass: false, headwindKt: 0,
+    })
+    expect(takeoff).toBeGreaterThan(noWind)
+    expect(screen.getAllByText(`${takeoff} m`).length).toBeGreaterThan(0)
   })
 
   it('titles the aerodrome card with ICAO and name when the aerodrome is in the referential', async () => {
@@ -210,11 +288,11 @@ describe('PerfPanel', () => {
     expect(screen.getByRole('heading', { name: 'LFXX' })).toBeInTheDocument()
   })
 
-  it('shows the missing-data message and no result card when the aircraft has no wb', () => {
+  it('shows the missing-data message and no result card when the aircraft has no wb', async () => {
     const branch = makeBranch({ aerodromes: [makeAerodrome('LFPN', 'DEP')] })
     const dossier = makeDossier({ branches: [branch], aircraft: makeAircraft({ wb: undefined }) })
     renderPanel(<PerfPanel dossier={dossier} onUpdate={vi.fn()} onUpdateRegulatory={vi.fn()} onUpdateExtraAerodromes={vi.fn()} />)
-    expect(screen.getByText('Données manquantes : masse et centrage.')).toBeInTheDocument()
+    expect(await screen.findByText('Données manquantes : masse et centrage.')).toBeInTheDocument()
     expect(screen.queryByText('Décollage')).not.toBeInTheDocument()
     expect(screen.queryByText('Atterrissage')).not.toBeInTheDocument()
   })
