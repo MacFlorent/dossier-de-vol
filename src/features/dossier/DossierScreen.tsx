@@ -2,7 +2,7 @@ import type { FlightDossier, FlightBranch } from '@/types/dossier'
 import type { DossierTab } from './tabs'
 import { BranchesPanel } from '@/features/dossier/branches/BranchesPanel'
 import { FuelPanel } from '@/features/dossier/fuel/FuelPanel'
-import { WBPanel } from '@/features/wb/WBPanel'
+import { WbPanel } from '@/features/dossier/wb/WbPanel'
 import { PerfPanel } from '@/features/perf/PerfPanel'
 import { DossierPrintSheet } from './DossierPrintSheet'
 import { syncFuelInputs } from '@/lib/fuel'
@@ -39,7 +39,7 @@ export function DossierScreen({ dossier, activeTab, onUpdate }: DossierScreenPro
           />
         )}
         {activeTab === 'wb' && (
-          <WBPanel dossier={dossier} onUpdate={(loading) => update({ loading })} />
+          <WbPanel dossier={dossier} onUpdate={(loading) => update({ loading })} />
         )}
         {activeTab === 'perf' && (
           <PerfPanel
