@@ -1,4 +1,5 @@
-import { computeBranchFuel, DEFAULT_FUEL_INPUTS } from './fuelCalc'
+import { computeBranchFuel } from './fuelCalc'
+import { createFuelInputs } from '@/lib/fuel'
 import type { FlightDossier } from '@/types/dossier'
 import { completeBranch, enrouteDistanceNm } from '@/lib/branch'
 
@@ -27,7 +28,7 @@ export function computeDossierTotals(dossier: FlightDossier): DossierTotals {
   for (const branch of dossier.branches) {
     const complete = completeBranch(branch)
     if (!complete) return totals
-    const fi = dossier.fuelInputs[branch.id] ?? DEFAULT_FUEL_INPUTS
+    const fi = dossier.fuelInputs[branch.id] ?? createFuelInputs()
     const result = computeBranchFuel(complete, fi, regime)
     totalFlightTimeMin += result.totalFlightTimeMin
     totalRequiredEnduranceMin += result.requiredEnduranceMin

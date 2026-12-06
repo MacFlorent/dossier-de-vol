@@ -1,18 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { ReactElement } from 'react'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, fireEvent } from '@testing-library/react'
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 
-import { FuelPanel } from '../../features/fuel/FuelPanel'
+import { FuelPanel } from '@/features/dossier/fuel/FuelPanel'
 import type { AircraftSnapshot, FlightDossier, FlightBranch, FuelInputs, FlightSegment } from '@/types/dossier'
 import type { Aircraft } from '@/types/aircraft'
 import { aircraftRepository, aerodromeRepository } from '@/lib/database'
 import { aerodromeKeys } from '@/features/aerodromes/queries'
-import { makeAircraft as makeAircraftFixture, makeAircraftSnapshot } from '../fixtures/aircraft'
-import { resetDatabase } from '../fixtures/database'
-import { renderWithRouter, createTestQueryClient } from '../renderWithRouter'
-import { makeAerodrome } from '../fixtures/aerodrome'
+import { makeAircraft as makeAircraftFixture, makeAircraftSnapshot } from '@/__tests__/fixtures/aircraft'
+import { resetDatabase } from '@/__tests__/fixtures/database'
+import { renderWithRouter, createTestQueryClient } from '@/__tests__/renderWithRouter'
+import { makeAerodrome } from '@/__tests__/fixtures/aerodrome'
 
 function renderPanel(ui: ReactElement, queryClient: QueryClient = createTestQueryClient()) {
   return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>)
@@ -51,7 +51,7 @@ function makeBranch(overrides: Partial<FlightBranch> = {}): FlightBranch {
 
 function makeFuelInputs(overrides: Partial<FuelInputs> = {}): FuelInputs {
   return {
-    pilotFactor: 0, taxiMin: 10, landingMin: 15,
+    pilotFactorPct: 0, taxiMin: 10, landingMin: 15,
     alternateLandingMin: 15, extras: [], reserveMode: 'day',
     ...overrides,
   }
@@ -351,6 +351,15 @@ describe('FuelPanel', () => {
       const last = onUpdate.mock.calls.at(-1)![0] as Record<string, FuelInputs>
       expect(last['b1'].reserveMode).toBe('night')
     })
+
+    it('clicking « + Ajouter phase » adds a default extra phase to the active branch', async () => {
+      const onUpdate = vi.fn()
+      const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={onUpdate} onUpdateBranches={vi.fn()} />)
+      await userEvent.click(screen.getByRole('button', { name: /Ajouter phase/i }))
+      const last = onUpdate.mock.calls.at(-1)![0] as Record<string, FuelInputs>
+      expect(last['b1'].extras).toEqual([{ id: expect.any(String), label: '', durationMin: 15 }])
+    })
   })
 
   describe('multi-branch tab bar', () => {
@@ -375,6 +384,77 @@ describe('FuelPanel', () => {
       await userEvent.type(taxiInput, '15')
       const last = onUpdate.mock.calls.at(-1)![0] as Record<string, FuelInputs>
       expect(last).toHaveProperty('b2')
+    })
+  })
+
+  describe('required numeric inputs', () => {
+    it('does not save a non-finite value and shows the error', async () => {
+      const onUpdate = vi.fn()
+      const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={onUpdate} onUpdateBranches={vi.fn()} />)
+      const input = screen.getByLabelText(/Roulage déc\./i)
+      await userEvent.clear(input)
+      await userEvent.click(input)
+      await userEvent.paste('1e999')
+      expect(onUpdate).not.toHaveBeenCalled()
+      expect(screen.getByText('Nombre ≥ 0 attendu')).toBeInTheDocument()
+    })
+
+    it('does not save a negative pilot factor', async () => {
+      const onUpdate = vi.fn()
+      const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={onUpdate} onUpdateBranches={vi.fn()} />)
+      const input = screen.getByLabelText(/Facteur pilote/i)
+      await userEvent.clear(input)
+      await userEvent.type(input, '-5')
+      expect(onUpdate).not.toHaveBeenCalled()
+    })
+
+    it('updates only the edited phase duration of the active branch', async () => {
+      const onUpdate = vi.fn()
+      const extra = { id: 'e1', label: 'Attente', durationMin: 15 }
+      const b1 = makeBranch({ id: 'b1', label: 'Aller' })
+      const b2 = makeBranch({ id: 'b2', label: 'Retour' })
+      const f1 = makeFuelInputs()
+      const dossier = makeDossier([b1, b2], { b1: f1, b2: makeFuelInputs({ extras: [extra] }) })
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={onUpdate} onUpdateBranches={vi.fn()} />)
+      await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+      const input = screen.getByLabelText('Durée de la phase (min)')
+      await userEvent.clear(input)
+      await userEvent.type(input, '5')
+      const last = onUpdate.mock.calls.at(-1)![0] as Record<string, FuelInputs>
+      expect(last['b2'].extras[0].durationMin).toBe(5)
+      expect(last['b1']).toBe(f1)
+    })
+
+    it('discards a rejected draft when switching to another branch with the same value', async () => {
+      const b1 = makeBranch({ id: 'b1', label: 'Aller' })
+      const b2 = makeBranch({ id: 'b2', label: 'Retour' })
+      const dossier = makeDossier([b1, b2], { b1: makeFuelInputs(), b2: makeFuelInputs() })
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={vi.fn()} />)
+      const input = screen.getByLabelText(/Roulage déc\./i)
+      await userEvent.clear(input)
+      await userEvent.type(input, 'abc')
+      await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+      expect(screen.getByLabelText(/Roulage déc\./i)).toHaveValue('10')
+      expect(screen.queryByText('Nombre ≥ 0 attendu')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('alternate segment edit', () => {
+    it('calls onUpdateBranches with only the alternate segment changed', async () => {
+      const onUpdateBranches = vi.fn()
+      const enroute = makeSegment()
+      const alt = makeSegment({ id: 's2', role: 'ALTERNATE', distanceNm: 20 })
+      const branch = makeBranch({ segments: [enroute, alt] })
+      const dossier = makeDossier([branch], { b1: makeFuelInputs() })
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={vi.fn()} onUpdateBranches={onUpdateBranches} />)
+      const altCard = screen.getByText('Déroutement planifié').parentElement as HTMLElement
+      const dist = within(altCard).getByLabelText(/Dist \(nm\)/i)
+      fireEvent.change(dist, { target: { value: '30' } })
+      const last = onUpdateBranches.mock.calls.at(-1)![0] as FlightBranch[]
+      expect(last[0].segments[0]).toBe(enroute)
+      expect(last[0].segments[1]).toMatchObject({ id: 's2', distanceNm: 30 })
     })
   })
 })

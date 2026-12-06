@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { applyAircraftChange, duplicateDossier, isDossier } from '@/lib/dossier'
-import { DEFAULT_FUEL_INPUTS } from '../../lib/aviation/fuelCalc'
+import { createFuelInputs } from '@/lib/fuel'
 import type { FlightDossier, FlightSegment } from '@/types/dossier'
 import type { Aircraft } from '@/types/aircraft'
 import { DossierFactory } from '@/types/dossier'
@@ -28,8 +28,8 @@ const baseDossier: FlightDossier = {
     { id: 'b2', label: 'Retour', aerodromes: [], segments: [defaultSegment], notes: '' },
   ],
   fuelInputs: {
-    'b1': { pilotFactor: 0, taxiMin: 15, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'day' },
-    'b2': { pilotFactor: 0, taxiMin: 10, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'night' },
+    'b1': { pilotFactorPct: 0, taxiMin: 15, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'day' },
+    'b2': { pilotFactorPct: 0, taxiMin: 10, landingMin: 15, alternateLandingMin: 15, extras: [], reserveMode: 'night' },
   },
   loading: { 'Pilote': 80 },
   perfRegulatory: 1.15,
@@ -47,10 +47,10 @@ describe('applyAircraftChange', () => {
     expect(result.aircraft.snapshotAt).toBeDefined()
   })
 
-  it('preserves fuelInputs fields (pilotFactor, taxiMin, extras, reserveMode)', () => {
+  it('preserves fuelInputs fields (pilotFactorPct, taxiMin, extras, reserveMode)', () => {
     const result = applyAircraftChange(baseDossier, newAircraft)
     expect(result.fuelInputs['b1'].taxiMin).toBe(15)
-    expect(result.fuelInputs['b1'].pilotFactor).toBe(0)
+    expect(result.fuelInputs['b1'].pilotFactorPct).toBe(0)
     expect(result.fuelInputs['b1'].reserveMode).toBe('day')
     expect(result.fuelInputs['b2'].reserveMode).toBe('night')
   })
@@ -135,7 +135,7 @@ describe('DossierFactory.create', () => {
     expect(branch.label).toBe('Aller')
     expect(branch.segments).toHaveLength(1)
     expect(branch.segments[0].role).toBe('ENROUTE')
-    expect(result.fuelInputs[branch.id]).toEqual(DEFAULT_FUEL_INPUTS)
+    expect(result.fuelInputs[branch.id]).toEqual(createFuelInputs())
     expect(result.loading).toEqual({ Pilote: 0, Bagages: 0 })
     expect(result.perfRegulatory).toBe(1.0)
     expect(result.aircraft.snapshotAt).toBe(now.toISOString())
@@ -153,6 +153,13 @@ describe('isDossier', () => {
 
   it('accepts a dossier built by the factory', () => {
     expect(isDossier(makeDossier())).toBe(true)
+  })
+
+  it('rejects fuel inputs in the old shape (pilotFactor)', () => {
+    const id = makeDossier().branches[0].id
+    const rest: Record<string, unknown> = { ...createFuelInputs() }
+    delete rest.pilotFactorPct
+    expect(isDossier({ ...valid(), fuelInputs: { [id]: { ...rest, pilotFactor: 0 } } })).toBe(false)
   })
 
   it('rejects an aircraft in the old format', () => {

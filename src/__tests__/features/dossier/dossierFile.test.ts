@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DossierFileError, dossierFileName, parseDossierFile, serializeDossier } from '@/features/dossier/dossierFile'
+import { createFuelInputs } from '@/lib/fuel'
 import { makeDossier } from '../../fixtures/dossier'
 
 describe('dossierFile', () => {
@@ -43,6 +44,14 @@ describe('dossierFile', () => {
       segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 0, headingMag: 0, wind: null }],
     }
     const text = JSON.stringify({ version: 2, dossier: { ...d, branches: [oldBranch] } })
+    expect(() => parseDossierFile(text)).toThrow('Fichier de dossier invalide')
+  })
+
+  it('rejects a dossier whose fuel inputs are in the old shape', () => {
+    const d = makeDossier()
+    const rest: Record<string, unknown> = { ...createFuelInputs() }
+    delete rest.pilotFactorPct
+    const text = JSON.stringify({ version: 2, dossier: { ...d, fuelInputs: { [d.branches[0].id]: { ...rest, pilotFactor: 0 } } } })
     expect(() => parseDossierFile(text)).toThrow('Fichier de dossier invalide')
   })
 

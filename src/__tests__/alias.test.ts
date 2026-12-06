@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { DEFAULT_FUEL_INPUTS } from '@/lib/aviation/fuelCalc'
+import { createFuelInputs } from '@/lib/fuel'
 
 describe('alias @/', () => {
   it('résout @/ vers src/', () => {
-    expect(DEFAULT_FUEL_INPUTS).toBeDefined()
+    expect(createFuelInputs).toBeDefined()
   })
 })
