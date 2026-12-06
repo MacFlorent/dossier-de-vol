@@ -14,7 +14,7 @@ function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
   return {
     id: 'd-1', name: 'Tour Bretagne', date: '2026-07-12', departureTime: '09:00',
     aircraft: makeAircraftSnapshot({ id: 'ac-1' }),
-    branches: [], fuelInputs: {}, loading: { dryKg: {}, fuelL: {} }, perfRegulatory: 1, perfInputs: {}, perfExtraAerodromes: [],
+    branches: [], fuelInputs: {}, loading: { dryKg: {}, fuelL: {} }, perfRegulatoryFactor: 1, perfInputs: {}, perfExtraAerodromes: [],
     notes: '', createdAt: '2026-07-01T00:00:00.000Z', updatedAt: '2026-07-01T00:00:00.000Z',
     ...overrides,
   }

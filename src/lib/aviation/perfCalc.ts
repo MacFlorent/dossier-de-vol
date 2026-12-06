@@ -1,5 +1,12 @@
-import type { PerfConditions } from '@/types'
 import type { PerformanceTable } from '@/types/aircraft'
+
+export interface PerfConditions {
+  weightKg: number
+  pressureAltitudeFt: number
+  oatC: number
+  surfaceGrass: boolean
+  headwindKt: number    // positif = face, négatif = arrière
+}
 
 function lerp(a: number, b: number, t: number): number { return a + (b - a) * t }
 
@@ -82,7 +89,7 @@ export function computePerf(
       ? { ...table, valuesM: table.grassValuesM }
       : table
 
-  let d = interpolatePerf(effectiveTable, cond.weight, cond.pa, cond.oat)
+  let d = interpolatePerf(effectiveTable, cond.weightKg, cond.pressureAltitudeFt, cond.oatC)
 
   // Grass fallback factor (only when no grassValues table)
   if (cond.surfaceGrass && !table.grassValuesM && table.grassFactor) {
@@ -91,13 +98,13 @@ export function computePerf(
 
   // Wind
   if (table.windCorrections) {
-    if (cond.windKt > 0) {
-      d *= interpolateWindFactor(table.windCorrections, cond.windKt)
+    if (cond.headwindKt > 0) {
+      d *= interpolateWindFactor(table.windCorrections, cond.headwindKt)
     }
     // tailwind: no correction when windCorrections present (table is headwind-only)
   } else {
-    if (cond.windKt > 0) d *= 1 - (table.headwindFactor ?? 0.01) * cond.windKt
-    if (cond.windKt < 0) d *= 1 + (table.tailwindFactor ?? 0.015) * Math.abs(cond.windKt)
+    if (cond.headwindKt > 0) d *= 1 - (table.headwindFactor ?? 0.01) * cond.headwindKt
+    if (cond.headwindKt < 0) d *= 1 + (table.tailwindFactor ?? 0.015) * Math.abs(cond.headwindKt)
   }
 
   d *= regulatoryFactor

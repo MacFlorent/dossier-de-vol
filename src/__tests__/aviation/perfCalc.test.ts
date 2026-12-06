@@ -1,5 +1,5 @@
-import { interpolatePerf, computePerf } from '../../lib/aviation/perfCalc'
-import type { PerfConditions } from '@/types'
+import { interpolatePerf, computePerf, type PerfConditions } from '../../lib/aviation/perfCalc'
+
 import type { PerformanceTable } from '@/types/aircraft'
 
 const table: PerformanceTable = {
@@ -122,7 +122,7 @@ describe('interpolatePerf — weightCorrection: quadratic', () => {
 
 describe('computePerf — existing corrections', () => {
   const baseCond: PerfConditions = {
-    weight: 800, pa: 0, oat: 0, surfaceGrass: false, windKt: 0,
+    weightKg: 800, pressureAltitudeFt: 0, oatC: 0, surfaceGrass: false, headwindKt: 0,
   }
 
   it('returns base distance with no corrections', () => {
@@ -136,12 +136,12 @@ describe('computePerf — existing corrections', () => {
 
   it('applies headwindFactor reduction', () => {
     // 200 * (1 - 0.025*10) = 200 * 0.75 = 150
-    expect(computePerf(table, { ...baseCond, windKt: 10 })).toBe(150)
+    expect(computePerf(table, { ...baseCond, headwindKt: 10 })).toBe(150)
   })
 
   it('applies tailwindFactor increase', () => {
     // 200 * (1 + 0.02*10) = 200 * 1.20 = 240
-    expect(computePerf(table, { ...baseCond, windKt: -10 })).toBe(240)
+    expect(computePerf(table, { ...baseCond, headwindKt: -10 })).toBe(240)
   })
 })
 
@@ -162,7 +162,7 @@ describe('computePerf — grassValues', () => {
   }
 
   const baseCond: PerfConditions = {
-    weight: 800, pa: 0, oat: 0, surfaceGrass: false, windKt: 0,
+    weightKg: 800, pressureAltitudeFt: 0, oatC: 0, surfaceGrass: false, headwindKt: 0,
   }
 
   it('uses values (not grassValues) on hard surface', () => {
@@ -189,7 +189,7 @@ describe('computePerf — windCorrections', () => {
     tailwindFactor: 0.99,  // should be IGNORED when windCorrections present
   }
   const baseCond: PerfConditions = {
-    weight: 800, pa: 0, oat: 0, surfaceGrass: false, windKt: 0,
+    weightKg: 800, pressureAltitudeFt: 0, oatC: 0, surfaceGrass: false, headwindKt: 0,
   }
 
   it('no wind → factor 1.0 → distance unchanged', () => {
@@ -198,32 +198,32 @@ describe('computePerf — windCorrections', () => {
 
   it('interpolates between 0 and 10 kt: windKt=5 → factor 0.875', () => {
     // lerp(1.0, 0.75, 0.5) = 0.875; 200 × 0.875 = 175
-    expect(computePerf(tableWind, { ...baseCond, windKt: 5 })).toBe(175)
+    expect(computePerf(tableWind, { ...baseCond, headwindKt: 5 })).toBe(175)
   })
 
   it('exact point: windKt=10 → factor 0.75 → 200 × 0.75 = 150', () => {
-    expect(computePerf(tableWind, { ...baseCond, windKt: 10 })).toBe(150)
+    expect(computePerf(tableWind, { ...baseCond, headwindKt: 10 })).toBe(150)
   })
 
   it('clamps at max point: windKt=30 → factor 0.50 → 200 × 0.50 = 100', () => {
-    expect(computePerf(tableWind, { ...baseCond, windKt: 30 })).toBe(100)
+    expect(computePerf(tableWind, { ...baseCond, headwindKt: 30 })).toBe(100)
   })
 
   it('tailwind with windCorrections: no correction applied', () => {
     // windKt < 0, windCorrections present → no correction → still 200
-    expect(computePerf(tableWind, { ...baseCond, windKt: -10 })).toBe(200)
+    expect(computePerf(tableWind, { ...baseCond, headwindKt: -10 })).toBe(200)
   })
 
   it('ignores headwindFactor when windCorrections present', () => {
     // Would be very wrong if headwindFactor 0.99 applied instead
-    const result = computePerf(tableWind, { ...baseCond, windKt: 5 })
+    const result = computePerf(tableWind, { ...baseCond, headwindKt: 5 })
     expect(result).toBe(175)  // interpolated, not headwindFactor-based
   })
 })
 
 describe('computePerf — regulatoryFactor', () => {
   const baseCond: PerfConditions = {
-    weight: 800, pa: 0, oat: 0, surfaceGrass: false, windKt: 0,
+    weightKg: 800, pressureAltitudeFt: 0, oatC: 0, surfaceGrass: false, headwindKt: 0,
   }
 
   it('default regulatoryFactor=1 → distance unchanged', () => {

@@ -1,29 +1,22 @@
 import { useState, useMemo } from 'react'
 import type { FlightDossier, TerrainPerfInputs } from '@/types/dossier'
-import type { PerfConditions } from '@/types'
-import { computeWB } from '../../lib/aviation/wbCalc'
+import { computeWB } from '@/lib/aviation/wbCalc'
 import { envelopeMaxWeightKg } from '@/lib/wb'
-import { pressureAltitude, densityAltitude } from '../../lib/aviation/isa'
+import { createTerrainPerfInputs } from '@/lib/perf'
 import { findAerodrome, useAerodromeMap } from '@/features/aerodromes/queries'
-import { ROLE_LABELS, ROLE_COLORS, type AeroRole } from '../../lib/aviation/aerodromeRoles'
-import { Card } from '../../components/ui/Card'
-import { Badge } from '../../components/ui/Badge'
-import { FlightTabStrip } from '../../components/ui/FlightTabStrip'
+import { ROLE_LABELS, ROLE_COLORS } from '@/lib/aviation/aerodromeRoles'
+import { Card } from '@/components/ui/Card'
+import { Badge } from '@/components/ui/Badge'
+import { FlightTabStrip } from '@/components/ui/FlightTabStrip'
 import { AerodromeWeatherCard } from './AerodromeWeatherCard'
 import { AerodromeTerrainCard } from './AerodromeTerrainCard'
 import { PerfResultCard } from './PerfResultCard'
 import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 import { AddPerfAerodromeModal } from './AddPerfAerodromeModal'
 import { AerodromeQuickEditModal } from './AerodromeQuickEditModal'
-
-const DEFAULT_PERF: TerrainPerfInputs = { surface: 'hard', windKt: 0, toda: undefined, lda: undefined, wind: null }
-const ROLE_ORDER: AeroRole[] = ['DEP', 'ALTERNATE', 'ARR']
-
-interface AerodromeTab {
-  icao: string
-  roles: AeroRole[]
-  closable: boolean
-}
+import { NumberInput } from '@/components/ui/NumberInput'
+import { perfAerodromeTabs } from './perfAerodromeTabs'
+import { perfConditions } from './perfConditions'
 
 interface Props {
   dossier: FlightDossier
@@ -33,12 +26,12 @@ interface Props {
 }
 
 export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtraAerodromes }: Props) {
-  const { aircraft, loading, perfInputs, branches, perfRegulatory, perfExtraAerodromes } = dossier
+  const { aircraft, loading, perfInputs, branches, perfRegulatoryFactor, perfExtraAerodromes } = dossier
   const [activeIcao, setActiveIcao] = useState('')
   const [showAdd, setShowAdd] = useState(false)
   const [editingIcao, setEditingIcao] = useState<string | null>(null)
   // While the base is loading, every aerodrome is unknown (ICAO shown alone, no runway).
-  const { data: aerodromeMap } = useAerodromeMap()
+  const { data: aerodromeMap, isPending: aerodromesPending, isError: aerodromesFailed } = useAerodromeMap()
 
   // Departure weight, capped at the MTOW; unknown without weight and balance.
   const depWeight = useMemo(() => {
@@ -48,30 +41,15 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
     return maxWeightKg === undefined ? weightKg : Math.min(weightKg, maxWeightKg)
   }, [aircraft, loading])
 
-  const aerodromeTabs = useMemo<AerodromeTab[]>(() => {
-    const byIcao = new Map<string, Set<AeroRole>>()
-    branches.forEach(b => b.aerodromes.forEach(a => {
-      if (a.role === 'OVERFLY') return
-      if (!byIcao.has(a.icao)) byIcao.set(a.icao, new Set())
-      byIcao.get(a.icao)!.add(a.role)
-    }))
-
-    const rank = (roles: AeroRole[]) => Math.min(...roles.map(r => ROLE_ORDER.indexOf(r)))
-    const auto = [...byIcao.entries()]
-      .map(([icao, roles]) => ({ icao, roles: [...roles], closable: false }))
-      .sort((a, b) => rank(a.roles) - rank(b.roles))
-
-    const extra = perfExtraAerodromes
-      .filter(icao => !byIcao.has(icao))
-      .map(icao => ({ icao, roles: [] as AeroRole[], closable: true }))
-
-    return [...auto, ...extra]
-  }, [branches, perfExtraAerodromes])
+  const aerodromeTabs = useMemo(
+    () => perfAerodromeTabs(branches, perfExtraAerodromes),
+    [branches, perfExtraAerodromes],
+  )
 
   const activeTab = aerodromeTabs.find(t => t.icao === activeIcao) ?? aerodromeTabs[0]
 
-  const handleUpdate = (icao: string, changes: Partial<TerrainPerfInputs>) =>
-    onUpdate({ ...perfInputs, [icao]: { ...DEFAULT_PERF, ...perfInputs[icao], ...changes } })
+  const handleUpdate = (icao: string, inputs: TerrainPerfInputs) =>
+    onUpdate({ ...perfInputs, [icao]: inputs })
 
   const addAerodrome = (icao: string) => {
     if (!perfExtraAerodromes.includes(icao)) onUpdateExtraAerodromes([...perfExtraAerodromes, icao])
@@ -107,15 +85,13 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
 
         <Card padding="sm">
           <div className="flex items-center gap-4">
-            <label className="text-xs font-medium text-muted uppercase tracking-wide whitespace-nowrap">
+            <span className="text-xs font-medium text-muted uppercase tracking-wide whitespace-nowrap">
               Marge réglementaire (×)
-            </label>
-            <input
-              type="number" min={1} step={0.01}
-              value={perfRegulatory ?? 1.0}
-              onChange={e => onUpdateRegulatory(Number(e.target.value) || 1.0)}
-              className="w-24 text-right font-mono text-sm bg-card border border-line rounded px-2 py-1 text-ink focus:outline-none focus:border-amber focus:ring-1 focus:ring-amber"
-            />
+            </span>
+            <div className="w-24 shrink-0">
+              <NumberInput aria-label="Marge réglementaire (×)" className="text-right" min={1}
+                value={perfRegulatoryFactor} onValueChange={onUpdateRegulatory} />
+            </div>
             <span className="text-xs text-dim">1.15 pour clubs Alcyons</span>
           </div>
         </Card>
@@ -129,43 +105,41 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
         {activeTab && (() => {
           const icao = activeTab.icao
           const aero = findAerodrome(aerodromeMap, icao)
-          const inputs = { ...DEFAULT_PERF, ...perfInputs[icao] }
-          const elevation = inputs.elevation ?? aero?.elevationFt ?? 0
-          const qnh = inputs.qnh ?? 1013
-          const temp = inputs.temp ?? 15
-          const pa = pressureAltitude(elevation, qnh)
-          const da = densityAltitude(pa, temp)
-          const cond: PerfConditions | undefined = depWeight === undefined
-            ? undefined
-            : { weight: depWeight, pa, oat: temp, surfaceGrass: inputs.surface === 'grass', windKt: inputs.windKt }
+          const inputs = perfInputs[icao] ?? createTerrainPerfInputs()
+          const result = perfConditions(inputs, aero, depWeight)
           const title = aero ? `${icao} — ${aero.name}` : icao
 
           return (
-            <div className="space-y-4">
+            <div key={icao} className="space-y-4">
               <AerodromeWeatherCard
                 runways={aero?.runways ?? []}
                 inputs={inputs}
-                qnh={qnh}
-                temp={temp}
-                pa={pa}
-                da={da}
+                pa={result.pressureAltitudeFt}
+                da={result.densityAltitudeFt}
                 onUpdate={changes => handleUpdate(icao, changes)}
               />
               <AerodromeTerrainCard
                 title={title}
                 runways={aero?.runways ?? []}
                 inputs={inputs}
-                elevation={elevation}
+                aerodromeElevationFt={aero?.elevationFt}
                 onUpdate={changes => handleUpdate(icao, changes)}
                 onEditReferential={() => setEditingIcao(icao)}
               />
-              {cond && (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <PerfResultCard label="Décollage" tableKey="to" aircraft={aircraft} cond={cond}
-                  availableDistance={inputs.toda} availableLabel="TODA" perfRegulatory={perfRegulatory ?? 1.0} />
-                <PerfResultCard label="Atterrissage" tableKey="ldg" aircraft={aircraft} cond={cond}
-                  availableDistance={inputs.lda} availableLabel="LDA" perfRegulatory={perfRegulatory ?? 1.0} />
-              </div>
+              {aerodromesFailed && (
+                <p className="text-red text-sm">Impossible de charger les aérodromes.</p>
+              )}
+              {/* Until the base has loaded, the elevation and the runways are not known: say and compute nothing. */}
+              {!aerodromesPending && !aerodromesFailed && result.missing === 'elevation' && (
+                <p className="text-sm text-amber">Élévation inconnue : saisir l'élévation du terrain.</p>
+              )}
+              {!aerodromesPending && !aerodromesFailed && result.conditions && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <PerfResultCard label="Décollage" tableKey="to" aircraft={aircraft} cond={result.conditions}
+                    availableDistance={inputs.todaM} availableLabel="TODA" perfRegulatoryFactor={perfRegulatoryFactor} />
+                  <PerfResultCard label="Atterrissage" tableKey="ldg" aircraft={aircraft} cond={result.conditions}
+                    availableDistance={inputs.ldaM} availableLabel="LDA" perfRegulatoryFactor={perfRegulatoryFactor} />
+                </div>
               )}
             </div>
           )

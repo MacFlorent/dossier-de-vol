@@ -11,6 +11,7 @@ interface BaseProps {
   'aria-label'?: ComponentProps<typeof Input>['aria-label']
   className?: string
   placeholder?: string
+  hint?: string
 }
 
 interface DraftOptions {
@@ -67,13 +68,14 @@ function useNumberDraft({ value, min, max, allowBlank, onValueChange }: DraftOpt
   return { text, error, onChange, onBlur }
 }
 
-function DraftInput({ label, 'aria-label': ariaLabel, className, placeholder, draft }: BaseProps & { draft: ReturnType<typeof useNumberDraft> }) {
+function DraftInput({ label, 'aria-label': ariaLabel, className, placeholder, hint, draft }: BaseProps & { draft: ReturnType<typeof useNumberDraft> }) {
   return (
     <Input
       label={label}
       aria-label={ariaLabel}
       className={className}
       placeholder={placeholder}
+      hint={hint}
       type="text"
       inputMode="decimal"
       value={draft.text}

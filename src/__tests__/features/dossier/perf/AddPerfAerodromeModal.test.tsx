@@ -4,11 +4,11 @@ import { render, screen } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 
-import { AddPerfAerodromeModal } from '../../features/perf/AddPerfAerodromeModal'
+import { AddPerfAerodromeModal } from '@/features/dossier/perf/AddPerfAerodromeModal'
 import { aerodromeRepository } from '@/lib/database'
-import { resetDatabase } from '../fixtures/database'
-import { makeAerodrome } from '../fixtures/aerodrome'
-import { createTestQueryClient } from '../renderWithRouter'
+import { resetDatabase } from '@/__tests__/fixtures/database'
+import { makeAerodrome } from '@/__tests__/fixtures/aerodrome'
+import { createTestQueryClient } from '@/__tests__/renderWithRouter'
 
 function renderModal(ui: ReactElement) {
   return render(<QueryClientProvider client={createTestQueryClient()}>{ui}</QueryClientProvider>)

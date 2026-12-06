@@ -73,14 +73,14 @@ export interface WbLoading {
 
 export interface TerrainPerfInputs {
   surface: 'hard' | 'grass'
-  windKt: number    // kt positif = face, négatif = arrière
-  toda?: number     // m disponible (optionnel, pour validation)
-  lda?: number      // m disponible (optionnel, pour validation)
-  wind: Wind | null        // vent réel saisi (direction magnétique + vitesse)
-  selectedRunway?: string  // piste active choisie (auto ou manuelle)
-  elevation?: number       // élévation terrain saisie (survit au changement d'onglet)
-  qnh?: number             // QNH saisi
-  temp?: number            // température saisie
+  wind?: Wind               // vent réel (direction magnétique + vitesse) ; absent = calme
+  manualHeadwindKt?: number // vent de face saisi (positif = face), seulement sans piste connue
+  selectedRunway?: string   // ident de la piste choisie (auto ou manuelle)
+  todaM?: number            // TODA disponible, surcharge de l'aérodrome
+  ldaM?: number             // LDA disponible, surcharge de l'aérodrome
+  elevationFt?: number      // élévation du terrain saisie ; absente = celle de l'aérodrome
+  qnhHpa?: number           // absent = atmosphère standard (1013 hPa)
+  oatC?: number             // absente = atmosphère standard (15 °C)
 }
 
 // ── Dossier de vol ────────────────────────────────────────────────────────────
@@ -97,7 +97,7 @@ export interface FlightDossier {
   fuelInputs: Record<string, FuelInputs>  // key = branch id
 
   loading: WbLoading
-  perfRegulatory: number
+  perfRegulatoryFactor: number   // marge réglementaire (×), au moins 1
   perfInputs: Record<string, TerrainPerfInputs>
   perfExtraAerodromes: string[]   // ICAO ajoutés manuellement sur Performances (hors DEP/ARR/DVRT)
 
@@ -121,7 +121,7 @@ export const DossierFactory = {
       branches: [branch],
       fuelInputs: { [branch.id]: createFuelInputs() },
       loading: createWbLoading(),
-      perfRegulatory: 1.0,
+      perfRegulatoryFactor: 1.0,
       perfInputs: {},
       perfExtraAerodromes: [],
       notes: '',

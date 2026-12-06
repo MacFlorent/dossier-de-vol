@@ -1,11 +1,10 @@
 import { useMemo } from 'react'
 import type { AircraftSnapshot } from '@/types/dossier'
-import type { PerfConditions } from '@/types'
 import type { PerformanceTable } from '@/types/aircraft'
-import { computePerf } from '../../lib/aviation/perfCalc'
-import { validatePerformanceTable } from '../../lib/aviation/perfTableValidation'
-import { Card } from '../../components/ui/Card'
-import { Badge } from '../../components/ui/Badge'
+import { computePerf, type PerfConditions } from '@/lib/aviation/perfCalc'
+import { validatePerformanceTable } from '@/lib/aviation/perfTableValidation'
+import { Card } from '@/components/ui/Card'
+import { Badge } from '@/components/ui/Badge'
 import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 
 interface Props {
@@ -15,7 +14,7 @@ interface Props {
   cond: PerfConditions
   availableDistance?: number
   availableLabel: 'TODA' | 'LDA'
-  perfRegulatory: number
+  perfRegulatoryFactor: number
 }
 
 export function PerfResultCard({ label, tableKey, aircraft, ...rest }: Props) {
@@ -36,12 +35,12 @@ export function PerfResultCard({ label, tableKey, aircraft, ...rest }: Props) {
 
 type PerfResultProps = Omit<Props, 'tableKey' | 'aircraft'> & { table: PerformanceTable }
 
-function PerfResult({ label, table, cond, availableDistance, availableLabel, perfRegulatory }: PerfResultProps) {
+function PerfResult({ label, table, cond, availableDistance, availableLabel, perfRegulatoryFactor }: PerfResultProps) {
   const validation = useMemo(() => validatePerformanceTable(table), [table])
   const canCompute = validation.errors.length === 0
 
   const distBase = canCompute ? computePerf(table, cond) : 0
-  const distRegulatory = canCompute ? Math.round(distBase * perfRegulatory) : 0
+  const distRegulatory = canCompute ? Math.round(distBase * perfRegulatoryFactor) : 0
   const distanceOk = availableDistance === undefined || distRegulatory <= availableDistance
 
   return (
@@ -74,7 +73,7 @@ function PerfResult({ label, table, cond, availableDistance, availableLabel, per
             <dd className="font-mono text-ink">{distBase} m</dd>
           </div>
           <div className="flex justify-between font-semibold">
-            <dt className="text-muted">Dist. régl. (×{perfRegulatory.toFixed(2)})</dt>
+            <dt className="text-muted">Dist. régl. (×{perfRegulatoryFactor.toFixed(2)})</dt>
             <dd className="font-mono text-ink">{distRegulatory} m</dd>
           </div>
           {availableDistance !== undefined && (

@@ -47,6 +47,13 @@ describe('dossierFile', () => {
     expect(() => parseDossierFile(text)).toThrow('Fichier de dossier invalide')
   })
 
+  it('rejects a dossier whose perf inputs are in the old shape', () => {
+    const d = makeDossier()
+    const perfInputs = { LFPN: { surface: 'hard', windKt: 0, wind: null } }
+    const text = JSON.stringify({ version: 2, dossier: { ...d, perfInputs } })
+    expect(() => parseDossierFile(text)).toThrow('Fichier de dossier invalide')
+  })
+
   it('rejects a dossier whose loading is in the old shape', () => {
     const text = JSON.stringify({ version: 2, dossier: { ...makeDossier(), loading: { Pilote: 80 } } })
     expect(() => parseDossierFile(text)).toThrow('Fichier de dossier invalide')

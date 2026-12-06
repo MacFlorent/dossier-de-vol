@@ -1,26 +1,34 @@
 import type { TerrainPerfInputs } from '@/types/dossier'
 import type { Runway } from '@/types/aerodrome'
-import { headwindKt, crosswindKt } from '../../lib/aviation/coordinates'
-import { Card } from '../../components/ui/Card'
-import { Input } from '../../components/ui/Input'
+import { headwindKt, crosswindKt } from '@/lib/aviation/coordinates'
+import { Card } from '@/components/ui/Card'
+import { OptionalNumberInput } from '@/components/ui/NumberInput'
+import { applyRunway } from '@/lib/perf'
 
 interface Props {
   title: string
   runways: Runway[]
   inputs: TerrainPerfInputs
-  elevation: number
-  onUpdate: (changes: Partial<TerrainPerfInputs>) => void
+  /** Elevation of the aerodrome in the base, shown as a hint; undefined when unknown. */
+  aerodromeElevationFt?: number
+  onUpdate: (inputs: TerrainPerfInputs) => void
   onEditReferential: () => void
 }
 
 export function AerodromeTerrainCard({
-  title, runways, inputs, elevation, onUpdate, onEditReferential,
+  title, runways, inputs, aerodromeElevationFt, onUpdate, onEditReferential,
 }: Props) {
+  const updateOptional = (key: 'elevationFt' | 'todaM' | 'ldaM', value: number | undefined) => {
+    const next: TerrainPerfInputs = { ...inputs }
+    if (value === undefined) delete next[key]
+    else next[key] = value
+    onUpdate(next)
+  }
+
   const handleRunwaySelect = (ident: string) => {
     const rwy = runways.find(r => r.ident === ident)
     if (!rwy) return
-    const wkt = inputs.wind ? headwindKt(inputs.wind, rwy.headingMagDeg) : inputs.windKt
-    onUpdate({ selectedRunway: ident, windKt: wkt, surface: rwy.surface, toda: rwy.todaM, lda: rwy.ldaM })
+    onUpdate(applyRunway(inputs, rwy))
   }
 
   return (
@@ -58,16 +66,20 @@ export function AerodromeTerrainCard({
               )
             })}
           </div>
+          {inputs.wind && !runways.some(r => r.ident === inputs.selectedRunway) && (
+            <p className="text-sm text-amber mt-2">Choisir une piste active</p>
+          )}
         </div>
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <Input label="Élév. (ft)" type="number" value={elevation === 0 ? '' : elevation} placeholder="0"
-          onChange={e => onUpdate({ elevation: e.target.value === '' ? 0 : Number(e.target.value) })} />
+        <OptionalNumberInput label="Élév. (ft)" className="text-right" min={-1500} max={15000}
+          placeholder={aerodromeElevationFt === undefined ? '' : String(aerodromeElevationFt)}
+          value={inputs.elevationFt} onValueChange={v => updateOptional('elevationFt', v)} />
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-muted uppercase tracking-wide">Surface</label>
           <button type="button"
-            onClick={() => onUpdate({ surface: inputs.surface === 'hard' ? 'grass' : 'hard' })}
+            onClick={() => onUpdate({ ...inputs, surface: inputs.surface === 'hard' ? 'grass' : 'hard' })}
             className={`px-3 py-2 rounded text-xs font-medium border transition-colors ${
               inputs.surface === 'hard'
                 ? 'border-amber text-amber bg-amber/10'
@@ -76,10 +88,10 @@ export function AerodromeTerrainCard({
             {inputs.surface === 'hard' ? 'Dur' : 'Herbe'}
           </button>
         </div>
-        <Input label="TODA (m)" type="number" value={inputs.toda ?? ''} placeholder="optionnel"
-          onChange={e => onUpdate({ toda: e.target.value === '' ? undefined : Number(e.target.value) })} />
-        <Input label="LDA (m)" type="number" value={inputs.lda ?? ''} placeholder="optionnel"
-          onChange={e => onUpdate({ lda: e.target.value === '' ? undefined : Number(e.target.value) })} />
+        <OptionalNumberInput label="TODA (m)" className="text-right" placeholder="optionnel"
+          value={inputs.todaM} onValueChange={v => updateOptional('todaM', v)} />
+        <OptionalNumberInput label="LDA (m)" className="text-right" placeholder="optionnel"
+          value={inputs.ldaM} onValueChange={v => updateOptional('ldaM', v)} />
       </div>
     </Card>
   )

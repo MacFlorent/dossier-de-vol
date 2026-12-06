@@ -4,12 +4,13 @@ import { isAircraft } from '@/lib/aircraft'
 import { isFlightBranch } from '@/lib/branch'
 import { isRecord } from '@/utils/guards'
 import { isFuelInputs, syncFuelInputs } from '@/lib/fuel'
+import { isTerrainPerfInputs } from '@/lib/perf'
 import { createWbLoading, isWbLoading, retainWbLoading } from '@/lib/wb'
 
 /**
  * Structural guard for untrusted data (stored or imported dossier). Checks the root fields,
- * the aircraft snapshot and the whole shape of the branches, fuel inputs and loading; the other tab sub-objects are only
- * checked to be plain objects (each tab will deepen this when it migrates).
+ * the aircraft snapshot and the whole shape of the branches, fuel inputs, loading and performance inputs; `perfInputs` is only
+ * checked to be a record of valid inputs (its keys are free ICAO codes).
  */
 export function isDossier(value: unknown): value is FlightDossier {
   return (
@@ -23,8 +24,8 @@ export function isDossier(value: unknown): value is FlightDossier {
     Array.isArray(value.branches) && value.branches.every(isFlightBranch) &&
     isRecord(value.fuelInputs) && Object.values(value.fuelInputs).every(isFuelInputs) &&
     isWbLoading(value.loading) &&
-    typeof value.perfRegulatory === 'number' &&
-    isRecord(value.perfInputs) &&
+    typeof value.perfRegulatoryFactor === 'number' && Number.isFinite(value.perfRegulatoryFactor) && value.perfRegulatoryFactor >= 1 &&
+    isRecord(value.perfInputs) && Object.values(value.perfInputs).every(isTerrainPerfInputs) &&
     Array.isArray(value.perfExtraAerodromes) && value.perfExtraAerodromes.every(a => typeof a === 'string') &&
     typeof value.notes === 'string' &&
     typeof value.createdAt === 'string' &&

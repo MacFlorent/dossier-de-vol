@@ -3,7 +3,7 @@ import type { DossierTab } from './tabs'
 import { BranchesPanel } from '@/features/dossier/branches/BranchesPanel'
 import { FuelPanel } from '@/features/dossier/fuel/FuelPanel'
 import { WbPanel } from '@/features/dossier/wb/WbPanel'
-import { PerfPanel } from '@/features/perf/PerfPanel'
+import { PerfPanel } from '@/features/dossier/perf/PerfPanel'
 import { DossierPrintSheet } from './DossierPrintSheet'
 import { syncFuelInputs } from '@/lib/fuel'
 import { applyAircraftChange } from '@/lib/dossier'
@@ -45,7 +45,7 @@ export function DossierScreen({ dossier, activeTab, onUpdate }: DossierScreenPro
           <PerfPanel
             dossier={dossier}
             onUpdate={(perfInputs) => update({ perfInputs })}
-            onUpdateRegulatory={(perfRegulatory) => update({ perfRegulatory })}
+            onUpdateRegulatory={(perfRegulatoryFactor) => update({ perfRegulatoryFactor })}
             onUpdateExtraAerodromes={(perfExtraAerodromes) => update({ perfExtraAerodromes })}
           />
         )}
