@@ -4,7 +4,7 @@ Ce document décrit comment le code est organisé et pourquoi. Chaque règle est
 
 Il est écrit pour être repris tel quel dans un autre projet React + Vite + TypeScript (par exemple `heure-de-vol`). Les noms propres au métier (avion, dossier, aérodrome) n'apparaissent que comme exemples.
 
-Ce document décrit la **cible** de la refonte en cours. Les fonctionnalités **avion** (`features/aircraft/`, la référence), **aérodromes** (`features/aerodromes/`), **accueil** (`features/home/`), la **coquille du dossier** (`features/dossier/` : route, en-tête, enregistrement, import/export), l'onglet **Vols** (`features/dossier/branches/` et `features/dossier/segments/`, édition en fonctions pures dans `lib/branch.ts`), l'onglet **Carbu** (`features/dossier/fuel/`, saisies dans `lib/fuel.ts`), l'onglet **M&C** (`features/dossier/wb/`, chargement dans `lib/wb.ts`) et l'onglet **Perf** (`features/dossier/perf/`, saisies dans `lib/perf.ts`) sont migrées : repository IndexedDB, hooks `queries.ts` et factory de type (sections 2 et 3). La feuille d'**impression** (`features/dossier/DossierPrintSheet.tsx`) est encore sur l'ancien chemin ; elle n'a pas de champs de dossier à elle, sa migration sera un simple déplacement avec changement d'imports. Chaque onglet migré a renommé ses champs et renforcé `isDossier`, sans convertir les dossiers enregistrés (un dossier à l'ancienne forme est ignoré) : la vérification de `isDossier` couvre désormais toute la forme du dossier. Le reste décrit l'état actuel du code.
+Ce document décrit la **cible** de la refonte en cours. Les fonctionnalités **avion** (`features/aircraft/`, la référence), **aérodromes** (`features/aerodromes/`), **accueil** (`features/home/`), la **coquille du dossier** (`features/dossier/` : route, en-tête, enregistrement, import/export), l'onglet **Vols** (`features/dossier/branches/` et `features/dossier/segments/`, édition en fonctions pures dans `lib/branch.ts`), l'onglet **Carbu** (`features/dossier/fuel/`, saisies dans `lib/fuel.ts`), l'onglet **M&C** (`features/dossier/wb/`, chargement dans `lib/wb.ts`) et l'onglet **Perf** (`features/dossier/perf/`, saisies dans `lib/perf.ts`) sont migrées : repository IndexedDB, hooks `queries.ts` et factory de type (sections 2 et 3). La feuille d'**impression** (`features/dossier/print/`) est migrée aussi. Chaque onglet migré a renommé ses champs et renforcé `isDossier`, sans convertir les dossiers enregistrés (un dossier à l'ancienne forme est ignoré) : la vérification de `isDossier` couvre désormais toute la forme du dossier. Toutes les fonctionnalités sont donc migrées ; seuls subsistent à replacer les utilitaires de `lib/` (`format.ts`, `format/`, `nanoid.ts`, `useMediaQuery.ts`), traités à l'étape 3. Le reste décrit l'état actuel du code.
 
 ## Sommaire
 
@@ -138,7 +138,7 @@ Tout nombre saisi par l'utilisateur qui peut ne pas encore être connu est **opt
 - Exception : un champ où 0 est une vraie valeur par défaut métier (ex. un facteur de correction à 0 %) garde ce défaut, documenté par un commentaire dans la factory.
 
 ```tsx
-// features/dossier/DossierPrintSheet.tsx (simplifié)
+// features/dossier/print/PrintWbFuelSheet.tsx (simplifié)
 {!wb || !wbDep ? (
   <MissingAircraftData aircraftId={aircraft.id} what="masse et centrage" />
 ) : (
