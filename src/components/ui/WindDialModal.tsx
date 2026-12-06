@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { Wind } from '@/types/wind'
-import { pointToWind, windToPoint } from '../../lib/aviation/windDial'
+import { pointToWind, windToPoint } from '@/lib/aviation/windDial'
 import { Modal } from './Modal'
 
 const RADIUS_PX = 80

@@ -40,20 +40,6 @@ export interface AircraftForm {
 
 export type FormResult = { aircraft: Aircraft; errors: [] } | { aircraft?: undefined; errors: string[] }
 
-export function emptyAircraftForm(): AircraftForm {
-  return {
-    registration: '',
-    type: '',
-    regimes: [],
-    emptyWeightKg: '',
-    emptyArmMm: '',
-    stations: [],
-    envelopeJson: '',
-    takeoffJson: '',
-    landingJson: '',
-  }
-}
-
 const toJson = (value: unknown): string => (value === undefined ? '' : JSON.stringify(value, null, 2))
 
 export function aircraftToForm(aircraft: Aircraft): AircraftForm {

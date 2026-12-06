@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aerodromeToForm, emptyAerodromeForm, formToAerodrome } from '@/features/aerodromes/aerodromeForm'
+import { aerodromeToForm, formToAerodrome } from '@/features/aerodromes/aerodromeForm'
 import type { AerodromeForm } from '@/features/aerodromes/aerodromeForm'
 import { makeAerodrome } from '@/__tests__/fixtures/aerodrome'
 
@@ -15,11 +15,6 @@ describe('aerodromeForm', () => {
     const result = formToAerodrome(aerodromeToForm(aerodrome), aerodrome, now)
     expect(result.errors).toEqual([])
     expect(result.aerodrome).toEqual({ ...aerodrome, updatedAt: now.toISOString() })
-  })
-
-  it('creates an empty form with the normalized icao', () => {
-    expect(emptyAerodromeForm(' lfpn').icao).toBe('LFPN')
-    expect(emptyAerodromeForm().icao).toBe('')
   })
 
   it('leaves lengthFt absent when emptied', () => {

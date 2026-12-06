@@ -23,7 +23,7 @@ src/
 ├── app/            # routes, providers, erreurs globales, layout
 ├── components/ui/  # composants génériques partagés
 ├── features/<x>/   # une fonctionnalité : composants, queries.ts, logique propre
-├── lib/            # aviation/ (calculs purs), database/ (IndexedDB)
+├── lib/            # aviation/ (calculs purs), database/ (IndexedDB), règles du domaine (aircraft.ts, branch.ts, dossier.ts, fuel.ts, wb.ts, perf.ts, wind.ts, aerodrome.ts)
 ├── types/          # types métier partagés, un fichier par domaine
 ├── utils/          # helpers génériques (format, parse, guards, logger)
 └── __tests__/      # tests, arbre miroir de src/
@@ -45,9 +45,9 @@ La structure cible est celle du code ; chaque fonctionnalité suit les conventio
 - **Accueil** : `src/features/home/` ;
 - **Dossier** : `src/features/dossier/` (route, en-tête, enregistrement à chaque modification, import/export versionné ; store `dossiers` de la migration v4, `src/types/dossier.ts`), avec un sous-dossier par onglet :
   - Vols : `branches/` et `segments/` (partagés avec Carbu), édition en fonctions pures dans `src/lib/branch.ts`, `Wind` dans `src/types/wind.ts` ; un segment n'est calculable qu'avec distance et cap ;
-  - Carbu : `fuel/`, saisies `FuelInputs` dans `src/lib/fuel.ts` ;
-  - M&C : `wb/`, chargement `WbLoading { dryKg; fuelL }` dans `src/lib/wb.ts` (une station absente du chargement est vide), `WbResult` dans `src/lib/aviation/wbCalc.ts` ;
-  - Perf : `perf/`, saisies `TerrainPerfInputs` dans `src/lib/perf.ts` (le vent de face est calculé, jamais stocké) ;
+  - Carbu : `fuel/`, saisies `FuelInputs` (type dans `src/types/dossier.ts`, création/contrôle dans `src/lib/fuel.ts`) ;
+  - M&C : `wb/`, chargement `WbLoading { dryKg; fuelL }` (type dans `src/types/dossier.ts`, création/contrôle dans `src/lib/wb.ts` ; une station absente du chargement est vide), `WbResult` dans `src/lib/aviation/wbCalc.ts` ;
+  - Perf : `perf/`, saisies `TerrainPerfInputs` (type dans `src/types/dossier.ts`, création/contrôle dans `src/lib/perf.ts` ; le vent de face est calculé, jamais stocké) ;
   - impression : `print/`.
 
 Les dossiers enregistrés à l'ancienne forme ne sont pas convertis : le repository les ignore. `isDossier` (`src/lib/dossier.ts`) vérifie la forme complète du dossier (branches, saisies carburant, chargement, saisies de performance).
