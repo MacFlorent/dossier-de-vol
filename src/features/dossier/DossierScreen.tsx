@@ -4,7 +4,7 @@ import { BranchesPanel } from '@/features/dossier/branches/BranchesPanel'
 import { FuelPanel } from '@/features/dossier/fuel/FuelPanel'
 import { WbPanel } from '@/features/dossier/wb/WbPanel'
 import { PerfPanel } from '@/features/dossier/perf/PerfPanel'
-import { DossierPrintSheet } from './DossierPrintSheet'
+import { DossierPrintSheet } from './print/DossierPrintSheet'
 import { syncFuelInputs } from '@/lib/fuel'
 import { applyAircraftChange } from '@/lib/dossier'
 

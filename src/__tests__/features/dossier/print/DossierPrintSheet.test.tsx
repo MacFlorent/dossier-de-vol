@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
-import { DossierPrintSheet } from '../../features/dossier/DossierPrintSheet'
+import { DossierPrintSheet } from '@/features/dossier/print/DossierPrintSheet'
 import type { FlightDossier } from '@/types/dossier'
-import { makeAircraftSnapshot } from '../fixtures/aircraft'
+import { makeAircraftSnapshot } from '@/__tests__/fixtures/aircraft'
 
 function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
   return {
@@ -87,5 +87,54 @@ describe('DossierPrintSheet', () => {
     const { container } = render(<DossierPrintSheet dossier={dossier} />)
     expect(screen.getByText('Données manquantes : régime de croisière.')).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/ kt|L\/h|NaN|undefined/)
+  })
+})
+
+describe('DossierPrintSheet, details', () => {
+  it('prints the default fuel inputs for a branch without an entry', () => {
+    const { container } = render(<DossierPrintSheet dossier={makeDossier({ fuelInputs: {} })} />)
+    const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell').map(c => c.textContent)
+    expect(cells[3]).toMatch(/^\d+\.\d L$/)
+    expect(container.textContent).toContain(cells[3] as string)
+    expect(container.textContent).not.toMatch(/NaN|undefined/)
+    const dd = screen.getAllByText(cells[3] as string)
+    expect(dd.length).toBe(2)
+  })
+
+  it('prints the date alone when the departure time is empty', () => {
+    const { container } = render(<DossierPrintSheet dossier={makeDossier({ departureTime: '' })} />)
+    expect(screen.getByText('2026-07-19')).toBeInTheDocument()
+    expect(container.textContent).not.toContain('UTC')
+  })
+
+  it('prints the date and the departure time in UTC', () => {
+    render(<DossierPrintSheet dossier={makeDossier()} />)
+    expect(screen.getByText('2026-07-19 · 09:00 UTC')).toBeInTheDocument()
+  })
+
+  it('keeps the empty messages without branches', () => {
+    render(<DossierPrintSheet dossier={makeDossier({ branches: [], fuelInputs: {} })} />)
+    expect(screen.getByText('Aucune branche définie.')).toBeInTheDocument()
+    expect(screen.getByText('Aucune branche.')).toBeInTheDocument()
+  })
+
+  it('prints 0.0 for a fuel station absent from the loading', () => {
+    const { container } = render(<DossierPrintSheet dossier={makeDossier({ loading: { dryKg: {}, fuelL: {} } })} />)
+    const row = screen.getByText('Carburant', { selector: 'td' }).closest('tr') as HTMLElement
+    expect(within(row).getAllByRole('cell')[2]).toHaveTextContent('0.0')
+    expect(container.textContent).not.toContain('NaN')
+  })
+
+  it('prints "—" for the incomplete branch only', () => {
+    const dossier = makeDossier({
+      branches: [
+        { id: 'b1', label: 'Aller', aerodromes: [], segments: [{ id: 's1', role: 'ENROUTE', name: 'Vol', distanceNm: 120, headingMagDeg: 270 }], notes: '' },
+        { id: 'b2', label: 'Retour', aerodromes: [], segments: [{ id: 's2', role: 'ENROUTE', name: 'Vol' }], notes: '' },
+      ],
+    })
+    render(<DossierPrintSheet dossier={dossier} />)
+    const rows = screen.getAllByRole('row')
+    expect(within(rows[1]).getAllByRole('cell')[3].textContent).toMatch(/^\d+\.\d L$/)
+    expect(within(rows[2]).getAllByRole('cell')[3].textContent).toBe('—')
   })
 })
