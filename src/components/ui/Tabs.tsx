@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-
 interface Tab {
   key: string
   label: string
@@ -39,13 +37,4 @@ export function TabBar({ tabs, active, onChange, className = '' }: TabBarProps) 
       ))}
     </div>
   )
-}
-
-interface TabPanelProps {
-  children: ReactNode
-  className?: string
-}
-
-export function TabPanel({ children, className = '' }: TabPanelProps) {
-  return <div className={`flex-1 overflow-auto ${className}`}>{children}</div>
 }

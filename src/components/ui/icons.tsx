@@ -43,14 +43,6 @@ export function TrashIcon({ size = 13 }: IconProps) {
   )
 }
 
-export function CloseIcon({ size = 13 }: IconProps) {
-  return (
-    <svg width={size} height={size} {...base}>
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  )
-}
-
 interface ChevronIconProps extends IconProps {
   direction?: 'down' | 'up'
 }
