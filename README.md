@@ -1,45 +1,74 @@
 # Dossier de vol
 
-Application web de préparation de vol VFR, installable comme application (PWA) :
+A VFR flight-preparation tool for private pilots. It gathers in one *dossier* what a flight needs
+before departure, from the navigation log to the takeoff distance, then prints it on one sheet.
 
-- **navlog** : branches et segments, cap, vent, temps ;
-- **carburant** : bilan et autonomie ;
-- **masse & centrage** : chargement et enveloppe de l'avion ;
-- **performances** : distances de décollage et d'atterrissage ;
-- **impression** du dossier ;
-- gestion d'une flotte d'avions et d'une base d'aérodromes.
+**Use it online:** <https://macflorent.github.io/dossier-de-vol/>
 
-Les données restent dans le navigateur (aucun serveur).
+The app works offline once loaded, and can be installed as an application (PWA) from the browser's
+menu. Its interface is in French.
 
-**Application en ligne :** <https://macflorent.github.io/dossier-de-vol/>
+## What it does
 
-## Prérequis
+- **Navigation log** (*Vols*): one or more flights (*branches*), each from a departure to an
+  arrival, with an alternate and optional overflown aerodromes. Each flight is a list of segments;
+  enter distance, heading and wind to get ground speed, wind-correction angle and time. A map shows
+  the route.
+- **Fuel** (*Carbu*): fuel needed per flight, extra phases, the planned diversion, the regulatory
+  reserve, and the endurance left.
+- **Weight and balance** (*M&C*): the load at each station and the fuel on board, plotted against
+  the aircraft's envelope with no fuel, with the planned fuel and with full tanks.
+- **Performance** (*Perf*): takeoff and landing distances for each aerodrome of the dossier, from
+  its runways, the weather (temperature, QNH, wind) and the aircraft's performance tables, with the
+  regulatory margin of your choice.
+- **Printing**: the whole dossier on a printable sheet.
+- **Fleet and aerodromes**: your aircraft, and a database of French aerodromes that you can correct
+  and extend.
 
-- Node.js 26 (version fixée dans `.nvmrc`) :
+## Your data stays in your browser
 
-  ```bash
-  nvm use 26   # nvm-windows ne lit pas .nvmrc ; avec nvm sous Unix, `nvm use` suffit
-  ```
+There is no account and no server: aircraft, aerodromes and dossiers are stored in your browser
+(IndexedDB). Clearing the site's data, or switching browser or device, starts empty. Export what you
+want to keep, or to move it elsewhere:
 
-## Installation
+- a dossier: **JSON** in the dossier header, or **↓** in the home list; reopen it with **↑ Charger
+  un json** on the home screen;
+- the fleet: **↓ Exporter** / **↑ Importer** on the *Flotte* screen;
+- the aerodromes: **↓ Exporter** / **↑ Importer** on the *Base aérodromes* screen. An import updates
+  aerodromes with the same ICAO code and adds the new ones.
 
-```bash
-npm install
-npm run dev
-```
+## Getting started
 
-## Commandes
+1. **Set up an aircraft.** On *Flotte*, click **+ Nouvel avion**. Start from a template (*Modèle de
+   départ*) if your type is there, then check everything against your aircraft's flight manual and
+   weighing report: empty mass and arm, loading stations, fuel tanks, cruise settings, envelope and
+   performance tables.
+2. **Create a dossier.** On the home screen, click **+ Nouveau dossier** and choose the aircraft. A
+   dossier can be renamed and dated from its header, and duplicated from the home list.
+3. **Plan the flights** on *Vols*: aerodromes, then segments with distance, heading and wind.
+4. **Check fuel, weight and balance, and performance** on the *Carbu*, *M&C* and *Perf* tabs. On
+   *Perf*, choose the active runway and enter the weather of each aerodrome.
+5. **Print** with **Imprimer** in the dossier header.
 
-| Commande | Rôle |
-| --- | --- |
-| `npm run dev` | serveur de développement |
-| `npm run build` | vérification des types puis build de production (`dist/`) |
-| `npm run preview` | sert le build de production en local |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | vérification des types (`tsc -b`) |
-| `npm test` | tests Vitest (mode watch) |
-| `npm run coverage` | tests avec couverture |
+Every change is saved as you type.
 
-## Contribuer
+## Performance tables
 
-Les conventions du projet (organisation du code, types, données, tests, Git) sont décrites dans [docs/conventions.md](docs/conventions.md).
+An aircraft's takeoff and landing tables are entered as JSON in its editor. How to transcribe the
+tables of a flight manual, with examples for the DR221, DR400 and Cessna 172, is explained (in
+French) in [docs/perf-tables/introduction.md](docs/perf-tables/introduction.md).
+
+## Aerodrome database
+
+The aerodrome database starts from a reference list of French aerodromes, corrected by hand. Check
+any aerodrome you use against its official chart (VAC), and correct it on *Base aérodromes*: your
+changes are kept. Details, in French: [docs/aerodromes.md](docs/aerodromes.md).
+
+## Disclaimer
+
+This is a planning aid, not a certified tool. The pilot in command remains responsible for checking
+every figure against the aircraft's documents and the official publications.
+
+## Contributing
+
+Development setup, project layout and rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
