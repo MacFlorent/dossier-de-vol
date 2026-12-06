@@ -1,7 +1,7 @@
 import type { FlightDossier, FlightBranch } from '@/types/dossier'
 import type { DossierTab } from './tabs'
 import { BranchesPanel } from '@/features/dossier/branches/BranchesPanel'
-import { FuelPanel } from '@/features/fuel/FuelPanel'
+import { FuelPanel } from '@/features/dossier/fuel/FuelPanel'
 import { WBPanel } from '@/features/wb/WBPanel'
 import { PerfPanel } from '@/features/perf/PerfPanel'
 import { DossierPrintSheet } from './DossierPrintSheet'

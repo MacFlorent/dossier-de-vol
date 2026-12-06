@@ -1,25 +1,25 @@
 import { useMemo, useState } from 'react'
-import type { FlightDossier, FuelInputs, FuelExtra, FlightBranch, FlightSegment } from '@/types/dossier'
-import { computeBranchFuel } from '../../lib/aviation/fuelCalc'
-import { createFuelExtra, createFuelInputs } from '@/lib/fuel'
-import { completeBranch } from '@/lib/branch'
-import { totalFuelCapacityL } from '../../lib/aviation/wbCalc'
+import type { FlightDossier, FuelInputs, FlightBranch, FlightSegment } from '@/types/dossier'
+import { computeBranchFuel } from '@/lib/aviation/fuelCalc'
+import { createFuelInputs } from '@/lib/fuel'
+import { completeBranch, replaceSegment } from '@/lib/branch'
+import { totalFuelCapacityL } from '@/lib/aviation/wbCalc'
 import { aircraftLabel, maxEnduranceMin } from '@/lib/aircraft'
 import type { Aircraft } from '@/types/aircraft'
 import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 import { findAerodrome, useAerodromeMap } from '@/features/aerodromes/queries'
-import { formatAlternateLabel } from '../../lib/aviation/aerodromeRoles'
-import { FlightTabStrip } from '../../components/ui/FlightTabStrip'
-import { formatDuration } from '../../lib/format'
-import { Card } from '../../components/ui/Card'
-import { Input } from '../../components/ui/Input'
-import { Button } from '../../components/ui/Button'
-import { Badge } from '../../components/ui/Badge'
+import { formatAlternateLabel } from '@/lib/aviation/aerodromeRoles'
+import { FlightTabStrip } from '@/components/ui/FlightTabStrip'
+import { formatDuration } from '@/lib/format'
+import { Card } from '@/components/ui/Card'
+import { NumberInput } from '@/components/ui/NumberInput'
+import { Button } from '@/components/ui/Button'
+import { FuelSummaryCard } from './FuelSummaryCard'
+import { FuelExtrasEditor } from './FuelExtrasEditor'
 import { SegmentCard } from '@/features/dossier/segments/SegmentCard'
 import { SegmentsSection } from '@/features/dossier/segments/SegmentsSection'
-import { TimelineDot } from '../../components/ui/TimelineDot'
+import { TimelineDot } from '@/components/ui/TimelineDot'
 import { ChangeAircraftModal } from '@/features/dossier/ChangeAircraftModal'
-import { DeleteIconButton } from '../../components/ui/DeleteIconButton'
 
 interface Props {
   dossier: FlightDossier
@@ -53,19 +53,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
     onUpdate({ ...fuelInputs, [validId]: { ...fi, ...partial } })
 
   const updateSegment = (seg: FlightSegment) =>
-    onUpdateBranches(branches.map(b => b.id === validId ? { ...b, segments: b.segments.map(s => s.id === seg.id ? seg : s) } : b))
-
-  const addExtra = () => update({ extras: [...fi.extras, createFuelExtra()] })
-  const removeExtra = (id: string) => update({ extras: fi.extras.filter(e => e.id !== id) })
-  const updateExtra = (id: string, changes: Partial<FuelExtra>) =>
-    update({ extras: fi.extras.map(e => e.id === id ? { ...e, ...changes } : e) })
-
-  const hasNegativeGs = result?.segmentDetails.some(d => d.gs <= 0) ?? false
-  const requiredFuelL = result?.requiredFuelL ?? 0
-  const insufficient = fuelCapacity !== undefined && requiredFuelL > fuelCapacity
-  const tight = !insufficient && fuelCapacity !== undefined && requiredFuelL > fuelCapacity * 0.9
-  const statusVariant = hasNegativeGs || insufficient ? 'error' : tight ? 'warning' : 'success'
-  const statusLabel = hasNegativeGs ? 'INVALIDE' : insufficient ? 'INSUFFISANT' : tight ? 'ATTENTION' : 'OK'
+    onUpdateBranches(branches.map(b => (b.id === validId ? replaceSegment(b, seg) : b)))
 
   const sectionHeader = (label: string) => (
     <h2 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">{label}</h2>
@@ -97,54 +85,14 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
   return (
     <div className="flex flex-col h-full">
       <FlightTabStrip branches={branches} activeId={validId} onSelect={setActiveBranchId} />
-      <div className="flex-1 overflow-auto p-4 space-y-5">
+      <div key={activeBranch.id} className="flex-1 overflow-auto p-4 space-y-5">
       {/* Résumé — Autonomie requise */}
       {!result ? (
         <Card padding="sm" className="border-amber/50 bg-amber/5">
           <p className="text-sm text-ink">Distance ou cap manquant sur un segment : carburant non calculé.</p>
         </Card>
       ) : (
-        <Card padding="md">
-          {sectionHeader('Autonomie requise')}
-          <dl className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <dt className="text-muted">Distance totale</dt>
-              <dd className="font-mono text-ink-2">{result.totalDistanceNm} nm</dd>
-            </div>
-            <div className="flex justify-between text-sm">
-              <dt className="text-muted">Temps de vol brut</dt>
-              <dd className="font-mono text-ink-2">{formatDuration(result.rawFlightTimeMin)}</dd>
-            </div>
-            <div className="flex justify-between text-sm">
-              <dt className="text-muted">Temps de vol réel</dt>
-              <dd className="font-mono text-ink-2">{formatDuration(result.totalFlightTimeMin)}</dd>
-            </div>
-            <div className="flex justify-between items-baseline border-t border-line pt-2">
-              <dt className="text-ink-2">Autonomie requise</dt>
-              <dd className="font-mono text-xl font-bold text-ink">
-                {formatDuration(result.requiredEnduranceMin)}
-              </dd>
-            </div>
-            <div className="flex justify-between items-baseline">
-              <dt className="text-ink-2">Essence requise</dt>
-              <dd className="font-mono text-xl font-bold text-ink">
-                {result.requiredFuelL.toFixed(1)} L
-                <span className="text-sm font-normal text-dim ml-2">
-                  / {result.requiredFuelKg.toFixed(1)} kg
-                </span>
-              </dd>
-            </div>
-            <div className="flex justify-between items-center border-t border-line pt-2 text-sm">
-              <dt className="text-muted">Capacité</dt>
-              <dd className="font-mono text-ink-2">{fuelCapacity === undefined ? '—' : `${fuelCapacity} L`}</dd>
-            </div>
-          </dl>
-          {(fuelCapacity !== undefined || hasNegativeGs) && (
-            <div className="mt-3">
-              <Badge variant={statusVariant}>{statusLabel}</Badge>
-            </div>
-          )}
-        </Card>
+        <FuelSummaryCard result={result} capacityL={fuelCapacity} />
       )}
 
       {/* Bloc 1 — Appareil */}
@@ -173,8 +121,8 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
           ))}
         </dl>
         <div className="max-w-xs">
-          <Input label="Facteur pilote (%)" type="number" value={fi.pilotFactorPct}
-            onChange={e => update({ pilotFactorPct: Number(e.target.value) })} />
+          <NumberInput label="Facteur pilote (%)" value={fi.pilotFactorPct}
+            onValueChange={pilotFactorPct => update({ pilotFactorPct })} />
         </div>
       </Card>
 
@@ -192,25 +140,12 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
       <Card padding="md">
         {sectionHeader('Temps complémentaires')}
         <div className="grid grid-cols-2 gap-3 mb-4">
-          <Input label="Roulage déc. (min)" type="number" value={fi.taxiMin}
-            onChange={e => update({ taxiMin: Number(e.target.value) })} />
-          <Input label="Intégration att. (min)" type="number" value={fi.landingMin}
-            onChange={e => update({ landingMin: Number(e.target.value) })} />
+          <NumberInput label="Roulage déc. (min)" value={fi.taxiMin}
+            onValueChange={taxiMin => update({ taxiMin })} />
+          <NumberInput label="Intégration att. (min)" value={fi.landingMin}
+            onValueChange={landingMin => update({ landingMin })} />
         </div>
-        <p className="text-xs text-dim uppercase tracking-wider mb-2">Phases supplémentaires</p>
-        {fi.extras.map(extra => (
-          <div key={extra.id} className="flex gap-2 items-center mb-2">
-            <input type="text" value={extra.label} placeholder="Évolutions, attente..."
-              onChange={e => updateExtra(extra.id, { label: e.target.value })}
-              className="flex-1 text-sm bg-card border border-line rounded px-2 py-1 text-ink focus:border-amber focus:outline-none" />
-            <input type="number" value={extra.durationMin}
-              onChange={e => updateExtra(extra.id, { durationMin: Number(e.target.value) })}
-              className="w-16 text-right font-mono text-sm bg-card border border-line rounded px-2 py-1 text-ink focus:border-amber focus:outline-none" />
-            <span className="text-xs text-dim">min</span>
-            <DeleteIconButton ariaLabel="Supprimer phase supplémentaire" onDelete={() => removeExtra(extra.id)} />
-          </div>
-        ))}
-        <Button variant="ghost" size="sm" onClick={addExtra}>+ Ajouter phase</Button>
+        <FuelExtrasEditor extras={fi.extras} onChange={extras => update({ extras })} />
         {result && subtotalRow('Temps de vol total', formatDuration(result.totalFlightTimeMin))}
         {result && subtotalRow('Essence vol', `${result.flightFuelL.toFixed(1)} L`)}
       </Card>
@@ -233,8 +168,8 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
             </div>
           </div>
           <div className="max-w-xs mb-2">
-            <Input label="Intégration alt. (min)" type="number" value={fi.alternateLandingMin}
-              onChange={e => update({ alternateLandingMin: Number(e.target.value) })} />
+            <NumberInput label="Intégration alt. (min)" value={fi.alternateLandingMin}
+            onValueChange={alternateLandingMin => update({ alternateLandingMin })} />
           </div>
           {result && subtotalRow('Temps de déroutement', formatDuration(result.totalAlternateTimeMin))}
           {result && subtotalRow('Essence déroutement', `${result.alternateFuelL.toFixed(1)} L`)}
