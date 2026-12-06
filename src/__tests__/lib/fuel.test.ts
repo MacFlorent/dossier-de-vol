@@ -55,11 +55,18 @@ describe('isFuelInputs', () => {
     ['negative pilotFactorPct', { pilotFactorPct: -10 }],
     ['unknown reserveMode', { reserveMode: 'dusk' }],
     ['null extras', { extras: null }],
+    ['null extra entry', { extras: [null] }],
     ['extra without id', { extras: [{ label: 'x', durationMin: 5 }] }],
     ['extra with negative duration', { extras: [{ id: 'e', label: 'x', durationMin: -5 }] }],
     ['extra with numeric label', { extras: [{ id: 'e', label: 3, durationMin: 5 }] }],
   ])('rejects %s', (_name, patch) => {
     expect(isFuelInputs({ ...createFuelInputs(), ...patch })).toBe(false)
+  })
+
+  it('rejects an object without reserveMode', () => {
+    const rest: Record<string, unknown> = { ...createFuelInputs() }
+    delete rest.reserveMode
+    expect(isFuelInputs(rest)).toBe(false)
   })
 
   it('rejects null', () => {

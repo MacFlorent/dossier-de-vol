@@ -21,9 +21,11 @@ export function FuelExtrasEditor({ extras, onChange }: Props) {
           <input type="text" value={extra.label} placeholder="Évolutions, attente..."
             onChange={e => updateExtra(extra.id, { label: e.target.value })}
             className="flex-1 text-sm bg-card border border-line rounded px-2 py-1 text-ink focus:border-amber focus:outline-none" />
-          <NumberInput aria-label="Durée de la phase (min)" className="w-16 text-right"
-            value={extra.durationMin}
-            onValueChange={durationMin => updateExtra(extra.id, { durationMin })} />
+          <div className="w-24 shrink-0">
+            <NumberInput aria-label="Durée de la phase (min)" className="text-right"
+              value={extra.durationMin}
+              onValueChange={durationMin => updateExtra(extra.id, { durationMin })} />
+          </div>
           <span className="text-xs text-dim py-1.5">min</span>
           <DeleteIconButton ariaLabel="Supprimer phase supplémentaire"
             onDelete={() => onChange(extras.filter(e => e.id !== extra.id))} />

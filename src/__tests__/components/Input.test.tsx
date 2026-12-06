@@ -40,4 +40,21 @@ describe('Input', () => {
     render(<Input label="Distance" id="my-id" />)
     expect(screen.getByLabelText('Distance').id).toBe('my-id')
   })
+
+  it('flags the field invalid and describes it with the error message', () => {
+    render(<Input label="Distance" error="Requis" />)
+    const input = screen.getByLabelText('Distance')
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(input).toHaveAccessibleDescription('Requis')
+  })
+
+  it('is not flagged invalid without error', () => {
+    render(<Input label="Distance" />)
+    expect(screen.getByLabelText('Distance')).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('merges a caller aria-describedby with the error id', () => {
+    render(<><span id="extra">Aide</span><Input label="Distance" error="Requis" aria-describedby="extra" /></>)
+    expect(screen.getByLabelText('Distance')).toHaveAccessibleDescription('Aide Requis')
+  })
 })

@@ -351,6 +351,15 @@ describe('FuelPanel', () => {
       const last = onUpdate.mock.calls.at(-1)![0] as Record<string, FuelInputs>
       expect(last['b1'].reserveMode).toBe('night')
     })
+
+    it('clicking « + Ajouter phase » adds a default extra phase to the active branch', async () => {
+      const onUpdate = vi.fn()
+      const dossier = makeDossier([makeBranch()], { b1: makeFuelInputs() })
+      renderPanel(<FuelPanel dossier={dossier} onUpdate={onUpdate} onUpdateBranches={vi.fn()} />)
+      await userEvent.click(screen.getByRole('button', { name: /Ajouter phase/i }))
+      const last = onUpdate.mock.calls.at(-1)![0] as Record<string, FuelInputs>
+      expect(last['b1'].extras).toEqual([{ id: expect.any(String), label: '', durationMin: 15 }])
+    })
   })
 
   describe('multi-branch tab bar', () => {

@@ -6,10 +6,12 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string
 }
 
-export function Input({ label, error, hint, className = '', id, ...props }: InputProps) {
+export function Input({ label, error, hint, className = '', id, 'aria-describedby': describedBy, ...props }: InputProps) {
   // useId : un id unique par instance (deux champs « Dist (nm) » ne doivent pas partager le même id).
   const generatedId = useId()
   const inputId = id ?? generatedId
+  const errorId = `${inputId}-error`
+  const describedByIds = [describedBy, error ? errorId : undefined].filter(Boolean).join(' ') || undefined
 
   return (
     <div className="flex flex-col gap-1">
@@ -29,9 +31,11 @@ export function Input({ label, error, hint, className = '', id, ...props }: Inpu
           ${error ? 'border-red' : ''}
           ${className}
         `}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedByIds}
         {...props}
       />
-      {error && <span className="text-xs text-red">{error}</span>}
+      {error && <span id={errorId} className="text-xs text-red">{error}</span>}
       {hint && !error && <span className="text-xs text-dim">{hint}</span>}
     </div>
   )
