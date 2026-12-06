@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import type { FlightDossier, TerrainPerfInputs } from '@/types/dossier'
 import { computeWB } from '../../lib/aviation/wbCalc'
 import { envelopeMaxWeightKg } from '@/lib/wb'
-import { type PerfConditions } from '../../lib/aviation/perfCalc'
+import type { PerfConditions } from '../../lib/aviation/perfCalc'
 import { createTerrainPerfInputs, headwindForPerfKt } from '@/lib/perf'
 import { pressureAltitude, densityAltitude } from '../../lib/aviation/isa'
 import { findAerodrome, useAerodromeMap } from '@/features/aerodromes/queries'
@@ -113,7 +113,7 @@ export function PerfPanel({ dossier, onUpdate, onUpdateRegulatory, onUpdateExtra
             <input
               type="number" min={1} step={0.01}
               value={perfRegulatoryFactor}
-              onChange={e => onUpdateRegulatory(Number(e.target.value) || 1.0)}
+              onChange={e => onUpdateRegulatory(Math.max(1, Number(e.target.value) || 1))}
               className="w-24 text-right font-mono text-sm bg-card border border-line rounded px-2 py-1 text-ink focus:outline-none focus:border-amber focus:ring-1 focus:ring-amber"
             />
             <span className="text-xs text-dim">1.15 pour clubs Alcyons</span>

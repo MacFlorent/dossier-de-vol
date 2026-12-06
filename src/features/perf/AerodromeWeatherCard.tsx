@@ -18,8 +18,8 @@ interface Props {
 
 export function AerodromeWeatherCard({ runways, inputs, qnh, temp, pa, da, onUpdate }: Props) {
   const updateWind = (wind: Wind | undefined) => {
-    const { wind: _previous, ...rest } = inputs
-    void _previous
+    const rest: TerrainPerfInputs = { ...inputs }
+    delete rest.wind
     if (!wind) {
       onUpdate(rest)
       return
