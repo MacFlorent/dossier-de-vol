@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { DossierPrintSheet } from '@/features/dossier/print/DossierPrintSheet'
 import type { FlightDossier } from '@/types/dossier'
+import { createFuelInputs } from '@/lib/fuel'
 import { makeAircraftSnapshot } from '@/__tests__/fixtures/aircraft'
 
 function makeDossier(overrides: Partial<FlightDossier> = {}): FlightDossier {
@@ -136,5 +137,11 @@ describe('DossierPrintSheet, details', () => {
     const rows = screen.getAllByRole('row')
     expect(within(rows[1]).getAllByRole('cell')[3].textContent).toMatch(/^\d+\.\d L$/)
     expect(within(rows[2]).getAllByRole('cell')[3].textContent).toBe('—')
+  })
+
+  it('prints the reserve of the branch fuel inputs', () => {
+    const fuelInputs = { b1: { ...createFuelInputs(), reserveMode: 'night' as const } }
+    render(<DossierPrintSheet dossier={makeDossier({ fuelInputs })} />)
+    expect(screen.getByText('Réserve 0h45 · Nuit')).toBeInTheDocument()
   })
 })
