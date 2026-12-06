@@ -49,10 +49,15 @@ export function isFuelInputs(value: unknown): value is FuelInputs {
   )
 }
 
+/** A branch's fuel inputs (own property only), or the defaults when it has none. */
+export function branchFuelInputs(fuelInputs: Record<string, FuelInputs>, branchId: string): FuelInputs {
+  return Object.hasOwn(fuelInputs, branchId) ? fuelInputs[branchId] : createFuelInputs()
+}
+
 /** One entry per branch: existing inputs kept, defaults for new branches, removed branches dropped. */
 export function syncFuelInputs(
   branches: FlightBranch[],
   fuelInputs: Record<string, FuelInputs>,
 ): Record<string, FuelInputs> {
-  return Object.fromEntries(branches.map(b => [b.id, fuelInputs[b.id] ?? createFuelInputs()]))
+  return Object.fromEntries(branches.map(b => [b.id, branchFuelInputs(fuelInputs, b.id)]))
 }

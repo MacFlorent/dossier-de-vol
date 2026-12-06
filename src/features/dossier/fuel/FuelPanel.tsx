@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { FlightDossier, FuelInputs, FlightBranch, FlightSegment } from '@/types/dossier'
 import { computeBranchFuel } from '@/lib/aviation/fuelCalc'
-import { createFuelInputs } from '@/lib/fuel'
+import { branchFuelInputs } from '@/lib/fuel'
 import { completeBranch, replaceSegment } from '@/lib/branch'
 import { totalFuelCapacityL } from '@/lib/aviation/wbCalc'
 import { aircraftLabel, maxEnduranceMin } from '@/lib/aircraft'
@@ -41,7 +41,7 @@ export function FuelPanel({ dossier, onUpdate, onUpdateBranches, onChangeAircraf
   const [showChangeModal, setShowChangeModal] = useState(false)
   const validId = branches.some(b => b.id === activeBranchId) ? activeBranchId : (branches[0]?.id ?? '')
   const activeBranch = branches.find(b => b.id === validId)
-  const fi: FuelInputs = useMemo(() => fuelInputs[validId] ?? createFuelInputs(), [fuelInputs, validId])
+  const fi: FuelInputs = useMemo(() => branchFuelInputs(fuelInputs, validId), [fuelInputs, validId])
 
   // Undefined while a segment lacks its distance or heading: the branch is not computed.
   const result = useMemo(() => {
