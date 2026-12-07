@@ -1,6 +1,6 @@
 # dossier-de-vol — Claude Code instructions
 
-> A VFR flight-preparation PWA (navlog, fuel, weight and balance, performance, printing) in React
+> A VFR flight-preparation PWA (flights, fuel, weight and balance, performance, printing) in React
 > 19, Vite, TypeScript and TanStack Query, with its data in the browser's IndexedDB.
 
 **`CONTRIBUTING.md` is the guide, and its rules are mandatory.** Read it before starting a change,

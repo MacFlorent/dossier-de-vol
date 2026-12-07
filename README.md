@@ -1,7 +1,8 @@
 # Dossier de vol
 
-A VFR flight-preparation tool for private pilots. It gathers in one *dossier* what a flight needs
-before departure, from the navigation log to the takeoff distance, then prints it on one sheet.
+A VFR flight-preparation tool for private pilots. It gathers in one *dossier* the essential data a
+pilot needs to compute before departure, from estimated flight time to fuel requirements or
+performance calculations.
 
 **Use it online:** <https://macflorent.github.io/dossier-de-vol/>
 
@@ -10,9 +11,10 @@ menu. Its interface is in French.
 
 ## What it does
 
-- **Navigation log** (*Vols*): one or more flights (*branches*), each from a departure to an
-  arrival, with an alternate and optional overflown aerodromes. Each flight is a list of segments;
-  enter distance, heading and wind to get ground speed, wind-correction angle and time. A map shows
+- **Flights** (*Vols*): the input for the other tabs. A dossier holds one or more flights
+  (*branches*), each from a departure to an arrival, with an alternate and optional overflown
+  aerodromes. Each flight is split into segments with their distance, heading and wind, which give
+  the flight time. The aerodromes feed the *Perf* tab, the times feed the *Carbu* tab. A map shows
   the route.
 - **Fuel** (*Carbu*): fuel needed per flight, extra phases, the planned diversion, the regulatory
   reserve, and the endurance left.
@@ -45,7 +47,7 @@ want to keep, or to move it elsewhere:
    performance tables.
 2. **Create a dossier.** On the home screen, click **+ Nouveau dossier** and choose the aircraft. A
    dossier can be renamed and dated from its header, and duplicated from the home list.
-3. **Plan the flights** on *Vols*: aerodromes, then segments with distance, heading and wind.
+3. **Describe the flights** on *Vols*: aerodromes, then segments with distance, heading and wind.
 4. **Check fuel, weight and balance, and performance** on the *Carbu*, *M&C* and *Perf* tabs. On
    *Perf*, choose the active runway and enter the weather of each aerodrome.
 5. **Print** with **Imprimer** in the dossier header.
