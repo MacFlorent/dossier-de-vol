@@ -1,5 +1,5 @@
 import type { Aerodrome } from '@/types/aerodrome'
-import { isRecord } from '@/utils/guards'
+import { isRecord } from '@/lib/utils/guards'
 
 /** The key of an aerodrome: no space, uppercase. */
 export function normalizeIcao(icao: string): string {

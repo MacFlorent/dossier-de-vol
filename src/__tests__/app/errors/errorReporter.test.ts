@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installGlobalErrorHandlers, reportError, subscribeToErrors } from '@/app/errors/errorReporter'
-import { logger } from '@/utils/logger'
+import { logger } from '@/lib/utils/logger'
 
 describe('errorReporter', () => {
   const cleanups: Array<() => void> = []

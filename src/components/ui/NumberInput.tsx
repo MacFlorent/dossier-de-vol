@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react'
-import { parseNumber } from '@/utils/parse'
+import { parseNumber } from '@/lib/utils/parse'
 import { Input } from './Input'
 
 interface BaseProps {

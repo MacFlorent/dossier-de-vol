@@ -1,7 +1,7 @@
 import type { Aircraft } from '@/types/aircraft'
 import { totalFuelCapacityL } from '@/lib/aviation/wbCalc'
-import { formatDuration } from '@/utils/format'
-import { isRecord } from '@/utils/guards'
+import { formatDuration } from '@/lib/utils/format'
+import { isRecord } from '@/lib/utils/guards'
 
 export function normalizeRegistration(registration: string): string {
   return registration.trim().toUpperCase()

@@ -4,7 +4,7 @@ import { QueryClientProvider, useMutation, useQuery } from '@tanstack/react-quer
 import type { ReactNode } from 'react'
 import { createQueryClient } from '@/app/queryClient'
 import { subscribeToErrors } from '@/app/errors/errorReporter'
-import { logger } from '@/utils/logger'
+import { logger } from '@/lib/utils/logger'
 
 describe('createQueryClient', () => {
   afterEach(() => vi.restoreAllMocks())

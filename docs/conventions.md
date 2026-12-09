@@ -29,16 +29,19 @@ src/
 ├── components/ui/        # Composants génériques partagés (Button, Card, Modal, …)
 ├── features/             # Un dossier par fonctionnalité (ex. aircraft/, dossier/fuel/)
 │   └── <x>/              #   composants, hooks, queries.ts, calculs propres à <x>
-├── lib/                  # Infrastructure et moteurs métier (database/, aviation/) et règles du domaine (aircraft.ts, dossier.ts, …)
+├── lib/                  # TypeScript sans React
+│   ├── aviation/         #   moteur de calcul
+│   ├── database/         #   accès IndexedDB et migrations
+│   ├── utils/            #   petites fonctions génériques (format, parse, guards, downloadJson, logger)
+│   └── *.ts              #   règles du domaine (aircraft.ts, dossier.ts, …)
 ├── types/                # Types métier partagés, un fichier par domaine
-├── utils/                # Petites fonctions génériques (format, parse, guards, downloadJson, logger)
 └── __tests__/            # Arbre de tests miroir de src/ (voir section 7)
 ```
 
 **Règle de placement :**
 
 > Utilisé par une seule feature → vit dans le dossier de cette feature.
-> Utilisé par deux ou plus → remonte dans le dossier commun le plus proche : un dossier partagé (`types/`, `components/ui/`, `lib/`, `utils/`), ou le dossier parent quand tous les utilisateurs sont dans la même feature.
+> Utilisé par deux ou plus → remonte dans le dossier commun le plus proche : un dossier partagé (`types/`, `components/ui/`, `lib/`, `lib/utils/`), ou le dossier parent quand tous les utilisateurs sont dans la même feature.
 
 Comment la règle s'applique :
 
@@ -55,12 +58,14 @@ Comment la règle s'applique :
 
 *Pourquoi :* on n'a pas à deviner où ranger un fichier, et on sait en le voyant qui l'utilise. Un fichier dans `features/dossier/fuel/` ne sert qu'au carburant ; le supprimer ne casse rien ailleurs. C'est l'organisation « par fonctionnalité » courante dans les projets React, plutôt que « par type technique » (tous les composants ensemble, tous les hooks ensemble), qui disperse une même fonctionnalité dans dix dossiers.
 
-**`lib/` ou `utils/` ?**
+**Que contient `lib/` ?**
 
-- `lib/` : l'infrastructure de l'app et les moteurs métier — accès à la base, calculs (ex. `lib/aviation/`). Du code qui connaît le domaine ou qui a un état.
-- `utils/` : petits helpers génériques sans connaissance du métier (formatage comme `formatDuration` dans `utils/format.ts`, lecture de nombres, gardes, `logger`). Ils pourraient être copiés dans n'importe quel projet.
+`lib/` regroupe tout le TypeScript qui n'est pas du React ; ses sous-dossiers distinguent le métier du générique :
 
-*Pourquoi :* séparer « ce qui fait tourner l'app » de « boîte à outils » évite un fourre-tout unique. Ce découpage est un choix de conception du projet, pas un standard React ; il peut être ajusté.
+- `lib/aviation/`, `lib/database/` et les fichiers `lib/*.ts` : l'infrastructure de l'app, les moteurs et les règles métier — accès à la base, calculs, création et contrôle des données. Du code qui connaît le domaine ou qui a un état.
+- `lib/utils/` : petits helpers génériques sans connaissance du métier (formatage comme `formatDuration` dans `lib/utils/format.ts`, lecture de nombres, gardes, `logger`). Ils pourraient être copiés dans n'importe quel projet.
+
+*Pourquoi :* au premier niveau, `src/` sépare le React (`app/`, `components/`, `features/`) du TypeScript pur (`lib/`, `types/`). Dans `lib/`, séparer « ce qui fait tourner l'app » de « boîte à outils » évite un fourre-tout unique. Ce découpage est un choix de conception du projet, pas un standard React ; il peut être ajusté.
 
 **Imports avec l'alias `@/`** : `@/` désigne `src/`.
 
@@ -287,7 +292,7 @@ export function useSaveAircraft() {
 
 ## 5. Erreurs
 
-*Mis en place : `src/utils/logger.ts`, `src/app/errors/` (`errorReporter.ts`, `ErrorBoundary.tsx`, `ErrorBanner.tsx`), `src/app/queryClient.ts` (`createQueryClient`), branchés dans `src/main.tsx`.*
+*Mis en place : `src/lib/utils/logger.ts`, `src/app/errors/` (`errorReporter.ts`, `ErrorBoundary.tsx`, `ErrorBanner.tsx`), `src/app/queryClient.ts` (`createQueryClient`), branchés dans `src/main.tsx`.*
 
 **Centralisées par défaut.** Les erreurs remontent et sont traitées en un seul endroit : un gestionnaire unique alimenté par trois sources.
 
@@ -295,7 +300,7 @@ export function useSaveAircraft() {
 2. Les `onError` globaux du `QueryCache` et du `MutationCache` de TanStack Query : erreurs de lecture ou d'écriture des données.
 3. Les écouteurs `window` `error` et `unhandledrejection` : tout le reste (callbacks, promesses oubliées).
 
-Toutes passent par `reportError(error, source)` (`app/errors/errorReporter.ts`), qui appelle le `logger` (`utils/logger.ts`, préfixe `[ DdV ]`) puis notifie les abonnés (`subscribeToErrors`). L'`ErrorBoundary` affiche l'écran de repli ; l'`ErrorBanner` affiche un bandeau pour les erreurs `query`, `mutation` et `window`. `installGlobalErrorHandlers()` branche les écouteurs `window`.
+Toutes passent par `reportError(error, source)` (`app/errors/errorReporter.ts`), qui appelle le `logger` (`lib/utils/logger.ts`, préfixe `[ DdV ]`) puis notifie les abonnés (`subscribeToErrors`). L'`ErrorBoundary` affiche l'écran de repli ; l'`ErrorBanner` affiche un bandeau pour les erreurs `query`, `mutation` et `window`. `installGlobalErrorHandlers()` branche les écouteurs `window`.
 
 *Pourquoi :* en React, une exception non rattrapée pendant le rendu démonte toute l'application (écran blanc). Les trois sources couvrent les trois chemins par lesquels une erreur peut arriver. Un seul point de traitement donne un comportement cohérent et évite des `try/catch` dispersés qui avalent les erreurs en silence.
 

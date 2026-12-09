@@ -3,7 +3,7 @@ import type { Runway } from '@/types/aerodrome'
 import type { Wind } from '@/types/wind'
 import { headwindKt } from '@/lib/aviation/coordinates'
 import { isWind } from '@/lib/wind'
-import { isRecord } from '@/utils/guards'
+import { isRecord } from '@/lib/utils/guards'
 
 /** Hard surface, nothing entered: calm wind, standard atmosphere, aerodrome elevation. */
 export function createTerrainPerfInputs(): TerrainPerfInputs {

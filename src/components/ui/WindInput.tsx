@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Wind } from '@/types/wind'
-import { parseNumber } from '@/utils/parse'
+import { parseNumber } from '@/lib/utils/parse'
 import { WindDialModal } from './WindDialModal'
 import { CompassIcon } from './icons'
 
