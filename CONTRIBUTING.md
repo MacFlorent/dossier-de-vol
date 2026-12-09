@@ -29,8 +29,8 @@ npm run dev
 | `src/lib/aviation/` | the calculations the whole app relies on (ISA, wind, W&B, performance, totals). A change there is deliberate and fully tested |
 | `src/lib/database/` | IndexedDB access and its versioned migrations (`migrations.ts`) |
 | `src/lib/*.ts` | domain rules: creating and checking aircraft, dossiers, branches, fuel, W&B, perf inputs |
+| `src/lib/utils/` | small generic helpers that know nothing of the domain (format, parse, guards, download, logger) |
 | `src/types/` | shared domain types, one file per domain |
-| `src/utils/` | small generic helpers (format, parse, guards, logger) |
 | `src/__tests__/` | the tests, in a tree that mirrors `src/` |
 | `resources/` | aircraft templates (`*.json`) and the aerodrome reference `aerodromes.json`, maintained by hand (see `docs/aerodromes.md`) |
 | `public/` | icons, copied as is into the build |

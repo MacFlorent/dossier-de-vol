@@ -1,7 +1,7 @@
 // Form model of the aircraft editor. Numeric fields are kept as text ('' = absent) so that
 // the user can type freely; formToAircraft is the single place where text becomes a typed
 // Aircraft, or a list of French error messages. Pure functions, easy to test.
-import { isBlank, parseNumber } from '@/utils/parse'
+import { isBlank, parseNumber } from '@/lib/utils/parse'
 import { isAircraft, normalizeRegistration } from '@/lib/aircraft'
 import { validatePerformanceTable } from '@/lib/aviation/perfTableValidation'
 import type {

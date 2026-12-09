@@ -5,7 +5,7 @@ import {
 } from '@/types/dossier'
 import { isWind } from '@/lib/wind'
 import { normalizeIcao } from '@/lib/aerodrome'
-import { isRecord } from '@/utils/guards'
+import { isRecord } from '@/lib/utils/guards'
 
 /** A segment without distance, heading nor wind: they stay absent until entered. */
 export function createSegment(role: FlightSegmentRole, name: string): FlightSegment {

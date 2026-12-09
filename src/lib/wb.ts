@@ -1,6 +1,6 @@
 import type { AircraftWb } from '@/types/aircraft'
 import type { WbLoading } from '@/types/dossier'
-import { isRecord } from '@/utils/guards'
+import { isRecord } from '@/lib/utils/guards'
 
 /**
  * An empty loading. A station absent from the loading is an empty station (0): unlike a distance,

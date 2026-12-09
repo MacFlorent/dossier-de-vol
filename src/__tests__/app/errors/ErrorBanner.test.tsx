@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ErrorBanner } from '@/app/errors/ErrorBanner'
 import { installGlobalErrorHandlers, reportError } from '@/app/errors/errorReporter'
-import { logger } from '@/utils/logger'
+import { logger } from '@/lib/utils/logger'
 
 describe('ErrorBanner', () => {
   afterEach(() => vi.restoreAllMocks())

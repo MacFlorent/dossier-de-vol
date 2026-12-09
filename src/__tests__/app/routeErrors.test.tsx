@@ -8,7 +8,7 @@ import { App } from '@/app/App'
 import { createQueryClient } from '@/app/queryClient'
 import { ErrorBoundary } from '@/app/errors/ErrorBoundary'
 import { subscribeToErrors, type ReportedError } from '@/app/errors/errorReporter'
-import { logger } from '@/utils/logger'
+import { logger } from '@/lib/utils/logger'
 
 // The fleet screen throws during render: a real route, so the real route tree is under test.
 vi.mock('@/features/aircraft/AircraftList', () => ({

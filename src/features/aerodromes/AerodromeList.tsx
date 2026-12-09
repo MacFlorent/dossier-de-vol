@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { normalizeIcao } from '@/lib/aerodrome'
-import { downloadJson } from '@/utils/downloadJson'
+import { downloadJson } from '@/lib/utils/downloadJson'
 import { AerodromeEditForm } from '@/features/aerodromes/AerodromeEditForm'
 import { AerodromeFileError, parseAerodromeFile, serializeAerodromes } from '@/features/aerodromes/aerodromeFile'
 import {

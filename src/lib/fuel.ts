@@ -1,5 +1,5 @@
 import type { FlightBranch, FuelExtra, FuelInputs } from '@/types/dossier'
-import { isRecord } from '@/utils/guards'
+import { isRecord } from '@/lib/utils/guards'
 
 /**
  * Default fuel inputs: pilot factor 0 % (no margin on the flight time), 10 min taxi + takeoff,

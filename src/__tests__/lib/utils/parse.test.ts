@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isBlank, parseNumber } from '@/utils/parse'
+import { isBlank, parseNumber } from '@/lib/utils/parse'
 
 describe('parseNumber', () => {
   it('treats empty text as absent', () => {

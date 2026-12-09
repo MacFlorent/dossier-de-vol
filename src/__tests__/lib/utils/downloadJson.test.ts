@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { downloadJson } from '@/utils/downloadJson'
+import { downloadJson } from '@/lib/utils/downloadJson'
 
 afterEach(() => {
   vi.restoreAllMocks()

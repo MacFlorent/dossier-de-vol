@@ -2,7 +2,7 @@
 // formToAerodrome is the single place where text becomes a typed Aerodrome, or a list of
 // French error messages. Frequencies are not edited here: they come from `base`.
 import { normalizeIcao } from '@/lib/aerodrome'
-import { isBlank, parseNumber } from '@/utils/parse'
+import { isBlank, parseNumber } from '@/lib/utils/parse'
 import { AerodromeFactory } from '@/types/aerodrome'
 import type { Aerodrome, GeoPosition, Runway } from '@/types/aerodrome'
 

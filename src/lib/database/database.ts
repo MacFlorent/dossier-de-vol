@@ -1,5 +1,5 @@
 import { openDB, type IDBPDatabase } from 'idb'
-import { logger } from '@/utils/logger'
+import { logger } from '@/lib/utils/logger'
 import { DB_NAME } from './constants'
 import { MIGRATIONS, type Migration } from './migrations'
 import type { DdvSchema } from './schema'

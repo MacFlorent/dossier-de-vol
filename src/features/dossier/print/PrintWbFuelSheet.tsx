@@ -5,7 +5,7 @@ import { FUEL_DENSITY_KGL } from '@/lib/aviation/constants'
 import { MissingAircraftData } from '@/components/ui/MissingAircraftData'
 import { Badge } from '@/components/ui/Badge'
 import { branchFuelInputs } from '@/lib/fuel'
-import { formatDuration } from '@/utils/format'
+import { formatDuration } from '@/lib/utils/format'
 import { stationLoad } from '@/lib/wb'
 
 interface Props {

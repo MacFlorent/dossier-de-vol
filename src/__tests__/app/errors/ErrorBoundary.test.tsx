@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { ErrorBoundary } from '@/app/errors/ErrorBoundary'
 import userEvent from '@testing-library/user-event'
 import { subscribeToErrors } from '@/app/errors/errorReporter'
-import { logger } from '@/utils/logger'
+import { logger } from '@/lib/utils/logger'
 
 function Bomb(): never {
   throw new Error('kaboom')

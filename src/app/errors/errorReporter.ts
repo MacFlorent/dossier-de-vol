@@ -1,4 +1,4 @@
-import { logger } from '@/utils/logger'
+import { logger } from '@/lib/utils/logger'
 
 export type ErrorSource = 'render' | 'query' | 'mutation' | 'window'
 

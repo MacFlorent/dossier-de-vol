@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DdvDatabase } from '@/lib/database/database'
 import { MIGRATIONS, type Migration } from '@/lib/database/migrations'
-import { logger } from '@/utils/logger'
+import { logger } from '@/lib/utils/logger'
 
 const opened: DdvDatabase[] = []
 

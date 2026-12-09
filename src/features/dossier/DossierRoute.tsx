@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import type { FlightDossier } from '@/types/dossier'
-import { downloadJson } from '@/utils/downloadJson'
+import { downloadJson } from '@/lib/utils/downloadJson'
 import { AppChrome } from '@/app/AppChrome'
 import { AppFrame } from '@/app/AppLayout'
 import { useDossier, useSaveDossier } from './queries'
