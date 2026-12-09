@@ -4,7 +4,9 @@ Ce document décrit comment le code est organisé et pourquoi. Chaque règle est
 
 Il est écrit pour être repris tel quel dans un autre projet React + Vite + TypeScript (par exemple `heure-de-vol`). Les noms propres au métier (avion, dossier, aérodrome) n'apparaissent que comme exemples.
 
-Ce document décrit la structure **réelle** du code : la refonte est terminée (2026-12-06), toutes les fonctionnalités suivent ces règles, avec les exceptions connues décrites en section 1, et chaque exemple cité existe. Les fonctionnalités sont **avion** (`features/aircraft/`, la référence), **aérodromes** (`features/aerodromes/`), **accueil** (`features/home/`) et **dossier** (`features/dossier/` : route, en-tête, enregistrement, import/export, et les onglets Vols `branches/` et `segments/`, Carbu `fuel/`, M&C `wb/`, Perf `perf/`, ainsi que la feuille d'impression `print/`). Chaque onglet a renommé ses champs et renforcé `isDossier`, sans convertir les dossiers enregistrés (un dossier à l'ancienne forme est ignoré) : la vérification de `isDossier` couvre toute la forme du dossier.
+Il décrit la structure **réelle** du code : chaque exemple cité existe, et les exceptions connues sont décrites en section 1. Les fonctionnalités sont **avion** (`features/aircraft/`, la référence), **aérodromes** (`features/aerodromes/`), **accueil** (`features/home/`) et **dossier** (`features/dossier/` : route, en-tête, enregistrement, import/export, et les onglets Vols `branches/` et `segments/`, Carbu `fuel/`, M&C `wb/`, Perf `perf/`, ainsi que la feuille d'impression `print/`).
+
+Le développement (outils, commandes, CI, Git, suivi du travail) est décrit dans [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Sommaire
 
@@ -15,8 +17,7 @@ Ce document décrit la structure **réelle** du code : la refonte est terminée 
 5. [Erreurs](#5-erreurs)
 6. [Style](#6-style)
 7. [Tests](#7-tests)
-8. [CI/CD et dépendances](#8-cicd-et-dépendances)
-9. [Git](#9-git)
+8. [Désactivations de règles ESLint](#8-désactivations-de-règles-eslint)
 
 ---
 
@@ -389,31 +390,7 @@ Un fichier déplacé = son test déplacé au même chemin relatif. Les tests imp
 
 ---
 
-## 8. CI/CD et dépendances
-
-### Ce que vérifie la CI
-
-À chaque pull request et à chaque push sur la branche principale (`.github/workflows/ci.yml`, job `ci`) : installation (`npm ci`), lint, vérification des types (`npm run typecheck`), tests, build, et `npm audit --audit-level=high`. La branche principale est protégée : impossible de merger si la CI échoue. Les autres branches ne sont pas vérifiées au push : leur pull request le fait (déclencher aussi sur leurs push lancerait la CI deux fois).
-
-*Pourquoi :* chaque étape doit laisser le projet au vert. La CI le vérifie sur une machine propre, sans dépendre de ce qui traîne sur le poste du développeur. L'audit en CI empêche d'introduire une dépendance avec une vulnérabilité haute ou critique.
-
-### Déploiement
-
-À chaque merge sur la branche principale (ou lancement manuel), `.github/workflows/deploy.yml` construit l'app et la publie sur GitHub Pages. Le `base` de Vite (build uniquement ; le serveur de dev et les tests restent sur `/`) et le `scope`/`start_url` du manifeste PWA sont alignés sur le sous-chemin du dépôt (ex. `/dossier-de-vol/`). Pas de préversions.
-
-### Dependabot
-
-`.github/dependabot.yml` surveille chaque semaine les dépendances npm et les actions GitHub, avec alertes de sécurité. Les mises à jour mineures et correctifs sont groupés en une PR ; chaque version majeure arrive dans sa propre PR, validée par la CI avant merge.
-
-*Pourquoi :* une majeure peut casser l'API ; la traiter seule permet de savoir quoi corriger. Les mineures, rarement cassantes, n'ont pas besoin d'une PR chacune.
-
-### Version de Node fixée
-
-La version de Node est fixée dans `.nvmrc` (lu par `nvm use` et par la CI) et dans `engines` de `package.json`. `@types/node` suit la même version majeure.
-
-*Pourquoi :* tout le monde (poste local, CI) compile et teste avec le même Node.
-
-### Désactivations de règles ESLint
+## 8. Désactivations de règles ESLint
 
 Une désactivation est **ciblée, sur une seule ligne, avec sa raison** :
 
@@ -426,13 +403,3 @@ Pour resynchroniser un brouillon depuis une valeur contrôlée, on ajuste l'éta
 Jamais de `/* eslint-disable */` sur un fichier entier.
 
 *Pourquoi :* une règle désactivée sans raison ne sera jamais réactivée ; la raison dit à quelle condition on peut la retirer.
-
----
-
-## 9. Git
-
-- **Une branche par étape**, une PR par branche. On ne commite pas directement sur la branche principale.
-- **Messages de commit conventionnels** : `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, éventuellement avec une portée (`chore(deps): vitest 5`).
-- **Code tiers personnalisé** : toute modification d'un fichier copié d'un projet externe (vendored) est marquée du commentaire `// FGA`.
-
-*Pourquoi :* une étape = une PR permet de relire, tester et annuler une étape sans toucher aux autres. Les préfixes rendent l'historique lisible d'un coup d'œil (`git log --oneline`). Le tag `// FGA` permet de retrouver par une simple recherche ce qu'il faut reporter quand on met à jour le code tiers.

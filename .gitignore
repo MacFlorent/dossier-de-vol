@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .worktrees/
 .superpowers/
+
+# Local working space: specs, plans and scratch work before they become a .tracker/ spec.
+/.drafts/

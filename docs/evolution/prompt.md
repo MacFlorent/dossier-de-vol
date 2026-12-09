@@ -1,2 +1,0 @@
-I've got a big upgrade in mind that I want to explore with you.
-Please check @docs/evolution/evolution_persistance.md and help me challenge and refine these ideas, sort them in more digestible block with each one their specs doc for later implementation.

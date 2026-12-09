@@ -35,5 +35,9 @@ Les petits terrains sans indicatif OACI reçoivent un identifiant OurAirports de
 **Surface des pistes**
 `hard` ou `grass`. À l'initialisation, la valeur OurAirports a été classée par mots-clés ; ce classement ignorait les codes OACI (ASP, CON, PEM, MAC…) et le 2026-12-05, 466 pistes ont été corrigées dans le fichier (dont les « Unpaved », classées à tort en dur). Une centaine de terrains dont la surface est inconnue à la source (champ vide ou `UNK`) restent en `grass` : c'est l'hypothèse prudente pour les performances, à corriger au fil de l'eau.
 
+**Sources pour vérifier ou corriger un terrain**
+- [PIAF (STAC)](https://piaf.stac.aviation-civile.gouv.fr/airports/table) : la table officielle des aérodromes français ;
+- [Liste des aérodromes et aéroports en France](https://fr.wikipedia.org/wiki/Liste_des_a%C3%A9rodromes_et_a%C3%A9roports_en_France) (Wikipédia).
+
 **Amorçage par la migration**
 Le fichier n'est lu qu'à la création du store (migration v3) ; voir « Diffuser une correction » plus haut.

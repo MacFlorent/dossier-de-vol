@@ -10,9 +10,9 @@ Deux questions suffisent :
 
 | Ce que je lis dans le manuel | Famille |
 |---|---|
-| Plusieurs colonnes de poids (ex. 700 kg / 900 kg) | [Famille A — Interpolation](aide-famille-interpolation.md) |
-| Un seul poids de référence + formule `(P/X)²` | [Famille B — Poids unique](aide-famille-poids-unique.md) |
-| Un seul poids, aucune formule | [Famille B — Poids unique](aide-famille-poids-unique.md) |
+| Plusieurs colonnes de poids (ex. 700 kg / 900 kg) | [Famille A — Interpolation](famille-interpolation.md) |
+| Un seul poids de référence + formule `(P/X)²` | [Famille B — Poids unique](famille-poids-unique.md) |
+| Un seul poids, aucune formule | [Famille B — Poids unique](famille-poids-unique.md) |
 
 **2. Comment la température est-elle exprimée ?**
 
@@ -57,4 +57,4 @@ values[poids_idx][pa_idx][oat_idx] = distance en mètres
 
 ## Référence des champs
 
-Voir [aide-reference.md](aide-reference.md) pour la liste complète de tous les champs disponibles.
+Voir [reference.md](reference.md) pour la liste complète de tous les champs disponibles.
