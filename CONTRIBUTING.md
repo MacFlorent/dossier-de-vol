@@ -2,18 +2,13 @@
 
 Dossier de vol is a React single-page app, installable as a PWA, that keeps all its data in the
 browser (IndexedDB). There is no server: GitHub Pages serves the built files. This file holds the
-rules for changing it; `CLAUDE.md` only points here.
-
-The project is also a way for its author to learn React. Explain the reasoning behind React and
-TypeScript choices when that helps.
+rules for changing it.
 
 ## What you need
 
-- **Node.js 26.** The version is pinned in `.nvmrc`, which CI reads, and in `engines` in
-  `package.json`. With nvm on Unix, `nvm use` is enough. nvm-windows ignores `.nvmrc`, so use
-  `nvm use 26`.
-
-Then:
+**Node.js 26.** The version is pinned in `.nvmrc`, which CI reads, and in `engines` in
+`package.json`. With nvm on Unix, `nvm use` is enough. nvm-windows ignores `.nvmrc`, so use
+`nvm use 26`. Then install and start:
 
 ```bash
 npm install
@@ -31,7 +26,7 @@ npm run dev
 | `src/features/aerodromes/` | the aerodrome database |
 | `src/features/home/` | the home screen: dossier list, new dossier, import |
 | `src/features/dossier/` | an open dossier: route, header, saving on every change, versioned import/export, and one folder per tab: `branches/` and `segments/` (Vols, also used by Carbu), `fuel/` (Carbu), `wb/` (M&C), `perf/` (Perf), `print/` (print sheet) |
-| `src/lib/aviation/` | pure calculations (ISA, wind, W&B, performance, totals) |
+| `src/lib/aviation/` | the calculations the whole app relies on (ISA, wind, W&B, performance, totals). A change there is deliberate and fully tested |
 | `src/lib/database/` | IndexedDB access and its versioned migrations (`migrations.ts`) |
 | `src/lib/*.ts` | domain rules: creating and checking aircraft, dossiers, branches, fuel, W&B, perf inputs |
 | `src/types/` | shared domain types, one file per domain |
@@ -40,7 +35,7 @@ npm run dev
 | `resources/` | aircraft templates (`*.json`) and the aerodrome reference `aerodromes.json`, maintained by hand (see `docs/aerodromes.md`) |
 | `public/` | icons, copied as is into the build |
 | `docs/` | lasting reference documents, in French (see *Documentation*) |
-| `.tracker/` | ideas and planned work (see *Tracking work*) |
+| `.tracker/` | ideas, and work under way or done (see *Tracking work*) |
 | `.drafts/` | local working space, git-ignored |
 | `dist/` | the output of `npm run build`, git-ignored. `npm run preview` serves it; the deploy workflow builds its own copy. Safe to delete |
 
@@ -60,10 +55,39 @@ are in [docs/conventions.md](docs/conventions.md). Follow it. When in doubt, it 
 | `npm test` | Vitest in watch mode; `npx vitest run` for a single pass |
 | `npm run coverage` | tests with coverage |
 
-### On Windows
+### Vitest on Windows
 
-**Run Vitest from a path whose drive letter is upper case** (`D:\Projects\...`). From `d:\...`,
-Vite loads the configuration twice and the tests fail with an error about reading `'config'`.
+**The current directory must spell the drive letter in upper case.** Some terminals, such as the
+Bash tool of Claude Code or a shell opened from some editors, start in `d:\...` rather than
+`D:\...`. Windows treats both as the same folder, but Node compares paths as text:
+Vitest then loads some of its modules twice, under both spellings, and most test files fail with
+`Cannot read properties of undefined (reading 'config')`. This is not a real test failure.
+Change to the upper-case path first (`cd /D/...` in Git Bash, `Set-Location D:\...` in
+PowerShell), then run the tests.
+
+## How a change is made
+
+A *piece of work* is one change with a single purpose: a feature, a fix, a refactoring. It is
+carried by a branch and lands in one pull request, or in several if it is too big for one.
+
+1. **Check what is already known**: search `.tracker/`, its archive and `IDEAS.md` included.
+2. **Open the work**, if it needs a spec (see *Tracking work*): commit
+   `.tracker/<type>-<slug>/spec.md` straight to `master` with `Status: in-progress`. The idea it
+   takes up, if any, leaves `IDEAS.md` in the same commit.
+3. **Branch** from an up-to-date `master`, named as *Git flow* says.
+4. **Test first** (see *Test first*).
+5. **Run the checks** (see *Before a pull request*).
+6. **Open a pull request to `master`.** Its description says what changed, why, and how it was
+   verified. Changes to the spec go in the pull request, down to `Status: done`, set by the last
+   pull request of the work.
+7. **Merge** once CI passes.
+8. **Archive** the work's folder once its last pull request has merged, or once it is dropped.
+
+## Test first
+
+Write the failing test, then make it pass. Tests live in `src/__tests__/`, at the same relative path
+as the file they test. What to test, and how hard, is in section 7 of
+[docs/conventions.md](docs/conventions.md). Calculations get exhaustive tests.
 
 ## Before a pull request
 
@@ -76,15 +100,8 @@ npx vitest run
 npm run build
 ```
 
-## Test first
+## Points to watch
 
-Write the failing test, then make it pass. Tests live in `src/__tests__/`, at the same relative path
-as the file they test. What to test, and how hard, is in section 7 of
-[docs/conventions.md](docs/conventions.md). Calculations get exhaustive tests.
-
-## Rules that are easy to break
-
-- **`src/lib/aviation/` holds pure functions.** Do not give them side effects.
 - **Follow the React Compiler rules** instead of silencing them. An ESLint rule may be disabled
   only on one line, with its reason (section 8 of `docs/conventions.md`).
 - **Stored data changes need a migration.** A change to an IndexedDB store goes through a new
@@ -112,7 +129,7 @@ is an entry in `.tracker/IDEAS.md`.
 **A spec is worth writing** when something needs deciding before coding, or when the work spans
 several pull requests. Otherwise a branch and a pull request are enough. A suggested shape: the
 problem, what to build, the decisions with the alternatives turned down, what is out of scope.
-A spec is kept true while the work is under way and is not edited after its pull request merges.
+A spec is kept true while the work is under way and is not edited after its last pull request merges.
 
 What is strict is what a search relies on:
 
@@ -139,13 +156,18 @@ Only what is worth keeping becomes a spec in `.tracker/`.
 
 ## Git flow
 
-- **Never commit directly to `master`**: it is protected, and a merge needs CI to pass. The only
-  exception is a change confined to `.tracker/`.
-- **One branch per step**, named `<type>/<slug>`, and one pull request per branch.
+- `master` is the only long-lived branch and the target of every pull request.
+- **Never commit directly to `master`**: changes reach it through a pull request, merged once CI
+  passes. The only exception is a change confined to `.tracker/`: opening a piece of work, a
+  status change, an idea, archiving.
+- **One branch name per piece of work**, `<type>/<slug>`: `<type>` is one of `feat`, `fix`,
+  `docs`, `chore`, `refactor`, `test`; `<slug>` is lowercase kebab case. A piece of work with a
+  spec uses the name of its `.tracker/` folder.
+- **A pull request can be reviewed, tested and reverted on its own.** A piece of work too big for
+  one is split into several, merged one after the other: after each merge, branch again from an
+  up-to-date `master` under the same name.
 - **Conventional commit messages**: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`,
   optionally with a scope (`chore(deps): vitest 5`).
-
-Each step in its own pull request can be reviewed, tested and reverted without touching the others.
 
 ## CI and deployment
 
@@ -180,7 +202,6 @@ Versions and known exceptions, as of 2026-12-02:
 |---|---|---|
 | `README.md` | users: what the app does and how to use it | English |
 | `CONTRIBUTING.md` | developers: everything about changing the app | English |
-| `CLAUDE.md` | Claude Code: points to the other files and repeats nothing | English |
 | `docs/` | lasting, detailed references: code conventions, the aerodrome database, the guide to performance tables, source material | French |
 | `.tracker/` | ideas and specs of work | French or English |
 

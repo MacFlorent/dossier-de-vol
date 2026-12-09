@@ -11,6 +11,8 @@ sa spec (`.tracker/<type>-<slug>/spec.md`) ; une idée abandonnée reste, avec s
 - **Imports SkyDemon** : les ré-explorer.
 - **Vérifier les calculs** contre les feuilles Excel sur des cas réels (`docs/references/`).
 - **Vocabulaire** : homogénéiser les termes (vols, segments, branches, tronçons…).
+- **Tout passer en anglais, à terme**, sauf le contenu de `docs/` qui reste en français : le code
+  (identifiants), les commentaires, et l'app elle-même (interface).
 
 ## Vols
 
@@ -63,6 +65,12 @@ sa spec (`.tracker/<type>-<slug>/spec.md`) ; une idée abandonnée reste, avec s
 
 ## Code
 
+- **Déplacer `src/utils/` dans `src/lib/utils/`** (prévu juste après la réorganisation de la
+  documentation) : 5 petits fichiers ne justifient pas un dossier de premier niveau. `src/` ne
+  garderait que le React (`app/`, `components/`, `features/`) et le TypeScript pur (`lib/`,
+  `types/`) ; générique et métier se distinguent dans `lib/` par sous-dossier. À faire : les 22
+  imports, l'arbre de tests miroir, et la section 1 de `docs/conventions.md` (arborescence et
+  « `lib/` ou `utils/` ? »).
 - **`WindInput`** remet ses deux brouillons dès que `value` change, sans savoir lequel est en
   cours de saisie. Sans effet avec les appelants actuels (`SegmentCard`,
   `AerodromeWeatherCard`), mais un appelant qui fournirait un `Wind` instable perdrait une saisie

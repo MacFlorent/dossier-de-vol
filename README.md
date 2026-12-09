@@ -9,13 +9,16 @@ performance calculations.
 The app works offline once loaded, and can be installed as an application (PWA) from the browser's
 menu. Its interface is in French.
 
-## What it does
+## The dossier
 
-- **Flights** (*Vols*): the input for the other tabs. A dossier holds one or more flights
-  (*branches*), each from a departure to an arrival, with an alternate and optional overflown
-  aerodromes. Each flight is split into segments with their distance, heading and wind, which give
-  the flight time. The aerodromes feed the *Perf* tab, the times feed the *Carbu* tab. A map shows
-  the route.
+A dossier prepares one or more flights with one aircraft. It is organised in tabs, and is saved as
+you type. It can be renamed, dated and duplicated.
+
+- **Flights** (*Vols*): the input for the other tabs. Each flight (*branche*) goes from a departure
+  to an arrival, with an alternate and optional overflown aerodromes. It is split into segments
+  with their distance, heading and wind, which give the flight time. The aerodromes feed the
+  *Perf* tab, the times feed the *Carbu* tab. A map shows the flight's aerodromes, with a straight
+  line from departure to arrival.
 - **Fuel** (*Carbu*): fuel needed per flight, extra phases, the planned diversion, the regulatory
   reserve, and the endurance left.
 - **Weight and balance** (*M&C*): the load at each station and the fuel on board, plotted against
@@ -24,47 +27,30 @@ menu. Its interface is in French.
   its runways, the weather (temperature, QNH, wind) and the aircraft's performance tables, with the
   regulatory margin of your choice.
 - **Printing**: the whole dossier on a printable sheet.
-- **Fleet and aerodromes**: your aircraft, and a database of French aerodromes that you can correct
-  and extend.
+
+## Reference data
+
+The dossiers draw on two references, kept apart from them and reused by every dossier.
+
+- **The fleet**: each aircraft with its empty mass and arm, loading stations, fuel tanks, cruise
+  settings, centre-of-gravity envelope and performance tables. An aircraft can start from a
+  template of its type. Check every value against the aircraft's flight manual and weighing report.
+  The performance tables are entered as JSON: how to transcribe those of a flight manual, with
+  examples for the DR221, DR400 and Cessna 172, is explained (in French) in
+  [docs/perf-tables/introduction.md](docs/perf-tables/introduction.md).
+- **The aerodromes**: a database that starts from a reference list of French aerodromes, corrected
+  by hand. Check any aerodrome you use against its official chart (VAC) and correct it in the app:
+  your changes are kept. Details, in French: [docs/aerodromes.md](docs/aerodromes.md).
 
 ## Your data stays in your browser
 
 There is no account and no server: aircraft, aerodromes and dossiers are stored in your browser
-(IndexedDB). Clearing the site's data, or switching browser or device, starts empty. Export what you
-want to keep, or to move it elsewhere:
+(IndexedDB). Clearing the site's data, or switching browser or device, starts empty.
 
-- a dossier: **JSON** in the dossier header, or **↓** in the home list; reopen it with **↑ Charger
-  un json** on the home screen;
-- the fleet: **↓ Exporter** / **↑ Importer** on the *Flotte* screen;
-- the aerodromes: **↓ Exporter** / **↑ Importer** on the *Base aérodromes* screen. An import updates
-  aerodromes with the same ICAO code and adds the new ones.
-
-## Getting started
-
-1. **Set up an aircraft.** On *Flotte*, click **+ Nouvel avion**. Start from a template (*Modèle de
-   départ*) if your type is there, then check everything against your aircraft's flight manual and
-   weighing report: empty mass and arm, loading stations, fuel tanks, cruise settings, envelope and
-   performance tables.
-2. **Create a dossier.** On the home screen, click **+ Nouveau dossier** and choose the aircraft. A
-   dossier can be renamed and dated from its header, and duplicated from the home list.
-3. **Describe the flights** on *Vols*: aerodromes, then segments with distance, heading and wind.
-4. **Check fuel, weight and balance, and performance** on the *Carbu*, *M&C* and *Perf* tabs. On
-   *Perf*, choose the active runway and enter the weather of each aerodrome.
-5. **Print** with **Imprimer** in the dossier header.
-
-Every change is saved as you type.
-
-## Performance tables
-
-An aircraft's takeoff and landing tables are entered as JSON in its editor. How to transcribe the
-tables of a flight manual, with examples for the DR221, DR400 and Cessna 172, is explained (in
-French) in [docs/perf-tables/introduction.md](docs/perf-tables/introduction.md).
-
-## Aerodrome database
-
-The aerodrome database starts from a reference list of French aerodromes, corrected by hand. Check
-any aerodrome you use against its official chart (VAC), and correct it on *Base aérodromes*: your
-changes are kept. Details, in French: [docs/aerodromes.md](docs/aerodromes.md).
+Data you want to keep can be exported as JSON and reimported later or elsewhere:
+- a dossier;
+- the fleet;
+- the aerodromes (an import updates aerodromes with the same ICAO code and adds the new ones).
 
 ## Disclaimer
 
